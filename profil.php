@@ -98,6 +98,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST'
                 ");
                 $stmt->execute([':pfad' => $dbPfad, ':id' => $meineMitgliedId]);
 
+                // Session aktualisieren damit Header sofort das neue Bild zeigt
+                $_SESSION['profilbild_pfad'] = $dbPfad;
+
                 // Profil neu laden damit Bild sofort erscheint
                 $stmt = $pdo->prepare("
                     SELECT m.*, g.name AS club_name
@@ -188,15 +191,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && post('formular') === 'profil') {
 </head>
 <body>
 
-<header class="site-header">
-    <div class="logo">Tee<span>Time</span>Buddy ⛳</div>
-    <nav class="site-nav">
-        <a href="index.php">Spielliste</a>
-        <a href="ankuendigung_erstellen.php">+ Ankündigung</a>
-        <a href="profil.php" class="aktiv">Mein Profil</a>
-        <a href="logout.php">Abmelden</a>
-    </nav>
-</header>
+<?php $aktiveSeite = 'profil';
+require_once __DIR__ . '/includes/header.php'; ?>
 
 <main class="container">
 

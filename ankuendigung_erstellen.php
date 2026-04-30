@@ -122,15 +122,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 </head>
 <body>
 
-<header class="site-header">
-    <div class="logo">Tee<span>Time</span>Buddy ⛳</div>
-    <nav class="site-nav">
-        <a href="index.php">Spielliste</a>
-        <a href="ankuendigung_erstellen.php" class="aktiv">+ Ankündigung</a>
-        <a href="profil.php">Mein Profil</a>
-        <a href="logout.php">Abmelden</a>
-    </nav>
-</header>
+<?php $aktiveSeite = 'ankuendigung';
+require_once __DIR__ . '/includes/header.php'; ?>
 
 <main class="container">
 

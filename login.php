@@ -61,7 +61,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         //  (gleiche Fehlermeldung für falsche E-Mail UND falsches PW).
         // -----------------------------------------------------
         $stmt = $pdo->prepare("
-            SELECT id, vorname, nachname, passwort_hash, handicap, spieltempo
+            SELECT id, vorname, nachname, passwort_hash, handicap, spieltempo, profilbild_pfad
             FROM   mitglieder
             WHERE  email = :email
             LIMIT  1
@@ -77,11 +77,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             // -------------------------------------------------
             session_regenerate_id(true);
 
-            $_SESSION['mitglied_id']   = (int) $mitglied['id'];
-            $_SESSION['vorname']       = $mitglied['vorname'];
-            $_SESSION['nachname']      = $mitglied['nachname'];
-            $_SESSION['handicap']      = $mitglied['handicap'];
-            $_SESSION['spieltempo']    = $mitglied['spieltempo'];
+            $_SESSION['mitglied_id']    = (int) $mitglied['id'];
+            $_SESSION['vorname']        = $mitglied['vorname'];
+            $_SESSION['nachname']       = $mitglied['nachname'];
+            $_SESSION['handicap']       = $mitglied['handicap'];
+            $_SESSION['spieltempo']     = $mitglied['spieltempo'];
+            $_SESSION['profilbild_pfad']= $mitglied['profilbild_pfad'];
 
             // Zur Startseite weiterleiten
             header('Location: index.php');

@@ -68,6 +68,7 @@ $sql = "
         m.handicap,
         m.spieltempo,
         m.eintrittsdatum,
+        m.profilbild_pfad,
         COUNT(t.id) AS angemeldete,
         MAX(CASE WHEN t.mitglied_id = :mein_id THEN 1 ELSE 0 END) AS ich_angemeldet
     FROM   ankuendigungen a
@@ -120,19 +121,8 @@ $ankuendigungen = $stmt->fetchAll();
 <!-- ============================================================
      HEADER & NAVIGATION
      ============================================================ -->
-<header class="site-header">
-    <div class="logo">Tee<span>Time</span>Buddy ⛳</div>
-    <nav class="site-nav">
-        <a href="index.php" class="aktiv">Spielliste</a>
-        <?php if ($eingeloggt): ?>
-            <a href="ankuendigung_erstellen.php">+ Ankündigung</a>
-            <a href="profil.php">Mein Profil</a>
-            <a href="logout.php">Abmelden</a>
-        <?php else: ?>
-            <a href="login.php">Anmelden</a>
-        <?php endif; ?>
-    </nav>
-</header>
+<?php $aktiveSeite = 'spielliste';
+require_once __DIR__ . '/includes/header.php'; ?>
 
 <!-- ============================================================
      HAUPTINHALT
@@ -243,7 +233,7 @@ $ankuendigungen = $stmt->fetchAll();
             //  punkt für Tag 7: Optimierung mit GROUP_CONCAT.
             // -------------------------------------------------
             $stmtM = $pdo->prepare("
-                SELECT m.vorname, m.nachname, m.handicap, m.eintrittsdatum
+                SELECT m.vorname, m.nachname, m.handicap, m.eintrittsdatum, m.profilbild_pfad
                 FROM   teilnahmen t
                 JOIN   mitglieder m ON m.id = t.mitglied_id
                 WHERE  t.ankuendigung_id = :id
@@ -297,9 +287,7 @@ $ankuendigungen = $stmt->fetchAll();
                     <!-- Ersteller -->
                     <div class="text-klein text-leise" style="margin-bottom:.4rem;">Ankündiger</div>
                     <div class="d-flex gap-s align-center" style="margin-bottom:var(--abstand-s);">
-                        <div class="profilbild-platzhalter" style="width:38px;height:38px;font-size:1rem;">
-                            <?= h(mb_substr($a['vorname'], 0, 1)) ?>
-                        </div>
+                    <?= profilbildHtml($a['profilbild_pfad'], $a['vorname'], $a['nachname'], 38) ?>
                         <div>
                             <div class="text-fett">
                                 <?= h($a['vorname']) ?> <?= h($a['nachname']) ?>
@@ -326,9 +314,7 @@ $ankuendigungen = $stmt->fetchAll();
                     <?php if (!empty($mitspieler)): ?>
                         <?php foreach ($mitspieler as $ms): ?>
                             <div class="d-flex gap-s align-center" style="margin-bottom:.4rem;">
-                                <div class="profilbild-platzhalter" style="width:30px;height:30px;font-size:.85rem;">
-                                    <?= h(mb_substr($ms['vorname'], 0, 1)) ?>
-                                </div>
+                                <?= profilbildHtml($ms['profilbild_pfad'], $ms['vorname'], $ms['nachname'], 30) ?>
                                 <div class="text-klein">
                                     <?= h($ms['vorname']) ?> <?= h($ms['nachname']) ?>
                                     <?php if (istNeumiglied($ms['eintrittsdatum'])): ?>
@@ -358,7 +344,7 @@ $ankuendigungen = $stmt->fetchAll();
                             <form method="post" action="stornierung.php">
                                 <input type="hidden" name="ankuendigung_id" value="<?= (int) $a['id'] ?>">
                                 <button type="submit" class="btn btn-gefahr btn-klein">
-                                    Anmeldung stornieen
+                                    Anmeldung stornieren
                                 </button>
                             </form>
                         <?php elseif ($eingeloggt && !$istVoll): ?>

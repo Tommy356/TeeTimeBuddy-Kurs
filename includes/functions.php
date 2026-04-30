@@ -148,6 +148,42 @@ function countFreiePlaetze(int $maxMitspieler, int $angemeldete): int
 
 
 /**
+ * Gibt ein Profilbild-HTML-Element zurück —
+ * entweder als <img> (wenn Bild vorhanden) oder als Initialen-Kreis.
+ *
+ * @param  string|null $pfad      Profilbild-Pfad aus der DB
+ * @param  string      $vorname   Vorname für Initiale und Alt-Text
+ * @param  string      $nachname  Nachname für Alt-Text
+ * @param  int         $groesse   Durchmesser in Pixel (Standard: 38)
+ * @return string                 HTML-String
+ */
+function profilbildHtml(?string $pfad, string $vorname, string $nachname, int $groesse = 38): string
+{
+    $initiale  = h(mb_substr($vorname, 0, 1));
+    $altText   = h($vorname . ' ' . $nachname);
+    $stilBase  = "width:{$groesse}px; height:{$groesse}px; border-radius:50%; flex-shrink:0;";
+    $fontSize  = round($groesse * 0.45);
+
+    if (!empty($pfad)) {
+        return sprintf(
+            '<img src="%s" alt="%s" style="%s object-fit:cover; border:2px solid var(--farbe-gruen-blass);">',
+            h($pfad),
+            $altText,
+            $stilBase
+        );
+    }
+
+    return sprintf(
+        '<div style="%s background:var(--farbe-gruen-blass); color:var(--farbe-gruen);
+                     display:flex; align-items:center; justify-content:center;
+                     font-size:%dpx; font-weight:700;">%s</div>',
+        $stilBase,
+        $fontSize,
+        $initiale
+    );
+}
+
+/**
  * Prüft, ob ein Mitglied als "Neumitglied" gilt.
  * Definition: Eintrittsdatum liegt weniger als 2 Jahre zurück.
  *

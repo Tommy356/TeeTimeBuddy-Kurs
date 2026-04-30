@@ -116,7 +116,8 @@ teetimebuddy/
 │   └── testdaten.sql           Testdaten (jederzeit neu einspielen)
 ├── includes/
 │   ├── db.php                  PDO-Datenbankverbindung
-│   └── functions.php           Hilfsfunktionen (Formatierung, Sicherheit, Session)
+│   ├── functions.php           Hilfsfunktionen (Formatierung, Sicherheit, Session)
+│   └── header.php              Gemeinsamer Seitenkopf für alle geschützten Seiten
 ├── css/
 │   └── style.css               Stylesheet (ohne externes Framework)
 ├── uploads/
@@ -127,6 +128,7 @@ teetimebuddy/
 ├── ankuendigung_erstellen.php  Neue Spielrunde ankündigen
 ├── teilnahme.php               Teilnahme anmelden
 ├── stornierung.php             Teilnahme stornieren
+├── zurueckziehen.php           Ankündigung zurückziehen (mit Ersteller-Übertragung)
 ├── profil.php                  Profil anzeigen, bearbeiten, Bild hochladen
 └── README.md                   Diese Datei
 ```
@@ -140,11 +142,14 @@ teetimebuddy/
 | Login / Logout | Session-basierte Authentifizierung mit `password_verify()` |
 | Spielliste | Offene Ankündigungen mit Filter nach Datum, Platz, Loch |
 | Details aufklappen | Ersteller, Mitspieler und Bemerkung per Klick sichtbar |
+| Profilbilder in Karten | Bild des Erstellers und der Mitspieler in der Detailansicht |
 | Ankündigung erstellen | Datum, Zeit, Platz, Loch, Mitspieler, Bemerkung |
+| Ankündigung zurückziehen | Ohne Mitspieler: löschen. Mit Mitspielern: ältester Mitspieler übernimmt automatisch den Lead |
 | Teilnahme anmelden | „Ich spiele mit" — mit Doppeleintrag-Schutz |
 | Teilnahme stornieren | „Anmeldung stornieren" — Flight öffnet sich wieder |
 | Profil bearbeiten | Spieltempo und „Über mich" bearbeitbar |
 | Profilbild | Upload (JPG/PNG, max. 2 MB), sichere Speicherung |
+| Gemeinsamer Header | Name und Profilbild des eingeloggten Users in der Navigation |
 
 ---
 
@@ -160,6 +165,9 @@ und neu befüllt. Das Schema bleibt unverändert.
 
 - **N+1-Abfrage** in `index.php`: Mitspieler werden pro Ankündigung einzeln geladen.
   Optimierung mit `GROUP_CONCAT` als Übungsaufgabe für Tag 7.
+- **Keine Benachrichtigung bei Ersteller-Übertragung**: Wenn ein Ankündiger zurückzieht
+  und ein Mitspieler automatisch den Lead übernimmt, wird dieser nicht informiert.
+  E-Mail-Benachrichtigung als mögliche Erweiterung.
 - **Kein Passwort-Reset**: Passwörter können nur direkt in der DB geändert werden.
 - **Kein Admin-Bereich**: HCP und Name nur über phpMyAdmin änderbar.
 - **Keine E-Mail-Benachrichtigung**: Teilnahmen werden nicht per E-Mail bestätigt.
