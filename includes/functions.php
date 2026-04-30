@@ -310,7 +310,7 @@ function istEingeloggt(): bool
 function nurEingeloggt(): void
 {
     if (!istEingeloggt()) {
-        header('Location: /login.php?hinweis=bitte_einloggen');
+        header('Location: /teetimebuddy/login.php?hinweis=bitte_einloggen');
         exit;
     }
 }

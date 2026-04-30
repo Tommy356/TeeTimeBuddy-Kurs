@@ -41,6 +41,9 @@ $filterLoch  = get('loch');            // '9' | '18' | leer
 //    Wir brauchen HAVING, weil wir auf das Ergebnis von
 //    COUNT() filtern wollen (freie_plaetze > 0 wäre möglich).
 // -------------------------------------------------------------
+// Seite nur für eingeloggte Mitglieder
+nurEingeloggt();
+
 // -------------------------------------------------------------
 //  Hilfsvariable: Ist der aktuelle Nutzer eingeloggt?
 //  Muss VOR der SQL-Abfrage stehen, da $meineMitgliedId
@@ -148,13 +151,6 @@ $ankuendigungen = $stmt->fetchAll();
             <?= h($_SESSION['meldung']['text']) ?>
         </div>
         <?php unset($_SESSION['meldung']); ?>
-    <?php endif; ?>
-
-    <?php if (!$eingeloggt): ?>
-        <div class="meldung meldung-info">
-            <a href="login.php">Jetzt anmelden</a>, um Mitspieler-Anfragen zu senden
-            oder eigene Runden anzukündigen.
-        </div>
     <?php endif; ?>
 
     <!-- ----------------------------------------------------------
@@ -368,8 +364,6 @@ $ankuendigungen = $stmt->fetchAll();
                             </form>
                         <?php elseif ($eingeloggt && $istVoll): ?>
                             <button class="btn btn-primaer btn-klein" disabled>Flight voll</button>
-                        <?php else: ?>
-                            <a href="login.php" class="btn btn-sekundaer btn-klein">Anmelden zum Mitspielen</a>
                         <?php endif; ?>
                     </div>
 
