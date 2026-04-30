@@ -1,0 +1,331 @@
+<?php
+// =============================================================
+//  TeeTimeBuddy – Startseite / Spielliste
+//  Datei   : index.php
+//  Zweck   : Zeigt alle offenen Ankündigungen als Kartenliste.
+//            Eingeloggte Mitglieder können sich direkt anmelden.
+//            Nicht eingeloggte sehen die Liste, aber keinen Button.
+//
+//  Lernziele (Kursplan):
+//    Tag 1  – PHP in HTML einbetten, echo, Grundstruktur
+//    Tag 2  – Arrays, foreach, Bedingungen
+//    Tag 3  – Hilfsfunktionen aus functions.php verwenden
+//    Tag 5  – Session auslesen (wer ist eingeloggt?)
+//    Tag 6  – SELECT-Abfrage mit PDO
+//    Tag 7  – JOIN, COUNT(), freie Plätze berechnen
+// =============================================================
+
+session_start();
+
+require_once __DIR__ . '/includes/db.php';
+require_once __DIR__ . '/includes/functions.php';
+
+// -------------------------------------------------------------
+//  Filter aus GET-Parametern auslesen (Tag 2 / Tag 4)
+//  Werte werden bereinigt, um unerwartete Eingaben abzufangen.
+// -------------------------------------------------------------
+$filterDatum = get('datum');           // YYYY-MM-DD oder leer
+$filterPlatz = get('platz');           // 'nord' | 'sued' | 'kurzplatz' | leer
+$filterLoch  = get('loch');            // '9' | '18' | leer
+
+// -------------------------------------------------------------
+//  Datenbankabfrage: offene Ankündigungen laden (Tag 6 / Tag 7)
+//
+//  Warum LEFT JOIN für teilnahmen?
+//  → Ankündigungen ohne Teilnehmer würden bei INNER JOIN
+//    nicht erscheinen. LEFT JOIN gibt immer alle Ankündigungen
+//    zurück; COUNT() liefert dann 0, wenn niemand teilnimmt.
+//
+//  HAVING statt WHERE für COUNT():
+//  → WHERE filtert vor der Aggregation, HAVING danach.
+//    Wir brauchen HAVING, weil wir auf das Ergebnis von
+//    COUNT() filtern wollen (freie_plaetze > 0 wäre möglich).
+// -------------------------------------------------------------
+$sql = "
+    SELECT
+        a.id,
+        a.ersteller_id,
+        a.datum,
+        a.startzeit,
+        a.platz,
+        a.loch_anzahl,
+        a.max_mitspieler,
+        a.bemerkung,
+        a.status,
+        m.vorname,
+        m.nachname,
+        m.handicap,
+        m.spieltempo,
+        m.eintrittsdatum,
+        COUNT(t.id) AS angemeldete
+    FROM   ankuendigungen a
+    JOIN   mitglieder     m ON m.id = a.ersteller_id
+    LEFT   JOIN teilnahmen t
+           ON  t.ankuendigung_id = a.id
+           AND t.status = 'angemeldet'
+    WHERE  a.status IN ('offen', 'voll')
+      AND  a.datum >= CURDATE()
+";
+
+// Dynamische Filter anhängen (nur wenn angegeben)
+$params = [];
+
+if ($filterDatum !== '') {
+    $sql    .= " AND a.datum = :datum";
+    $params[':datum'] = $filterDatum;
+}
+
+if (in_array($filterPlatz, ['nord', 'sued', 'kurzplatz'], true)) {
+    $sql    .= " AND a.platz = :platz";
+    $params[':platz'] = $filterPlatz;
+}
+
+if (in_array($filterLoch, ['9', '18'], true)) {
+    $sql    .= " AND a.loch_anzahl = :loch";
+    $params[':loch'] = (int) $filterLoch;
+}
+
+$sql .= "
+    GROUP  BY a.id
+    ORDER  BY a.datum ASC, a.startzeit ASC
+";
+
+$stmt = $pdo->prepare($sql);
+$stmt->execute($params);
+$ankuendigungen = $stmt->fetchAll();
+
+// -------------------------------------------------------------
+//  Hilfsvariable: Ist der aktuelle Nutzer eingeloggt?
+// -------------------------------------------------------------
+$eingeloggt      = istEingeloggt();
+$meineMitgliedId = eingeloggteMitgliedId();
+
+?>
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TeeTimeBuddy – Mitspieler finden</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<!-- ============================================================
+     HEADER & NAVIGATION
+     ============================================================ -->
+<header class="site-header">
+    <div class="logo">Tee<span>Time</span>Buddy ⛳</div>
+    <nav class="site-nav">
+        <a href="index.php" class="aktiv">Spielliste</a>
+        <?php if ($eingeloggt): ?>
+            <a href="ankuendigung_erstellen.php">+ Ankündigung</a>
+            <a href="profil.php">Mein Profil</a>
+            <a href="logout.php">Abmelden</a>
+        <?php else: ?>
+            <a href="login.php">Anmelden</a>
+        <?php endif; ?>
+    </nav>
+</header>
+
+<!-- ============================================================
+     HAUPTINHALT
+     ============================================================ -->
+<main class="container">
+
+    <h1 class="seiten-titel">Offene Spielrunden</h1>
+
+    <!-- ----------------------------------------------------------
+         FLASH-MELDUNG (z.B. nach Teilnahme-Anmeldung)
+         Wird über $_SESSION['meldung'] gesetzt und einmalig
+         angezeigt – danach aus der Session gelöscht.
+    ---------------------------------------------------------- -->
+    <?php if (!empty($_SESSION['meldung'])): ?>
+        <div class="meldung meldung-<?= h($_SESSION['meldung']['typ']) ?>">
+            <?= h($_SESSION['meldung']['text']) ?>
+        </div>
+        <?php unset($_SESSION['meldung']); ?>
+    <?php endif; ?>
+
+    <?php if (!$eingeloggt): ?>
+        <div class="meldung meldung-info">
+            <a href="login.php">Jetzt anmelden</a>, um Mitspieler-Anfragen zu senden
+            oder eigene Runden anzukündigen.
+        </div>
+    <?php endif; ?>
+
+    <!-- ----------------------------------------------------------
+         FILTER-LEISTE
+         GET-Formular: Filterwerte bleiben in der URL sichtbar →
+         Seite kann direkt verlinkt oder als Lesezeichen gespeichert
+         werden. Guter Kontrast zu POST (Tag 4).
+    ---------------------------------------------------------- -->
+    <form method="get" action="index.php" class="filter-leiste">
+
+        <div class="form-gruppe">
+            <label for="datum">Datum</label>
+            <input
+                type="date"
+                id="datum"
+                name="datum"
+                value="<?= h($filterDatum) ?>"
+                min="<?= date('Y-m-d') ?>"
+            >
+        </div>
+
+        <div class="form-gruppe">
+            <label for="platz">Platz</label>
+            <select id="platz" name="platz">
+                <option value="">Alle Plätze</option>
+                <option value="nord"      <?= $filterPlatz === 'nord'      ? 'selected' : '' ?>>Platz Nord</option>
+                <option value="sued"      <?= $filterPlatz === 'sued'      ? 'selected' : '' ?>>Platz Süd</option>
+                <option value="kurzplatz" <?= $filterPlatz === 'kurzplatz' ? 'selected' : '' ?>>Kurzplatz</option>
+            </select>
+        </div>
+
+        <div class="form-gruppe">
+            <label for="loch">Loch</label>
+            <select id="loch" name="loch">
+                <option value="">9 & 18</option>
+                <option value="9"  <?= $filterLoch === '9'  ? 'selected' : '' ?>>9 Loch</option>
+                <option value="18" <?= $filterLoch === '18' ? 'selected' : '' ?>>18 Loch</option>
+            </select>
+        </div>
+
+        <div class="form-gruppe">
+            <label>&nbsp;</label><!-- Platzhalter für vertikale Ausrichtung -->
+            <button type="submit" class="btn btn-sekundaer">Filtern</button>
+        </div>
+
+        <?php if ($filterDatum || $filterPlatz || $filterLoch): ?>
+            <div class="form-gruppe">
+                <label>&nbsp;</label>
+                <a href="index.php" class="btn btn-sekundaer btn-klein">× Filter zurücksetzen</a>
+            </div>
+        <?php endif; ?>
+
+    </form>
+
+    <!-- ----------------------------------------------------------
+         ANKÜNDIGUNGSLISTE
+    ---------------------------------------------------------- -->
+    <?php if (empty($ankuendigungen)): ?>
+
+        <div class="leer-zustand">
+            <div class="leer-icon">🏌️</div>
+            <p>Aktuell sind keine offenen Spielrunden eingetragen.</p>
+            <?php if ($eingeloggt): ?>
+                <a href="ankuendigung_erstellen.php" class="btn btn-primaer">
+                    Erste Runde ankündigen
+                </a>
+            <?php endif; ?>
+        </div>
+
+    <?php else: ?>
+
+        <?php foreach ($ankuendigungen as $a):
+            // Hilfswerte berechnen (Abschnitt B aus functions.php)
+            $freie    = countFreiePlaetze((int) $a['max_mitspieler'], (int) $a['angemeldete']);
+            $istVoll  = $freie === 0;
+            $istMeins = $meineMitgliedId !== null && (int) $a['ersteller_id'] ?? 0;
+
+            // CSS-Klasse für Freie-Plätze-Anzeige
+            $platzKlasse = match(true) {
+                $freie === 0 => 'voll',
+                $freie === 1 => 'knapp',
+                default      => 'frei',
+            };
+        ?>
+
+        <article class="card">
+
+            <div class="card-header">
+                <div>
+                    <div class="card-titel">
+                        <?= formatDatum($a['datum']) ?> &middot;
+                        <?= formatZeit($a['startzeit']) ?>
+                    </div>
+                    <div class="card-meta">
+                        <?= formatPlatz($a['platz']) ?> &middot;
+                        <?= h($a['loch_anzahl']) ?> Loch
+                    </div>
+                </div>
+
+                <div style="text-align:right; flex-shrink:0; margin-left:1rem;">
+                    <!-- Status-Badge -->
+                    <?php if ($a['status'] === 'voll'): ?>
+                        <span class="badge badge-voll">Flight voll</span>
+                    <?php else: ?>
+                        <span class="freie-plaetze <?= $platzKlasse ?>">
+                            <?= $freie ?> Platz<?= $freie !== 1 ? 'e' : '' ?> frei
+                        </span>
+                    <?php endif; ?>
+                </div>
+            </div>
+
+            <div class="card-body">
+                <!-- Ersteller-Info -->
+                <div class="d-flex gap-s align-center">
+                    <!-- Profilbild-Platzhalter mit Initiale -->
+                    <div class="profilbild-platzhalter" style="width:42px;height:42px;font-size:1.1rem;">
+                        <?= h(mb_substr($a['vorname'], 0, 1)) ?>
+                    </div>
+                    <div>
+                        <div class="text-fett">
+                            <?= h($a['vorname']) ?> <?= h($a['nachname']) ?>
+                            <?php if (istNeumiglied($a['eintrittsdatum'])): ?>
+                                <span class="badge badge-neu" style="margin-left:.4rem;">Neumitglied</span>
+                            <?php endif; ?>
+                        </div>
+                        <div class="text-klein text-leise">
+                            HCP <?= formatHandicap((float) $a['handicap']) ?> &middot;
+                            <?= formatSpieltempo($a['spieltempo']) ?>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Optionale Bemerkung -->
+                <?php if (!empty($a['bemerkung'])): ?>
+                    <p class="mt-s text-leise text-klein">
+                        „<?= h($a['bemerkung']) ?>"
+                    </p>
+                <?php endif; ?>
+            </div>
+
+            <div class="card-footer">
+                <span class="text-klein text-leise">
+                    <?= (int) $a['angemeldete'] ?>/<?= (int) $a['max_mitspieler'] ?> Mitspieler angemeldet
+                </span>
+
+                <!-- Teilnahme-Button (nur für eingeloggte, nicht für Ersteller) -->
+                <?php if ($eingeloggt && !$istVoll): ?>
+                    <form method="post" action="teilnahme.php">
+                        <input type="hidden" name="ankuendigung_id" value="<?= (int) $a['id'] ?>">
+                        <button type="submit" class="btn btn-primaer btn-klein">
+                            Ich spiele mit
+                        </button>
+                    </form>
+                <?php elseif ($eingeloggt && $istVoll): ?>
+                    <button class="btn btn-primaer btn-klein" disabled>Flight voll</button>
+                <?php else: ?>
+                    <a href="login.php" class="btn btn-sekundaer btn-klein">Anmelden zum Mitspielen</a>
+                <?php endif; ?>
+            </div>
+
+        </article>
+
+        <?php endforeach; ?>
+
+    <?php endif; ?>
+
+</main>
+
+<!-- ============================================================
+     FOOTER
+     ============================================================ -->
+<footer class="site-footer">
+    TeeTimeBuddy &middot; <?= date('Y') ?> &middot; Golfclub Hösel e.V.
+</footer>
+
+</body>
+</html>

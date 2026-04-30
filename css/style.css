@@ -1,0 +1,465 @@
+/* =============================================================
+   TeeTimeBuddy – Stylesheet
+   Datei   : css/style.css
+   Zweck   : Einheitliches, schlichtes Design für die gesamte App.
+             Bewusst ohne Framework (kein Bootstrap) – damit
+             Lernende jeden CSS-Effekt nachvollziehen können.
+   ============================================================= */
+
+
+/* -------------------------------------------------------------
+   1. CSS-Variablen (Design-Tokens)
+      Farben und Abstände zentral definieren – Änderung an
+      einer Stelle wirkt sich auf die gesamte App aus.
+   ------------------------------------------------------------- */
+   :root {
+    --farbe-gruen        : #2d6a4f;   /* Primärfarbe: Golfgrün         */
+    --farbe-gruen-hell   : #40916c;   /* Hover-Zustand, Akzente         */
+    --farbe-gruen-blass  : #d8f3dc;   /* Hintergründe, Badges           */
+    --farbe-text         : #1b1b1b;   /* Haupttextfarbe                 */
+    --farbe-text-leise   : #555555;   /* Sekundärtext, Labels           */
+    --farbe-rahmen       : #d0d0d0;   /* Rahmen, Trennlinien            */
+    --farbe-hintergrund  : #f4f7f4;   /* Seitenhintergrund              */
+    --farbe-weiss        : #ffffff;
+    --farbe-fehler       : #c0392b;   /* Fehlermeldungen                */
+    --farbe-erfolg       : #27ae60;   /* Erfolgsmeldungen               */
+    --farbe-warnung      : #e67e22;   /* Warnungen (z.B. Flight voll)   */
+
+    --radius             : 8px;
+    --schatten           : 0 2px 8px rgba(0, 0, 0, 0.08);
+    --abstand-s          : 0.5rem;
+    --abstand-m          : 1rem;
+    --abstand-l          : 2rem;
+
+    --schrift-basis      : 'Segoe UI', Arial, sans-serif;
+    --schrift-groesse    : 1rem;
+    --zeilenabstand      : 1.6;
+}
+
+
+/* -------------------------------------------------------------
+   2. Reset & Basis
+   ------------------------------------------------------------- */
+*, *::before, *::after {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+body {
+    font-family    : var(--schrift-basis);
+    font-size      : var(--schrift-groesse);
+    line-height    : var(--zeilenabstand);
+    color          : var(--farbe-text);
+    background     : var(--farbe-hintergrund);
+    min-height     : 100vh;
+}
+
+a {
+    color          : var(--farbe-gruen);
+    text-decoration: none;
+}
+
+a:hover {
+    color          : var(--farbe-gruen-hell);
+    text-decoration: underline;
+}
+
+img {
+    max-width: 100%;
+    height   : auto;
+}
+
+
+/* -------------------------------------------------------------
+   3. Layout: Header & Navigation
+   ------------------------------------------------------------- */
+.site-header {
+    background : var(--farbe-gruen);
+    color      : var(--farbe-weiss);
+    padding    : var(--abstand-m) var(--abstand-l);
+    display    : flex;
+    align-items: center;
+    justify-content: space-between;
+    box-shadow : 0 2px 6px rgba(0,0,0,0.2);
+}
+
+.site-header .logo {
+    font-size  : 1.4rem;
+    font-weight: 700;
+    color      : var(--farbe-weiss);
+    letter-spacing: 0.02em;
+}
+
+.site-header .logo span {
+    font-weight: 300;
+    opacity    : 0.85;
+}
+
+.site-nav {
+    display    : flex;
+    gap        : var(--abstand-m);
+    align-items: center;
+}
+
+.site-nav a {
+    color      : var(--farbe-weiss);
+    opacity    : 0.9;
+    font-size  : 0.95rem;
+    padding    : 0.3rem 0.6rem;
+    border-radius: var(--radius);
+    transition : background 0.15s;
+}
+
+.site-nav a:hover {
+    background     : rgba(255,255,255,0.15);
+    text-decoration: none;
+    opacity        : 1;
+}
+
+.site-nav a.aktiv {
+    background : rgba(255,255,255,0.2);
+    font-weight: 600;
+}
+
+
+/* -------------------------------------------------------------
+   4. Layout: Seiteninhalt
+   ------------------------------------------------------------- */
+.container {
+    max-width: 860px;
+    margin   : 0 auto;
+    padding  : var(--abstand-l) var(--abstand-m);
+}
+
+.seiten-titel {
+    font-size    : 1.5rem;
+    font-weight  : 700;
+    color        : var(--farbe-gruen);
+    margin-bottom: var(--abstand-m);
+    padding-bottom: var(--abstand-s);
+    border-bottom: 2px solid var(--farbe-gruen-blass);
+}
+
+
+/* -------------------------------------------------------------
+   5. Karten (Cards) – für Ankündigungen
+   ------------------------------------------------------------- */
+.card {
+    background   : var(--farbe-weiss);
+    border       : 1px solid var(--farbe-rahmen);
+    border-radius: var(--radius);
+    padding      : var(--abstand-m);
+    box-shadow   : var(--schatten);
+    margin-bottom: var(--abstand-m);
+}
+
+.card-header {
+    display        : flex;
+    justify-content: space-between;
+    align-items    : flex-start;
+    margin-bottom  : var(--abstand-s);
+}
+
+.card-titel {
+    font-size  : 1.05rem;
+    font-weight: 600;
+    color      : var(--farbe-text);
+}
+
+.card-meta {
+    font-size: 0.88rem;
+    color    : var(--farbe-text-leise);
+    margin-top: 0.25rem;
+}
+
+.card-body {
+    margin-top: var(--abstand-s);
+}
+
+.card-footer {
+    margin-top : var(--abstand-m);
+    padding-top: var(--abstand-s);
+    border-top : 1px solid var(--farbe-rahmen);
+    display    : flex;
+    align-items: center;
+    justify-content: space-between;
+    gap        : var(--abstand-s);
+}
+
+
+/* -------------------------------------------------------------
+   6. Badges & Status-Anzeigen
+   ------------------------------------------------------------- */
+.badge {
+    display      : inline-block;
+    font-size    : 0.78rem;
+    font-weight  : 600;
+    padding      : 0.2rem 0.6rem;
+    border-radius: 999px;
+    white-space  : nowrap;
+}
+
+.badge-gruen    { background: var(--farbe-gruen-blass); color: var(--farbe-gruen);   }
+.badge-warnung  { background: #fdebd0;                  color: var(--farbe-warnung); }
+.badge-voll     { background: #fadbd8;                  color: var(--farbe-fehler);  }
+.badge-neu      { background: #eaf4fb;                  color: #2980b9;              }
+
+/* Freie-Plätze-Anzeige */
+.freie-plaetze {
+    font-size  : 0.9rem;
+    font-weight: 600;
+}
+.freie-plaetze.frei    { color: var(--farbe-erfolg);  }
+.freie-plaetze.knapp   { color: var(--farbe-warnung); }
+.freie-plaetze.voll    { color: var(--farbe-fehler);  }
+
+
+/* -------------------------------------------------------------
+   7. Formulare
+   ------------------------------------------------------------- */
+.formular {
+    background   : var(--farbe-weiss);
+    border       : 1px solid var(--farbe-rahmen);
+    border-radius: var(--radius);
+    padding      : var(--abstand-l);
+    box-shadow   : var(--schatten);
+    max-width    : 520px;
+}
+
+.form-gruppe {
+    margin-bottom: var(--abstand-m);
+}
+
+.form-gruppe label {
+    display      : block;
+    font-size    : 0.9rem;
+    font-weight  : 600;
+    margin-bottom: 0.35rem;
+    color        : var(--farbe-text);
+}
+
+.form-gruppe input,
+.form-gruppe select,
+.form-gruppe textarea {
+    width        : 100%;
+    padding      : 0.55rem 0.75rem;
+    font-size    : 1rem;
+    font-family  : var(--schrift-basis);
+    border       : 1px solid var(--farbe-rahmen);
+    border-radius: var(--radius);
+    background   : var(--farbe-weiss);
+    color        : var(--farbe-text);
+    transition   : border-color 0.15s, box-shadow 0.15s;
+}
+
+.form-gruppe input:focus,
+.form-gruppe select:focus,
+.form-gruppe textarea:focus {
+    outline     : none;
+    border-color: var(--farbe-gruen);
+    box-shadow  : 0 0 0 3px rgba(45, 106, 79, 0.15);
+}
+
+.form-gruppe textarea {
+    resize      : vertical;
+    min-height  : 90px;
+}
+
+.form-hinweis {
+    font-size  : 0.82rem;
+    color      : var(--farbe-text-leise);
+    margin-top : 0.3rem;
+}
+
+/* Inline-Fehlermeldung unter einem Feld */
+.feld-fehler {
+    font-size  : 0.82rem;
+    color      : var(--farbe-fehler);
+    margin-top : 0.3rem;
+    font-weight: 500;
+}
+
+
+/* -------------------------------------------------------------
+   8. Buttons
+   ------------------------------------------------------------- */
+.btn {
+    display      : inline-block;
+    padding      : 0.55rem 1.2rem;
+    font-size    : 0.95rem;
+    font-weight  : 600;
+    font-family  : var(--schrift-basis);
+    border       : none;
+    border-radius: var(--radius);
+    cursor       : pointer;
+    text-align   : center;
+    transition   : background 0.15s, transform 0.1s;
+    text-decoration: none;
+}
+
+.btn:active {
+    transform: scale(0.98);
+}
+
+.btn-primaer {
+    background: var(--farbe-gruen);
+    color     : var(--farbe-weiss);
+}
+.btn-primaer:hover {
+    background     : var(--farbe-gruen-hell);
+    color          : var(--farbe-weiss);
+    text-decoration: none;
+}
+
+.btn-sekundaer {
+    background: var(--farbe-weiss);
+    color     : var(--farbe-gruen);
+    border    : 1px solid var(--farbe-gruen);
+}
+.btn-sekundaer:hover {
+    background     : var(--farbe-gruen-blass);
+    text-decoration: none;
+}
+
+.btn-gefahr {
+    background: var(--farbe-fehler);
+    color     : var(--farbe-weiss);
+}
+
+.btn-klein {
+    padding  : 0.35rem 0.8rem;
+    font-size: 0.85rem;
+}
+
+.btn:disabled,
+.btn[disabled] {
+    opacity: 0.5;
+    cursor : not-allowed;
+}
+
+
+/* -------------------------------------------------------------
+   9. Hinweis- und Fehlermeldungen (Flash Messages)
+   ------------------------------------------------------------- */
+.meldung {
+    padding      : var(--abstand-s) var(--abstand-m);
+    border-radius: var(--radius);
+    margin-bottom: var(--abstand-m);
+    font-size    : 0.95rem;
+    font-weight  : 500;
+    border-left  : 4px solid transparent;
+}
+
+.meldung-fehler  {
+    background  : #fadbd8;
+    color       : var(--farbe-fehler);
+    border-color: var(--farbe-fehler);
+}
+
+.meldung-erfolg  {
+    background  : #d5f5e3;
+    color       : #1e8449;
+    border-color: var(--farbe-erfolg);
+}
+
+.meldung-info    {
+    background  : #eaf4fb;
+    color       : #1a5276;
+    border-color: #2980b9;
+}
+
+
+/* -------------------------------------------------------------
+   10. Profilbild
+   ------------------------------------------------------------- */
+.profilbild {
+    width        : 80px;
+    height       : 80px;
+    border-radius: 50%;
+    object-fit   : cover;
+    border       : 3px solid var(--farbe-gruen-blass);
+}
+
+.profilbild-platzhalter {
+    width           : 80px;
+    height          : 80px;
+    border-radius   : 50%;
+    background      : var(--farbe-gruen-blass);
+    color           : var(--farbe-gruen);
+    display         : flex;
+    align-items     : center;
+    justify-content : center;
+    font-size       : 1.8rem;
+    font-weight     : 700;
+    border          : 3px solid var(--farbe-gruen-blass);
+    flex-shrink     : 0;
+}
+
+
+/* -------------------------------------------------------------
+   11. Leere Zustände (Empty States)
+   ------------------------------------------------------------- */
+.leer-zustand {
+    text-align : center;
+    padding    : var(--abstand-l);
+    color      : var(--farbe-text-leise);
+}
+
+.leer-zustand .leer-icon {
+    font-size    : 3rem;
+    margin-bottom: var(--abstand-s);
+}
+
+.leer-zustand p {
+    margin-bottom: var(--abstand-m);
+}
+
+
+/* -------------------------------------------------------------
+   12. Filter-Leiste (Spielliste)
+   ------------------------------------------------------------- */
+.filter-leiste {
+    display        : flex;
+    gap            : var(--abstand-s);
+    flex-wrap      : wrap;
+    margin-bottom  : var(--abstand-m);
+    align-items    : flex-end;
+}
+
+.filter-leiste .form-gruppe {
+    margin-bottom: 0;
+    min-width    : 140px;
+}
+
+.filter-leiste label {
+    font-size: 0.82rem;
+}
+
+
+/* -------------------------------------------------------------
+   13. Footer
+   ------------------------------------------------------------- */
+.site-footer {
+    text-align : center;
+    font-size  : 0.82rem;
+    color      : var(--farbe-text-leise);
+    padding    : var(--abstand-l) var(--abstand-m);
+    border-top : 1px solid var(--farbe-rahmen);
+    margin-top : var(--abstand-l);
+}
+
+
+/* -------------------------------------------------------------
+   14. Hilfklassen
+   ------------------------------------------------------------- */
+.text-leise  { color    : var(--farbe-text-leise); }
+.text-klein  { font-size: 0.88rem; }
+.text-fett   { font-weight: 700; }
+.mt-s        { margin-top   : var(--abstand-s); }
+.mt-m        { margin-top   : var(--abstand-m); }
+.mt-l        { margin-top   : var(--abstand-l); }
+.mb-m        { margin-bottom: var(--abstand-m); }
+.d-flex      { display: flex; }
+.gap-s       { gap    : var(--abstand-s); }
+.align-center{ align-items: center; }
