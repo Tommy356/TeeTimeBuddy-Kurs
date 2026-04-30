@@ -41,6 +41,14 @@ $filterLoch  = get('loch');            // '9' | '18' | leer
 //    Wir brauchen HAVING, weil wir auf das Ergebnis von
 //    COUNT() filtern wollen (freie_plaetze > 0 wäre möglich).
 // -------------------------------------------------------------
+// -------------------------------------------------------------
+//  Hilfsvariable: Ist der aktuelle Nutzer eingeloggt?
+//  Muss VOR der SQL-Abfrage stehen, da $meineMitgliedId
+//  als Parameter :mein_id in der Abfrage gebraucht wird.
+// -------------------------------------------------------------
+$eingeloggt      = istEingeloggt();
+$meineMitgliedId = eingeloggteMitgliedId();
+
 $sql = "
     SELECT
         a.id,
@@ -57,7 +65,8 @@ $sql = "
         m.handicap,
         m.spieltempo,
         m.eintrittsdatum,
-        COUNT(t.id) AS angemeldete
+        COUNT(t.id) AS angemeldete,
+        MAX(CASE WHEN t.mitglied_id = :mein_id THEN 1 ELSE 0 END) AS ich_angemeldet
     FROM   ankuendigungen a
     JOIN   mitglieder     m ON m.id = a.ersteller_id
     LEFT   JOIN teilnahmen t
@@ -68,7 +77,7 @@ $sql = "
 ";
 
 // Dynamische Filter anhängen (nur wenn angegeben)
-$params = [];
+$params = [':mein_id' => $meineMitgliedId ?? 0];
 
 if ($filterDatum !== '') {
     $sql    .= " AND a.datum = :datum";
@@ -93,12 +102,6 @@ $sql .= "
 $stmt = $pdo->prepare($sql);
 $stmt->execute($params);
 $ankuendigungen = $stmt->fetchAll();
-
-// -------------------------------------------------------------
-//  Hilfsvariable: Ist der aktuelle Nutzer eingeloggt?
-// -------------------------------------------------------------
-$eingeloggt      = istEingeloggt();
-$meineMitgliedId = eingeloggteMitgliedId();
 
 ?>
 <!DOCTYPE html>
@@ -224,10 +227,12 @@ $meineMitgliedId = eingeloggteMitgliedId();
     <?php else: ?>
 
         <?php foreach ($ankuendigungen as $a):
-            // Hilfswerte berechnen (Abschnitt B aus functions.php)
+            // Hilfswerte berechnen
             $freie    = countFreiePlaetze((int) $a['max_mitspieler'], (int) $a['angemeldete']);
             $istVoll  = $freie === 0;
-            $istMeins = $meineMitgliedId !== null && (int) $a['ersteller_id'] ?? 0;
+            $istMeins       = $meineMitgliedId !== null
+                              && (int) $a['ersteller_id'] === $meineMitgliedId;
+            $ichAngemeldet  = (int) $a['ich_angemeldet'] === 1;
 
             // CSS-Klasse für Freie-Plätze-Anzeige
             $platzKlasse = match(true) {
@@ -235,10 +240,30 @@ $meineMitgliedId = eingeloggteMitgliedId();
                 $freie === 1 => 'knapp',
                 default      => 'frei',
             };
+
+            // -------------------------------------------------
+            //  Mitspieler laden (zweite Abfrage pro Ankündigung)
+            //  Bewusst einfach gehalten (N+1) – guter Diskussions-
+            //  punkt für Tag 7: Optimierung mit GROUP_CONCAT.
+            // -------------------------------------------------
+            $stmtM = $pdo->prepare("
+                SELECT m.vorname, m.nachname, m.handicap, m.eintrittsdatum
+                FROM   teilnahmen t
+                JOIN   mitglieder m ON m.id = t.mitglied_id
+                WHERE  t.ankuendigung_id = :id
+                AND    t.status = 'angemeldet'
+                ORDER  BY t.angemeldet_am ASC
+            ");
+            $stmtM->execute([':id' => (int) $a['id']]);
+            $mitspieler = $stmtM->fetchAll();
+
+            // Eindeutige ID für JS-Toggle
+            $detailId = 'detail-' . (int) $a['id'];
         ?>
 
         <article class="card">
 
+            <!-- BASISINFO: immer sichtbar -->
             <div class="card-header">
                 <div>
                     <div class="card-titel">
@@ -247,12 +272,12 @@ $meineMitgliedId = eingeloggteMitgliedId();
                     </div>
                     <div class="card-meta">
                         <?= formatPlatz($a['platz']) ?> &middot;
-                        <?= h($a['loch_anzahl']) ?> Loch
+                        <?= h($a['loch_anzahl']) ?> Loch &middot;
+                        <?= (int) $a['angemeldete'] ?>/<?= (int) $a['max_mitspieler'] ?> Mitspieler
                     </div>
                 </div>
 
-                <div style="text-align:right; flex-shrink:0; margin-left:1rem;">
-                    <!-- Status-Badge -->
+                <div class="d-flex gap-s align-center" style="flex-shrink:0; margin-left:1rem;">
                     <?php if ($a['status'] === 'voll'): ?>
                         <span class="badge badge-voll">Flight voll</span>
                     <?php else: ?>
@@ -260,56 +285,95 @@ $meineMitgliedId = eingeloggteMitgliedId();
                             <?= $freie ?> Platz<?= $freie !== 1 ? 'e' : '' ?> frei
                         </span>
                     <?php endif; ?>
+
+                    <button
+                        class="btn btn-sekundaer btn-klein toggle-btn"
+                        data-target="<?= $detailId ?>"
+                        aria-expanded="false"
+                    >Details ▼</button>
                 </div>
             </div>
 
-            <div class="card-body">
-                <!-- Ersteller-Info -->
-                <div class="d-flex gap-s align-center">
-                    <!-- Profilbild-Platzhalter mit Initiale -->
-                    <div class="profilbild-platzhalter" style="width:42px;height:42px;font-size:1.1rem;">
-                        <?= h(mb_substr($a['vorname'], 0, 1)) ?>
-                    </div>
-                    <div>
-                        <div class="text-fett">
-                            <?= h($a['vorname']) ?> <?= h($a['nachname']) ?>
-                            <?php if (istNeumiglied($a['eintrittsdatum'])): ?>
-                                <span class="badge badge-neu" style="margin-left:.4rem;">Neumitglied</span>
-                            <?php endif; ?>
+            <!-- DETAILBEREICH: standardmäßig ausgeblendet -->
+            <div id="<?= $detailId ?>" hidden>
+                <div style="border-top:1px solid var(--farbe-rahmen); margin-top:var(--abstand-s); padding-top:var(--abstand-s);">
+
+                    <!-- Ersteller -->
+                    <div class="text-klein text-leise" style="margin-bottom:.4rem;">Ankündiger</div>
+                    <div class="d-flex gap-s align-center" style="margin-bottom:var(--abstand-s);">
+                        <div class="profilbild-platzhalter" style="width:38px;height:38px;font-size:1rem;">
+                            <?= h(mb_substr($a['vorname'], 0, 1)) ?>
                         </div>
-                        <div class="text-klein text-leise">
-                            HCP <?= formatHandicap((float) $a['handicap']) ?> &middot;
-                            <?= formatSpieltempo($a['spieltempo']) ?>
+                        <div>
+                            <div class="text-fett">
+                                <?= h($a['vorname']) ?> <?= h($a['nachname']) ?>
+                                <?php if (istNeumiglied($a['eintrittsdatum'])): ?>
+                                    <span class="badge badge-neu" style="margin-left:.3rem;">Neumitglied</span>
+                                <?php endif; ?>
+                            </div>
+                            <div class="text-klein text-leise">
+                                HCP <?= formatHandicap((float) $a['handicap']) ?> &middot;
+                                <?= formatSpieltempo($a['spieltempo']) ?>
+                            </div>
                         </div>
                     </div>
+
+                    <!-- Bemerkung -->
+                    <?php if (!empty($a['bemerkung'])): ?>
+                        <p class="text-klein text-leise" style="margin-bottom:var(--abstand-s);">
+                            „<?= h($a['bemerkung']) ?>"
+                        </p>
+                    <?php endif; ?>
+
+                    <!-- Mitspieler -->
+                    <div class="text-klein text-leise" style="margin-bottom:.4rem;">Angemeldete Mitspieler</div>
+                    <?php if (!empty($mitspieler)): ?>
+                        <?php foreach ($mitspieler as $ms): ?>
+                            <div class="d-flex gap-s align-center" style="margin-bottom:.4rem;">
+                                <div class="profilbild-platzhalter" style="width:30px;height:30px;font-size:.85rem;">
+                                    <?= h(mb_substr($ms['vorname'], 0, 1)) ?>
+                                </div>
+                                <div class="text-klein">
+                                    <?= h($ms['vorname']) ?> <?= h($ms['nachname']) ?>
+                                    <?php if (istNeumiglied($ms['eintrittsdatum'])): ?>
+                                        <span class="badge badge-neu" style="margin-left:.3rem;">Neumitglied</span>
+                                    <?php endif; ?>
+                                    <span class="text-leise">&middot; HCP <?= formatHandicap((float) $ms['handicap']) ?></span>
+                                </div>
+                            </div>
+                        <?php endforeach; ?>
+                    <?php else: ?>
+                        <p class="text-klein text-leise" style="margin-bottom:var(--abstand-s);">
+                            Noch keine Mitspieler angemeldet.
+                        </p>
+                    <?php endif; ?>
+
+                    <!-- Teilnahme-Button -->
+                    <div style="margin-top:var(--abstand-m);">
+                        <?php if ($istMeins): ?>
+                            <span class="text-klein text-leise">Das ist deine Ankündigung.</span>
+                        <?php elseif ($ichAngemeldet): ?>
+                            <form method="post" action="stornierung.php">
+                                <input type="hidden" name="ankuendigung_id" value="<?= (int) $a['id'] ?>">
+                                <button type="submit" class="btn btn-gefahr btn-klein">
+                                    Anmeldung stornieren
+                                </button>
+                            </form>
+                        <?php elseif ($eingeloggt && !$istVoll): ?>
+                            <form method="post" action="teilnahme.php">
+                                <input type="hidden" name="ankuendigung_id" value="<?= (int) $a['id'] ?>">
+                                <button type="submit" class="btn btn-primaer btn-klein">
+                                    Ich spiele mit ⛳
+                                </button>
+                            </form>
+                        <?php elseif ($eingeloggt && $istVoll): ?>
+                            <button class="btn btn-primaer btn-klein" disabled>Flight voll</button>
+                        <?php else: ?>
+                            <a href="login.php" class="btn btn-sekundaer btn-klein">Anmelden zum Mitspielen</a>
+                        <?php endif; ?>
+                    </div>
+
                 </div>
-
-                <!-- Optionale Bemerkung -->
-                <?php if (!empty($a['bemerkung'])): ?>
-                    <p class="mt-s text-leise text-klein">
-                        „<?= h($a['bemerkung']) ?>"
-                    </p>
-                <?php endif; ?>
-            </div>
-
-            <div class="card-footer">
-                <span class="text-klein text-leise">
-                    <?= (int) $a['angemeldete'] ?>/<?= (int) $a['max_mitspieler'] ?> Mitspieler angemeldet
-                </span>
-
-                <!-- Teilnahme-Button (nur für eingeloggte, nicht für Ersteller) -->
-                <?php if ($eingeloggt && !$istVoll): ?>
-                    <form method="post" action="teilnahme.php">
-                        <input type="hidden" name="ankuendigung_id" value="<?= (int) $a['id'] ?>">
-                        <button type="submit" class="btn btn-primaer btn-klein">
-                            Ich spiele mit
-                        </button>
-                    </form>
-                <?php elseif ($eingeloggt && $istVoll): ?>
-                    <button class="btn btn-primaer btn-klein" disabled>Flight voll</button>
-                <?php else: ?>
-                    <a href="login.php" class="btn btn-sekundaer btn-klein">Anmelden zum Mitspielen</a>
-                <?php endif; ?>
             </div>
 
         </article>
@@ -326,6 +390,20 @@ $meineMitgliedId = eingeloggteMitgliedId();
 <footer class="site-footer">
     TeeTimeBuddy &middot; <?= date('Y') ?> &middot; Golfclub Hösel e.V.
 </footer>
+
+<script>
+// Details-Toggle: Button klappt den Detailbereich auf/zu
+// Läuft ohne Framework – gutes Beispiel für einfaches DOM-JS
+document.querySelectorAll('.toggle-btn').forEach(function(btn) {
+    btn.addEventListener('click', function() {
+        var ziel    = document.getElementById(btn.dataset.target);
+        var offen   = !ziel.hidden;
+        ziel.hidden = offen;
+        btn.textContent      = offen ? 'Details ▼' : 'Details ▲';
+        btn.setAttribute('aria-expanded', String(!offen));
+    });
+});
+</script>
 
 </body>
 </html>

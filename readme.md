@@ -16,7 +16,7 @@ $_FILES, Validierung (nur JPG/PNG, max. 2 MB), sichere Speicherung, Anzeige im P
 ### Schritt 8 – Politur & README (Tag 10)  
 Setup-Anleitung, Kommentare vervollständigen, Testlauf.  
 
-## Projektstruktur:
+## Projektstruktur:  
 
 teetimebuddy/ 
 

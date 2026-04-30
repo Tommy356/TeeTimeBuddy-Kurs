@@ -127,6 +127,7 @@ $stmt = $pdo->prepare("
     SELECT id FROM teilnahmen
     WHERE  ankuendigung_id = :ankuendigung_id
     AND    mitglied_id     = :mitglied_id
+    AND    status          = 'angemeldet'
     LIMIT  1
 ");
 $stmt->execute([
@@ -155,10 +156,15 @@ if ($stmt->fetch()) {
 try {
     $pdo->beginTransaction();
 
-    // Teilnahme eintragen
+    // Teilnahme eintragen — falls ein stornierter Eintrag existiert,
+    // wird er reaktiviert (ON DUPLICATE KEY UPDATE).
+    // Das respektiert den UNIQUE-Constraint auf (ankuendigung_id, mitglied_id).
     $stmt = $pdo->prepare("
         INSERT INTO teilnahmen (ankuendigung_id, mitglied_id, status)
         VALUES (:ankuendigung_id, :mitglied_id, 'angemeldet')
+        ON DUPLICATE KEY UPDATE
+            status        = 'angemeldet',
+            angemeldet_am = CURRENT_TIMESTAMP
     ");
     $stmt->execute([
         ':ankuendigung_id' => $ankuendigungId,
