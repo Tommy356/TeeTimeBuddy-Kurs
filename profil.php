@@ -53,9 +53,85 @@ $werte  = [
 ];
 
 // -------------------------------------------------------------
+//  Profilbild-Upload verarbeiten (nur bei POST mit Datei)
+//  Läuft separat vor der Profilformular-Verarbeitung,
+//  damit beide unabhängig voneinander funktionieren.
+// -------------------------------------------------------------
+$uploadFehler  = '';
+$uploadErfolg  = false;
+
+if ($_SERVER['REQUEST_METHOD'] === 'POST'
+    && isset($_FILES['profilbild'])
+    && post('formular') === 'upload') {
+    $datei = $_FILES['profilbild'];
+
+    // Nur verarbeiten wenn tatsächlich eine Datei hochgeladen wurde
+    if ($datei['error'] === UPLOAD_ERR_OK) {
+
+        // Erlaubte MIME-Typen (Whitelist)
+        $erlaubteMimeTypes = ['image/jpeg', 'image/png'];
+        $tatsaechlicherTyp = mime_content_type($datei['tmp_name']);
+
+        // Maximale Dateigröße: 2 MB
+        $maxGroesse = 2 * 1024 * 1024;
+
+        if (!in_array($tatsaechlicherTyp, $erlaubteMimeTypes, true)) {
+            $uploadFehler = 'Nur JPG- und PNG-Dateien sind erlaubt.';
+
+        } elseif ($datei['size'] > $maxGroesse) {
+            $uploadFehler = 'Das Bild darf maximal 2 MB groß sein.';
+
+        } else {
+            // Sicherer Dateiname: ID + Erweiterung (kein Originalname!)
+            // Verhindert Path-Traversal und überschreibt immer dasselbe Bild.
+            $erweiterung = $tatsaechlicherTyp === 'image/png' ? 'png' : 'jpg';
+            $dateiname   = $meineMitgliedId . '.' . $erweiterung;
+            $zielPfad    = __DIR__ . '/uploads/profile_pics/' . $dateiname;
+            $dbPfad      = 'uploads/profile_pics/' . $dateiname;
+
+            if (move_uploaded_file($datei['tmp_name'], $zielPfad)) {
+                // Pfad in DB speichern
+                $stmt = $pdo->prepare("
+                    UPDATE mitglieder
+                    SET    profilbild_pfad = :pfad
+                    WHERE  id = :id
+                ");
+                $stmt->execute([':pfad' => $dbPfad, ':id' => $meineMitgliedId]);
+
+                // Profil neu laden damit Bild sofort erscheint
+                $stmt = $pdo->prepare("
+                    SELECT m.*, g.name AS club_name
+                    FROM   mitglieder m
+                    JOIN   golfclubs  g ON g.id = m.club_id
+                    WHERE  m.id = :id
+                ");
+                $stmt->execute([':id' => $meineMitgliedId]);
+                $profil = $stmt->fetch();
+
+                $uploadErfolg = true;
+                $_SESSION['meldung'] = [
+                    'typ'  => 'erfolg',
+                    'text' => 'Profilbild erfolgreich gespeichert.',
+                ];
+                header('Location: profil.php');
+                exit;
+
+            } else {
+                $uploadFehler = 'Das Bild konnte nicht gespeichert werden. Bitte erneut versuchen.';
+            }
+        }
+
+    } elseif ($datei['error'] !== UPLOAD_ERR_NO_FILE) {
+        // UPLOAD_ERR_NO_FILE = kein Bild gewählt → kein Fehler
+        // Alle anderen Fehler melden
+        $uploadFehler = 'Fehler beim Upload (Code ' . $datei['error'] . '). Bitte erneut versuchen.';
+    }
+}
+
+// -------------------------------------------------------------
 //  Formularverarbeitung (nur bei POST)
 // -------------------------------------------------------------
-if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+if ($_SERVER['REQUEST_METHOD'] === 'POST' && post('formular') === 'profil') {
 
     // Spieltempo: nur erlaubte Werte
     if (!in_array($werte['spieltempo'], ['entspannt', 'normal', 'zuegig'], true)) {
@@ -82,7 +158,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
         // Session-Spieltempo aktualisieren
         $_SESSION['spieltempo'] = $werte['spieltempo'];
-
         // Profil neu laden damit Anzeige aktuell ist
         $stmt = $pdo->prepare("
             SELECT m.*, g.name AS club_name
@@ -198,6 +273,44 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     </div>
 
     <!-- ----------------------------------------------------------
+         PROFILBILD-UPLOAD
+    ---------------------------------------------------------- -->
+    <h2 style="font-size:1.1rem; font-weight:700; margin: var(--abstand-m) 0 var(--abstand-s);">
+        Profilbild
+    </h2>
+
+    <?php if ($uploadFehler !== ''): ?>
+        <div class="meldung meldung-fehler"><?= h($uploadFehler) ?></div>
+    <?php endif; ?>
+
+    <form method="post" action="profil.php"
+          enctype="multipart/form-data"
+          class="formular" style="margin-bottom: var(--abstand-m);">
+
+        <input type="hidden" name="formular" value="upload">
+
+        <div class="form-gruppe">
+            <label for="profilbild">Bild auswählen</label>
+            <input
+                type="file"
+                id="profilbild"
+                name="profilbild"
+                accept="image/jpeg, image/png"
+                onchange="var btn=document.getElementById('upload-btn'); btn.disabled=!this.files.length; btn.style.opacity=this.files.length?'1':'0.5';"
+            >
+            <div class="form-hinweis">Erlaubt: JPG, PNG &middot; Maximal 2 MB</div>
+        </div>
+
+        <div class="mt-m">
+            <button type="submit" id="upload-btn" class="btn btn-sekundaer"
+                    disabled style="opacity:0.5; cursor:not-allowed;">
+                Bild hochladen
+            </button>
+        </div>
+
+    </form>
+
+    <!-- ----------------------------------------------------------
          BEARBEITBARES PROFIL
     ---------------------------------------------------------- -->
     <h2 style="font-size:1.1rem; font-weight:700; margin: var(--abstand-m) 0 var(--abstand-s);">
@@ -205,6 +318,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     </h2>
 
     <form method="post" action="profil.php" class="formular">
+
+        <input type="hidden" name="formular" value="profil">
 
         <!-- Spieltempo -->
         <div class="form-gruppe">
