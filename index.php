@@ -347,12 +347,18 @@ $ankuendigungen = $stmt->fetchAll();
                     <!-- Teilnahme-Button -->
                     <div style="margin-top:var(--abstand-m);">
                         <?php if ($istMeins): ?>
-                            <span class="text-klein text-leise">Das ist deine Ankündigung.</span>
+                            <form method="post" action="zurueckziehen.php"
+                                  onsubmit="return confirm('Spielrunde wirklich zurückziehen? Das kann nicht rückgängig gemacht werden.');">
+                                <input type="hidden" name="ankuendigung_id" value="<?= (int) $a['id'] ?>">
+                                <button type="submit" class="btn btn-gefahr btn-klein">
+                                    Ankündigung zurückziehen
+                                </button>
+                            </form>
                         <?php elseif ($ichAngemeldet): ?>
                             <form method="post" action="stornierung.php">
                                 <input type="hidden" name="ankuendigung_id" value="<?= (int) $a['id'] ?>">
                                 <button type="submit" class="btn btn-gefahr btn-klein">
-                                    Anmeldung stornieren
+                                    Anmeldung stornieen
                                 </button>
                             </form>
                         <?php elseif ($eingeloggt && !$istVoll): ?>
