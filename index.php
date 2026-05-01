@@ -151,47 +151,47 @@ require_once __DIR__ . '/includes/header.php'; ?>
     ---------------------------------------------------------- -->
     <form method="get" action="index.php" class="filter-leiste">
 
-        <div class="form-gruppe" style="min-width:160px;">
-            <label for="datum">Datum</label>
+        <!-- Zeile 1: Labels -->
+        <div class="filter-leiste-labels">
+            <label for="datum" style="width:160px; min-width:160px; max-width:160px; display:block;">Datum</label>
+            <label for="platz" style="width:160px; min-width:160px; max-width:160px; display:block;">Platz</label>
+            <label for="loch"  style="width:160px; min-width:160px; max-width:160px; display:block;">Loch</label>
+        </div>
+
+        <!-- Zeile 2: Inputs + Button -->
+        <div class="filter-leiste-inputs">
             <input
                 type="date"
                 id="datum"
                 name="datum"
                 value="<?= h($filterDatum) ?>"
                 min="<?= date('Y-m-d') ?>"
+                style="width:160px; min-width:160px; max-width:160px; height:2.4rem; box-sizing:border-box;"
             >
-        </div>
-
-        <div class="form-gruppe" style="min-width:160px;">
-            <label for="platz">Platz</label>
-            <select id="platz" name="platz">
+            <select id="platz" name="platz"
+                style="width:160px; min-width:160px; max-width:160px; height:2.4rem; box-sizing:border-box;">
                 <option value="">Alle Plätze</option>
                 <option value="nord"      <?= $filterPlatz === 'nord'      ? 'selected' : '' ?>>Platz Nord</option>
                 <option value="sued"      <?= $filterPlatz === 'sued'      ? 'selected' : '' ?>>Platz Süd</option>
                 <option value="kurzplatz" <?= $filterPlatz === 'kurzplatz' ? 'selected' : '' ?>>Kurzplatz</option>
             </select>
-        </div>
-
-        <div class="form-gruppe" style="min-width:160px;">
-            <label for="loch">Loch</label>
-            <select id="loch" name="loch">
+            <select id="loch" name="loch"
+                style="width:160px; min-width:160px; max-width:160px; height:2.4rem; box-sizing:border-box;">
                 <option value="">9 & 18</option>
                 <option value="9"  <?= $filterLoch === '9'  ? 'selected' : '' ?>>9 Loch</option>
                 <option value="18" <?= $filterLoch === '18' ? 'selected' : '' ?>>18 Loch</option>
             </select>
+            <button type="submit" class="btn btn-sekundaer"
+                style="height:2.4rem; box-sizing:border-box; display:flex; align-items:center;">
+                Filtern
+            </button>
+            <?php if ($filterDatum || $filterPlatz || $filterLoch): ?>
+                <a href="index.php" class="btn btn-sekundaer btn-klein"
+                   style="height:2.4rem; box-sizing:border-box; display:flex; align-items:center;">
+                   × Filter zurücksetzen
+                </a>
+            <?php endif; ?>
         </div>
-
-        <div class="form-gruppe">
-            <label>&nbsp;</label>
-            <button type="submit" class="btn btn-sekundaer">Filtern</button>
-        </div>
-
-        <?php if ($filterDatum || $filterPlatz || $filterLoch): ?>
-            <div class="form-gruppe">
-                <label>&nbsp;</label>
-                <a href="index.php" class="btn btn-sekundaer btn-klein">× Filter zurücksetzen</a>
-            </div>
-        <?php endif; ?>
 
     </form>
 
