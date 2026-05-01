@@ -420,20 +420,54 @@ img {
    12. Filter-Leiste (Spielliste)
    ------------------------------------------------------------- */
 .filter-leiste {
-    display        : flex;
-    gap            : var(--abstand-s);
-    flex-wrap      : wrap;
-    margin-bottom  : var(--abstand-m);
-    align-items    : flex-end;
+    display               : grid;
+    grid-template-columns : repeat(auto-fit, minmax(140px, auto)) auto auto;
+    grid-template-rows    : auto auto;
+    gap                   : 0 var(--abstand-s);
+    margin-bottom         : var(--abstand-m);
+    align-items           : center;
 }
 
 .filter-leiste .form-gruppe {
-    margin-bottom: 0;
-    min-width    : 140px;
+    margin-bottom  : 0;
+    display        : contents; /* Label und Input direkt ins Grid einhängen */
 }
 
-.filter-leiste label {
-    font-size: 0.82rem;
+/* Alle Labels in Zeile 1 */
+.filter-leiste .form-gruppe label {
+    font-size      : 0.82rem;
+    font-weight    : 600;
+    grid-row       : 1;
+    align-self     : end;
+    padding-bottom : 0.35rem;
+}
+
+/* Alle Inputs/Selects in Zeile 2 */
+.filter-leiste .form-gruppe input,
+.filter-leiste .form-gruppe select {
+    grid-row       : 2;
+    height         : 2.4rem;
+    padding-top    : 0;
+    padding-bottom : 0;
+    box-sizing     : border-box;
+    width          : 100%;
+}
+
+/* Filtern-Button: kein label, direkt in Zeile 2 */
+.filter-leiste .btn {
+    grid-row       : 2;
+    height         : 2.4rem;
+    align-self     : end;
+    white-space    : nowrap;
+}
+
+/* Filter-zurücksetzen-Link ebenfalls in Zeile 2 */
+.filter-leiste a.btn {
+    grid-row       : 2;
+    height         : 2.4rem;
+    line-height    : 2.4rem;
+    padding-top    : 0;
+    padding-bottom : 0;
 }
 
 

@@ -114,6 +114,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     <nav class="site-nav">
         <a href="index.php">Spielliste</a>
         <a href="login.php" class="aktiv">Anmelden</a>
+        <a href="registrierung.php">Registrieren</a>
     </nav>
 </header>
 
@@ -158,6 +159,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         <div class="mt-m">
             <button type="submit" class="btn btn-primaer">Anmelden</button>
         </div>
+
+        <p class="mt-m text-klein text-leise">
+            Noch kein Konto?
+            <a href="registrierung.php">Jetzt registrieren</a>
+        </p>
 
         <p class="mt-m text-klein text-leise">
             Testaccounts: alle Passwörter sind <strong>test1234</strong><br>

@@ -151,7 +151,7 @@ require_once __DIR__ . '/includes/header.php'; ?>
     ---------------------------------------------------------- -->
     <form method="get" action="index.php" class="filter-leiste">
 
-        <div class="form-gruppe">
+        <div class="form-gruppe" style="min-width:160px;">
             <label for="datum">Datum</label>
             <input
                 type="date"
@@ -162,7 +162,7 @@ require_once __DIR__ . '/includes/header.php'; ?>
             >
         </div>
 
-        <div class="form-gruppe">
+        <div class="form-gruppe" style="min-width:160px;">
             <label for="platz">Platz</label>
             <select id="platz" name="platz">
                 <option value="">Alle Plätze</option>
@@ -172,7 +172,7 @@ require_once __DIR__ . '/includes/header.php'; ?>
             </select>
         </div>
 
-        <div class="form-gruppe">
+        <div class="form-gruppe" style="min-width:160px;">
             <label for="loch">Loch</label>
             <select id="loch" name="loch">
                 <option value="">9 & 18</option>
@@ -182,7 +182,7 @@ require_once __DIR__ . '/includes/header.php'; ?>
         </div>
 
         <div class="form-gruppe">
-            <label>&nbsp;</label><!-- Platzhalter für vertikale Ausrichtung -->
+            <label>&nbsp;</label>
             <button type="submit" class="btn btn-sekundaer">Filtern</button>
         </div>
 
