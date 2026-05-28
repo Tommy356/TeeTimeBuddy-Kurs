@@ -17,12 +17,30 @@
     <nav class="navbar navbar-expand-lg navbar-dark bg-dark">
         <div class="container">
 
-            <!-- TODO: Projektname hier eintragen -->
-            <a class="navbar-brand" href="index.php">...</a>
+            <a class="navbar-brand" href="index.php">TeeTimeBuddy</a>
 
-            <ul class="navbar-nav ms-auto">
-                <!-- TODO: Menüpunkte hier ergänzen -->
-            </ul>
+            <button
+                class="navbar-toggler"
+                type="button"
+                data-bs-toggle="collapse"
+                data-bs-target="#navbarNav"
+            >
+                <span class="navbar-toggler-icon"></span>
+            </button>
+
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav ms-auto">
+                    <li class="nav-item">
+                        <a class="nav-link" href="teetimes.php">Spielangebote</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="login.php">Login</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="register.php">Registrieren</a>
+                    </li>
+                </ul>
+            </div>
 
         </div>
     </nav>
@@ -30,13 +48,16 @@
     <!-- Hauptinhalt -->
     <div class="container mt-4">
 
-        <h1>Willkommen</h1>
+        <h1>Willkommen bei TeeTimeBuddy</h1>
 
-        <p>
+        <p class="lead">
             <?php
-                // TODO: Deinen Namen hier per echo ausgeben
+                $name = "Anna Berger"; // hier steht normalerweise dein eigener Name
+                echo "Hallo, " . $name . "!";
             ?>
         </p>
+
+        <p>Finde Mitspieler für deine nächste Golfrunde.</p>
 
     </div>
 
