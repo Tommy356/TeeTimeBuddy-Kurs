@@ -1,3 +1,10 @@
+<!--
+    Diese Datei ist die Startseite der TeeTimeBuddy-Webanwendung. 
+    Sie enthält eine einfache Navigation und einen Willkommensgruß.
+    Der Name in der Begrüßung ist derzeit fest codiert, aber in einer 
+    echten Anwendung würde er dynamisch basierend auf dem angemeldeten 
+    Benutzer angezeigt werden.
+-->    
 <!DOCTYPE html>
 <html lang="de">
 <head>
@@ -28,6 +35,10 @@
                 <span class="navbar-toggler-icon"></span>
             </button>
 
+            <!-- Hier werden die Navigationslinks angezeigt, wenn der Bildschirm groß genug ist. 
+                 Auf kleinen Bildschirmen werden sie in einem Dropdown-Menü angezeigt. 
+                 Die Links funktionieren noch nicht und führen nur zu Platzhalterseiten.
+            -->
             <div class="collapse navbar-collapse" id="navbarNav">
                 <ul class="navbar-nav ms-auto">
                     <li class="nav-item">

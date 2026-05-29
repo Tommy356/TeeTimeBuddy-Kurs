@@ -1,0 +1,1 @@
+<?php $seite = 'Spielangebote'; $ab = 'Tag 5'; require 'dummy.php'; ?>

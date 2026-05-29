@@ -1,3 +1,90 @@
+# TeeTimeBuddy — Tag 2
+
+## Änderungen und Ergänzungen zu Tag 1:
+
+* index.php wurde um Menü-Einträge für Spielangebote, Login und Registrierung erweitert.
+* In index.php wird der aktuelle Name ausgegeben (noch hard-coded).
+* Neu: **dummy.php** - eine Dummy-Seite, die mit mit zwei Parametern - Name und Tag - eigebunden werden kann, um noch nicht implementierte Funktionen / Seiten anzuzeigen.
+* Neu: **teetimes.php, login.php, register.php** - binden jeweils dummy.php mit anderen Variablen ein. 
+
+
+## Ziel heute
+
+Du erweiterst `index.php` um eine dynamische Ankündigungsliste —
+alle Inhalte kommen aus einem PHP-Array, kein statisches HTML mehr.
+
+## Was du brauchst
+
+- XAMPP gestartet (Apache läuft)
+- Branch geladen: `git checkout tag-02-start`
+- VS Code geöffnet, Terminal bereit (`Strg+Ö`)
+
+## Was im Unterricht gemeinsam erarbeitet wurde
+
+- GitHub-Zugang eingerichtet: `git clone`, `git checkout tag-02-start`
+- `functions.php` angelegt mit `formatDatum()`, `formatPlatz()`, `badgePlaetze()`
+- `require_once 'functions.php'` in `index.php` eingebunden
+- `$ankuendigungen`-Array mit 2 Einträgen definiert
+- `foreach`-Schleife mit Bootstrap-Karten aufgebaut
+- Datum formatiert, Badges grün/rot je nach Verfügbarkeit
+
+## Auftrag (Nachmittag, 90 Minuten)
+
+### Aufgabe 1 — Weitere Ankündigungen hinzufügen
+Ergänze das `$ankuendigungen`-Array um mindestens zwei weitere Einträge.
+Variiere Platz, Datum, Lochanzahl, Spieler und Plätze — teste auch `'plaetze' => 0`.
+
+### Aufgabe 2 — `istVoll()` anlegen und einsetzen
+Lege in `functions.php` die Funktion an:
+```php
+function istVoll(int $plaetze): bool {
+    return $plaetze <= 0;
+}
+```
+Setze sie in `index.php` ein, um unterhalb des Badges einen Hinweistext anzuzeigen:
+```php
+<?php if (istVoll($a['plaetze'])): ?>
+    <p class="text-danger small mt-1">Dieser Flight ist leider voll.</p>
+<?php endif; ?>
+```
+
+### Aufgabe 3 — `badgePlaetze()` mit `match` umbauen
+Ersetze das `if/else` in `badgePlaetze()` durch `match(true)`:
+```php
+$badge = match(true) {
+    $plaetze > 3 => '<span class="badge bg-success">...</span>',
+    $plaetze > 0 => '<span class="badge bg-warning text-dark">...</span>',
+    default      => '<span class="badge bg-danger">Flight voll</span>',
+};
+```
+
+### Aufgabe 4 — Layout verbessern
+Passe das Kartenlayout mit Bootstrap an:
+- Karten in `row` / `col-md-4` für mehr Karten nebeneinander
+- Card-Header und Card-Footer gezielt einsetzen
+- Eigene Styles in `css/style.css` ergänzen
+
+### ✦ Optional
+Funktion `formatZeit(string $zeit): string` ist bereits in `functions.php` —
+stelle sicher, dass die Uhrzeit bei jeder Ankündigung formatiert ausgegeben wird.
+
+**Ziel:** Die Seite zeigt mindestens 4 Ankündigungen als Bootstrap-Karten,
+alle Inhalte kommen aus dem PHP-Array, Badges reagieren auf die Verfügbarkeit.
+
+## Hinweise
+
+- Ausgangsbasis: `git checkout tag-02-start`
+- Debugging: `echo '<pre>'; print_r($ankuendigungen); echo '</pre>';`
+- `match` prüft mit `===` — für `$plaetze > 0` daher `match(true)` verwenden
+- `require_once` ganz oben in `index.php` — vor jeder Ausgabe
+
+## Morgen früh
+
+Kurzer Review: 2–3 Teilnehmer zeigen ihre erweiterte Kartenliste im Browser.  
+Danach: Neuen Branch holen: `git pull` → `git checkout tag-03-start`
+
+---
+   
 # TeeTimeBuddy — Tag 1
 
 ## Ziel heute

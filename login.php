@@ -1,0 +1,1 @@
+<?php $seite = 'Login'; $ab = 'Tag 5'; require 'dummy.php'; ?>
