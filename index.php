@@ -4,9 +4,15 @@
     Der Name in der Begrüßung ist derzeit fest codiert, aber in einer 
     echten Anwendung würde er dynamisch basierend auf dem angemeldeten 
     Benutzer angezeigt werden.
--->    
+-->
+<?php
+require_once 'functions.php';
+?>
+
+
 <!DOCTYPE html>
 <html lang="de">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -15,10 +21,28 @@
     <!-- Bootstrap 5 CSS -->
     <link
         href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
-        rel="stylesheet"
-    >
+        rel="stylesheet">
 </head>
+
 <body>
+    <?php
+    $ankuendigungen = [
+        [
+            'platz'   => 'Frankfurter GC',
+            'datum'   => '2026-06-15',
+            'lochs'   => 18,
+            'spieler' => 'Max Mustermann',
+            'plaetze' => 3,
+        ],
+        [
+            'platz'   => 'Taunus GC',
+            'datum' => '2026-06-16',
+            'lochs'   => 9,
+            'spieler' => 'Anna Berger',
+            'plaetze' => 0,
+        ],
+    ];
+    ?>
 
     <!-- Navigation -->
     <nav class="navbar navbar-expand-lg navbar-dark bg-dark">
@@ -30,8 +54,7 @@
                 class="navbar-toggler"
                 type="button"
                 data-bs-toggle="collapse"
-                data-bs-target="#navbarNav"
-            >
+                data-bs-target="#navbarNav">
                 <span class="navbar-toggler-icon"></span>
             </button>
 
@@ -63,8 +86,8 @@
 
         <p class="lead">
             <?php
-                $name = "Anna Berger"; // hier steht normalerweise dein eigener Name
-                echo "Hallo, " . $name . "!";
+            $name = "Anna Berger"; // hier steht normalerweise dein eigener Name
+            echo "Hallo, " . $name . "!";
             ?>
         </p>
 
@@ -75,5 +98,26 @@
     <!-- Bootstrap 5 JavaScript -->
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
 
+    <!-- Karten für Ankündigungen -->
+    <div class="row">
+        <?php foreach ($ankuendigungen as $a): ?>
+            <div class="col-md-6 mb-4">
+                <div class="card h-100 shadow-sm">
+                    <div class="card-header bg-dark text-white">
+                        <strong><?= formatPlatz($a['platz']) ?></strong>
+                    </div>
+                    <div class="card-body">
+                        <p><strong>Datum:</strong> <?= formatDatum($a['datum']) ?></p>
+                        <p><strong>Löcher:</strong> <?= (int)$a['lochs'] ?></p>
+                        <p><strong>Ankündiger:</strong> <?= htmlspecialchars($a['spieler']) ?></p>
+                    </div>
+                    <div class="card-footer">
+                        <?= badgePlaetze($a['plaetze']) ?>
+                    </div>
+                </div>
+            </div>
+        <?php endforeach; ?>
+
 </body>
+
 </html>
