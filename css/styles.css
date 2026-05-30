@@ -7,3 +7,16 @@
     transform: translateY(-3px);
     box-shadow: 0 6px 16px rgba(0, 0, 0, 0.12) !important;
 }
+
+/* Card-Header */
+.card-header {
+    font-size: 0.95rem;
+    letter-spacing: 0.02em;
+}
+
+/* Card-Footer: Badge und Hinweistext */
+.card-footer {
+    background-color: #f8f9fa;
+    border-top: 1px solid #dee2e6;
+    min-height: 48px;
+}

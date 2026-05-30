@@ -1,0 +1,334 @@
+<?php
+// =============================================================================
+// TeeTimeBuddy · Datenbank-Seeder (Funktionsbaustein)
+// Datei   : seed/seed.php
+// Zweck   : Stellt seed_datenbank() bereit – kein direkter HTML-Output.
+//           Wird von seed/index.php per require eingebunden.
+//
+// Lernziele (ab Tag 5):
+//   · PDO-Verbindung aufbauen (new PDO, Optionen)
+//   · JSON-Datei einlesen und dekodieren (file_get_contents, json_decode)
+//   · Prepared Statements: prepare() / execute()
+//   · password_hash() für sichere Passwörter
+//   · Zufallswerte: array_rand(), rand(), date() + strtotime()
+// =============================================================================
+
+
+// -----------------------------------------------------------------------------
+// Konfiguration – hier anpassen, nicht in index.php
+// -----------------------------------------------------------------------------
+define('SEED_DB_HOST',   '127.0.0.1');
+define('SEED_DB_NAME',   'teetimebuddy');
+define('SEED_DB_USER',   'root');
+define('SEED_DB_PASS',   '');                 // XAMPP-Standard: kein Passwort
+define('SEED_PASSWORT',  'test1234');         // Einheitspasswort für alle Testmitglieder
+
+// Steuerparameter
+define('SEED_ANZAHL_MITGLIEDER',     15);     // wie viele der 50 Einträge verwenden (max. 50)
+define('SEED_ANTEIL_NEUMITGLIEDER', 0.3);     // Anteil mit Eintrittsdatum < 2 Jahre (in Prozent, 0.0–1.0)
+define('SEED_ANZAHL_ANKUENDIGUNGEN', 20);     // zufällig erzeugte Spielankündigungen
+define('SEED_TAGE_ZEITRAUM',         14);     // Ankündigungen: heute ± N Tage
+define('SEED_SCHEMA_DATEI', __DIR__ . '/../db/schema_v1.3.sql');
+
+
+// -----------------------------------------------------------------------------
+// Hilfsfunktionen (intern)
+// -----------------------------------------------------------------------------
+
+/**
+ * Gibt ein zufälliges Datum relativ zu heute zurück (±$tage).
+ * Positive Werte = Zukunft, negative = Vergangenheit.
+ */
+function _seed_zufalls_datum(int $tage_min, int $tage_max): string {
+    $offset = rand($tage_min, $tage_max);
+    return date('Y-m-d', strtotime("$offset days"));
+}
+
+/**
+ * Gibt eine zufällige Startzeit zwischen 07:00 und 16:00 zurück,
+ * auf 10-Minuten-Schritte gerundet.
+ */
+function _seed_zufalls_startzeit(): string {
+    $stunde  = rand(7, 15);
+    $minuten = [0, 10, 20, 30, 40, 50][rand(0, 5)];
+    return sprintf('%02d:%02d:00', $stunde, $minuten);
+}
+
+/**
+ * Erzeugt eine eindeutige E-Mail-Adresse aus Vor- und Nachname.
+ * Umlaute werden vereinfacht, Leerzeichen entfernt.
+ */
+function _seed_email(string $vorname, string $nachname, int $index): string {
+    $map = ['ä'=>'ae','ö'=>'oe','ü'=>'ue','Ä'=>'Ae','Ö'=>'Oe','Ü'=>'Ue','ß'=>'ss'];
+    $v = strtolower(strtr($vorname, $map));
+    $n = strtolower(strtr($nachname, $map));
+    $v = preg_replace('/[^a-z]/', '', $v);
+    $n = preg_replace('/[^a-z]/', '', $n);
+    return "{$v}.{$n}{$index}@teetimebuddy.test";
+}
+
+
+/**
+ * Liest SEED_SCHEMA_DATEI ein und führt alle SQL-Statements aus (DROP + CREATE).
+ * Gibt false zurück wenn die Datei fehlt oder ein Statement scheitert.
+ */
+function _seed_schema_anwenden(PDO $pdo, array &$log): bool {
+    if (!file_exists(SEED_SCHEMA_DATEI)) {
+        $log[] = ['status' => 'fehler', 'meldung' => 'Schema-Datei nicht gefunden: ' . SEED_SCHEMA_DATEI];
+        return false;
+    }
+    $sql = file_get_contents(SEED_SCHEMA_DATEI);
+    $sql = preg_replace('/--[^\n]*/', '', $sql);          // Zeilenkommentare entfernen
+    $sql = preg_replace('/\/\*.*?\*\//s', '', $sql);      // Block-Kommentare entfernen
+    $statements = array_filter(array_map('trim', explode(';', $sql)), fn($s) => $s !== '');
+    try {
+        foreach ($statements as $stmt) {
+            $pdo->exec($stmt);
+        }
+        $log[] = ['status' => 'ok', 'meldung' => 'Schema v1.3 eingespielt (' . count($statements) . ' Statements).'];
+        return true;
+    } catch (PDOException $e) {
+        $log[] = ['status' => 'fehler', 'meldung' => 'Schema-Fehler: ' . $e->getMessage()];
+        return false;
+    }
+}
+
+
+// -----------------------------------------------------------------------------
+// Hauptfunktion
+// -----------------------------------------------------------------------------
+
+/**
+ * Initialisiert die Datenbank mit Testdaten aus data.json.
+ *
+ * @return array  Log-Einträge als ['status' => 'ok'|'fehler', 'meldung' => '...']
+ */
+function seed_datenbank(): array {
+
+    $log = [];
+
+    // --- 1. Datenbankverbindung (ohne dbname – Schema-SQL legt DB an) ----------
+    try {
+        $pdo = new PDO(
+            'mysql:host=' . SEED_DB_HOST . ';charset=utf8mb4',
+            SEED_DB_USER,
+            SEED_DB_PASS,
+            [
+                PDO::ATTR_ERRMODE            => PDO::ERRMODE_EXCEPTION,
+                PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC,
+            ]
+        );
+        $log[] = ['status' => 'ok', 'meldung' => 'Datenbankverbindung aufgebaut.'];
+    } catch (PDOException $e) {
+        $log[] = ['status' => 'fehler', 'meldung' => 'Verbindung fehlgeschlagen: ' . $e->getMessage()];
+        return $log;
+    }
+
+    // --- 2. Schema zurücksetzen und neu anlegen --------------------------------
+    if (!_seed_schema_anwenden($pdo, $log)) {
+        return $log;
+    }
+    $pdo->exec('USE ' . SEED_DB_NAME);
+
+    // --- 3. JSON-Stammdaten laden (nach Schema-Reset) -------------------------
+    $json_pfad = __DIR__ . '/data.json';
+    if (!file_exists($json_pfad)) {
+        $log[] = ['status' => 'fehler', 'meldung' => 'data.json nicht gefunden: ' . $json_pfad];
+        return $log;
+    }
+
+    $daten = json_decode(file_get_contents($json_pfad), true);
+    if ($daten === null) {
+        $log[] = ['status' => 'fehler', 'meldung' => 'data.json konnte nicht geparst werden (JSON-Fehler).'];
+        return $log;
+    }
+    $log[] = ['status' => 'ok', 'meldung' => 'data.json geladen: '
+        . count($daten['clubs']) . ' Clubs, '
+        . count($daten['mitglieder']) . ' Mitglieder-Vorlagen.'];
+
+    // --- 4. Golfclubs & Plätze einfügen ---------------------------------------
+    $stmt_club = $pdo->prepare(
+        'INSERT INTO golfclubs (name, strasse, plz, ort, website, telefon, lat, lng)
+         VALUES (:name, :strasse, :plz, :ort, :website, :telefon, :lat, :lng)'
+    );
+    $stmt_platz = $pdo->prepare(
+        'INSERT INTO plaetze (club_id, name, loch_anzahl, lat, lng)
+         VALUES (:club_id, :name, :loch_anzahl, :lat, :lng)'
+    );
+
+    $club_ids  = [];   // club_name => id  (für Mitglieder-Zuordnung)
+    $platz_ids = [];   // alle Platz-IDs (für Ankündigungen)
+
+    foreach ($daten['clubs'] as $club) {
+        try {
+            $stmt_club->execute([
+                ':name'     => $club['name'],
+                ':strasse'  => $club['strasse'],
+                ':plz'      => $club['plz'],
+                ':ort'      => $club['ort'],
+                ':website'  => $club['website']  ?? null,
+                ':telefon'  => $club['telefon']  ?? null,
+                ':lat'      => $club['lat']       ?? null,
+                ':lng'      => $club['lng']       ?? null,
+            ]);
+            $club_id = (int) $pdo->lastInsertId();
+            $club_ids[$club['name']] = $club_id;
+            $log[] = ['status' => 'ok', 'meldung' => "Club eingefügt: {$club['name']} (ID {$club_id})"];
+
+            foreach ($club['plaetze'] as $platz) {
+                $stmt_platz->execute([
+                    ':club_id'     => $club_id,
+                    ':name'        => $platz['name'],
+                    ':loch_anzahl' => $platz['loch_anzahl'],
+                    ':lat'         => $platz['lat'] ?? null,
+                    ':lng'         => $platz['lng'] ?? null,
+                ]);
+                $platz_id  = (int) $pdo->lastInsertId();
+                $platz_ids[] = $platz_id;
+                $log[] = ['status' => 'ok', 'meldung' => "  → Platz: {$platz['name']} ({$platz['loch_anzahl']} Loch, ID {$platz_id})"];
+            }
+        } catch (PDOException $e) {
+            $log[] = ['status' => 'fehler', 'meldung' => "Club '{$club['name']}' fehlgeschlagen: " . $e->getMessage()];
+        }
+    }
+
+    // --- 5. Mitglieder einfügen -----------------------------------------------
+    $anzahl    = min(SEED_ANZAHL_MITGLIEDER, count($daten['mitglieder']));
+    $vorlagen  = $daten['mitglieder'];
+    shuffle($vorlagen);
+    $vorlagen  = array_slice($vorlagen, 0, $anzahl);
+
+    $club_id_liste = array_values($club_ids);   // für zufällige Club-Zuweisung
+
+    $stmt_mitglied = $pdo->prepare(
+        'INSERT INTO mitglieder
+            (club_id, vorname, nachname, email, passwort_hash,
+             handicap, geschlecht, spieltempo, eintrittsdatum)
+         VALUES
+            (:club_id, :vorname, :nachname, :email, :passwort_hash,
+             :handicap, :geschlecht, :spieltempo, :eintrittsdatum)'
+    );
+
+    $mitglied_ids = [];
+    $hash         = password_hash(SEED_PASSWORT, PASSWORD_DEFAULT);
+
+    foreach ($vorlagen as $i => $m) {
+        // Neumitglied? Eintrittsdatum in den letzten 0–24 Monaten
+        $ist_neu = (lcg_value() < SEED_ANTEIL_NEUMITGLIEDER);
+        $eintrittsdatum = $ist_neu
+            ? _seed_zufalls_datum(-730, 0)    // bis zu 2 Jahre zurück
+            : _seed_zufalls_datum(-3650, -731); // älter als 2 Jahre
+
+        try {
+            $stmt_mitglied->execute([
+                ':club_id'       => $club_id_liste[array_rand($club_id_liste)],
+                ':vorname'       => $m['vorname'],
+                ':nachname'      => $m['nachname'],
+                ':email'         => _seed_email($m['vorname'], $m['nachname'], $i + 1),
+                ':passwort_hash' => $hash,
+                ':handicap'      => $m['handicap'],
+                ':geschlecht'    => $m['geschlecht'] ?? null,
+                ':spieltempo'    => $m['spieltempo'],
+                ':eintrittsdatum'=> $eintrittsdatum,
+            ]);
+            $mid = (int) $pdo->lastInsertId();
+            $mitglied_ids[] = $mid;
+            $log[] = ['status' => 'ok', 'meldung' =>
+                "Mitglied: {$m['vorname']} {$m['nachname']} (HCP {$m['handicap']}, ID {$mid})"
+            ];
+        } catch (PDOException $e) {
+            $log[] = ['status' => 'fehler', 'meldung' =>
+                "Mitglied '{$m['vorname']} {$m['nachname']}' fehlgeschlagen: " . $e->getMessage()
+            ];
+        }
+    }
+
+    // --- 6. Ankündigungen + Teilnahmen erzeugen --------------------------------
+    if (empty($mitglied_ids) || empty($platz_ids)) {
+        $log[] = ['status' => 'fehler', 'meldung' => 'Keine Mitglieder oder Plätze vorhanden – Ankündigungen übersprungen.'];
+        return $log;
+    }
+
+    $stmt_ank = $pdo->prepare(
+        'INSERT INTO ankuendigungen
+            (ersteller_id, platz_id, datum, startzeit, loch_anzahl, max_mitspieler, bemerkung, status)
+         VALUES
+            (:ersteller_id, :platz_id, :datum, :startzeit, :loch_anzahl, :max_mitspieler, :bemerkung, :status)'
+    );
+    $stmt_teil = $pdo->prepare(
+        'INSERT IGNORE INTO teilnahmen (ankuendigung_id, mitglied_id, status)
+         VALUES (:ankuendigung_id, :mitglied_id, :status)'
+    );
+
+    $bemerkungen = [
+        'Locker und entspannt', 'Trainingsrunde', 'Zügiges Tempo erwünscht',
+        'Anfänger willkommen', 'Turnierübung', null, null, null,  // null = keine Bemerkung
+    ];
+    $lochoptionen = [9, 18, 18, 18];  // 18 häufiger als 9
+
+    for ($a = 0; $a < SEED_ANZAHL_ANKUENDIGUNGEN; $a++) {
+        $ersteller_id  = $mitglied_ids[array_rand($mitglied_ids)];
+        $platz_id      = $platz_ids[array_rand($platz_ids)];
+        $max_mitspieler = rand(1, 3);
+        $datum         = _seed_zufalls_datum(-SEED_TAGE_ZEITRAUM/4, SEED_TAGE_ZEITRAUM);
+        $loch_anzahl   = $lochoptionen[array_rand($lochoptionen)];
+        $bemerkung     = $bemerkungen[array_rand($bemerkungen)];
+
+        // Status: vergangene Ankündigungen meist archiviert
+        $ist_vergangen = ($datum < date('Y-m-d'));
+        $status = $ist_vergangen ? 'archiviert' : 'offen';
+
+        try {
+            $stmt_ank->execute([
+                ':ersteller_id'   => $ersteller_id,
+                ':platz_id'       => $platz_id,
+                ':datum'          => $datum,
+                ':startzeit'      => _seed_zufalls_startzeit(),
+                ':loch_anzahl'    => $loch_anzahl,
+                ':max_mitspieler' => $max_mitspieler,
+                ':bemerkung'      => $bemerkung,
+                ':status'         => $status,
+            ]);
+            $ank_id = (int) $pdo->lastInsertId();
+
+            // Ersteller trägt sich automatisch als Teilnehmer ein
+            $stmt_teil->execute([
+                ':ankuendigung_id' => $ank_id,
+                ':mitglied_id'     => $ersteller_id,
+                ':status'          => 'angemeldet',
+            ]);
+
+            // Zufällig 0 bis max_mitspieler weitere Teilnehmer
+            $weitere = rand(0, $max_mitspieler);
+            $kandidaten = array_diff($mitglied_ids, [$ersteller_id]);
+            shuffle($kandidaten);
+            $kandidaten = array_slice($kandidaten, 0, $weitere);
+
+            foreach ($kandidaten as $mid) {
+                $stmt_teil->execute([
+                    ':ankuendigung_id' => $ank_id,
+                    ':mitglied_id'     => $mid,
+                    ':status'          => 'angemeldet',
+                ]);
+            }
+
+            // Status auf 'voll' setzen wenn ausgebucht
+            if (count($kandidaten) >= $max_mitspieler) {
+                $pdo->prepare('UPDATE ankuendigungen SET status = :s WHERE id = :id')
+                    ->execute([':s' => 'voll', ':id' => $ank_id]);
+                $status = 'voll';
+            }
+
+            $log[] = ['status' => 'ok', 'meldung' =>
+                "Ankündigung #{$ank_id}: {$datum}, {$loch_anzahl} Loch, "
+                . "Status '{$status}', " . (count($kandidaten) + 1) . " Teilnehmer"
+            ];
+
+        } catch (PDOException $e) {
+            $log[] = ['status' => 'fehler', 'meldung' => "Ankündigung #{$a} fehlgeschlagen: " . $e->getMessage()];
+        }
+    }
+
+    $log[] = ['status' => 'ok', 'meldung' => '✓ Seed abgeschlossen.'];
+    return $log;
+}

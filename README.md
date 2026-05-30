@@ -1,3 +1,40 @@
+# TeeTimeBuddy — Tag 3
+
+## Änderungen und Ergänzungen zu Tag 2:
+
+* **functions.php** um `istVoll(int $plaetze): bool` ergänzt — gibt `true` zurück, wenn keine freien Plätze mehr vorhanden sind.
+* **functions.php** um `formatZeit(string $zeit): string` ergänzt — gibt die Uhrzeit im Format `HH:MM Uhr` aus.
+* `badgePlaetze()` in **functions.php** von `if/else` auf `match(true)` umgebaut — drei Fälle: grün (> 3 Plätze), gelb (1–3 Plätze), rot (voll).
+* `$ankuendigungen`-Array in **index.php** auf 8 Einträge erweitert; alle Golfclubs stammen aus `seed/data.json`, Spielernamen aus der Mitgliederliste.
+* Kartenlayout in **index.php** auf `col-md-4` umgestellt (3 Karten pro Zeile); Uhrzeit und „Flight voll"-Hinweis werden jetzt angezeigt.
+* **css/styles.css** um Card-Header- und Card-Footer-Styles ergänzt; CSS-Link in `index.php` eingebunden.
+
+## Ziel heute
+
+_(folgt)_
+
+## Was du brauchst
+
+_(folgt)_
+
+## Was im Unterricht gemeinsam erarbeitet wurde
+
+_(folgt)_
+
+## Auftrag (Nachmittag, 90 Minuten)
+
+_(folgt)_
+
+## Hinweise
+
+_(folgt)_
+
+## Morgen früh
+
+_(folgt)_
+
+---
+
 # TeeTimeBuddy — Tag 2
 
 ## Änderungen und Ergänzungen zu Tag 1:
