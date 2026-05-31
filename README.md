@@ -76,6 +76,7 @@ Binde `config.php` in alle betroffenen Dateien ein und entferne die doppelten Ko
 ### Teil 2 — `angebote.php` mit dynamischen Filtern (~60 Min.)
 
 Erstelle `angebote.php` im Projektstammverzeichnis. Ausgangspunkt ist die vollständige Abfrage aus `practice/test.php` (Stufe 5).
+ 
 
 #### Stufe 2 — Pflicht
 
@@ -140,6 +141,7 @@ Hinweis: `JOIN mitglieder` ist bereits in der Abfrage vorhanden.
 - `implode(' AND ', $bedingungen)` setzt die WHERE-Klausel korrekt zusammen
 - Debugging: `var_dump($sql)` und `var_dump($params)` zeigen was wirklich ausgeführt wird
 - `seed/index.php` kann jederzeit erneut aufgerufen werden — setzt alle Daten zurück
+- Sobald `angebote.php` funktioniert, kann die Datei `teetimes.php` entfernt werden, und der Eintrag "*Spielangebote*" im Navigationsmenü mit der neuen Datei `angebote.php` verlinkt werden.
 
 ## Morgen früh
 
