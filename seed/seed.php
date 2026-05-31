@@ -167,8 +167,8 @@ function seed_datenbank(): array {
          VALUES (:club_id, :name, :loch_anzahl, :lat, :lng)'
     );
 
-    $club_ids  = [];   // club_name => id  (für Mitglieder-Zuordnung)
-    $platz_ids = [];   // alle Platz-IDs (für Ankündigungen)
+    $club_ids = [];   // club_name => id  (für Mitglieder-Zuordnung)
+    $plaetze  = [];   // alle Plätze als ['id' => ..., 'loch_anzahl' => ...] (für Ankündigungen)
 
     foreach ($daten['clubs'] as $club) {
         try {
@@ -195,7 +195,8 @@ function seed_datenbank(): array {
                     ':lng'         => $platz['lng'] ?? null,
                 ]);
                 $platz_id  = (int) $pdo->lastInsertId();
-                $platz_ids[] = $platz_id;
+                // loch_anzahl merken, damit Ankündigungen nur gültige Werte verwenden
+                $plaetze[] = ['id' => $platz_id, 'loch_anzahl' => (int)$platz['loch_anzahl']];
                 $log[] = ['status' => 'ok', 'meldung' => "  → Platz: {$platz['name']} ({$platz['loch_anzahl']} Loch, ID {$platz_id})"];
             }
         } catch (PDOException $e) {
@@ -261,7 +262,7 @@ function seed_datenbank(): array {
     }
 
     // --- 6. Ankündigungen + Teilnahmen erzeugen --------------------------------
-    if (empty($mitglied_ids) || empty($platz_ids)) {
+    if (empty($mitglied_ids) || empty($plaetze)) {
         $log[] = ['status' => 'fehler', 'meldung' => 'Keine Mitglieder oder Plätze vorhanden – Ankündigungen übersprungen.'];
         return $log;
     }
@@ -288,10 +289,13 @@ function seed_datenbank(): array {
 
     for ($a = 0; $a < SEED_ANZAHL_ANKUENDIGUNGEN; $a++) {
         $ersteller_id  = $mitglied_ids[array_rand($mitglied_ids)];
-        $platz_id      = $platz_ids[array_rand($platz_ids)];
+        $platz         = $plaetze[array_rand($plaetze)];
+        $platz_id      = $platz['id'];
         $max_mitspieler = rand(1, 3);
         $datum         = _seed_zufalls_datum(-SEED_TAGE_ZEITRAUM/4, SEED_TAGE_ZEITRAUM);
-        $loch_anzahl   = $lochoptionen[array_rand($lochoptionen)];
+        // Nur Lochzahlen wählen, die der Platz auch anbietet (9-Loch-Platz → max. 9)
+        $gueltige_optionen = array_values(array_filter($lochoptionen, fn($l) => $l <= $platz['loch_anzahl']));
+        $loch_anzahl   = $gueltige_optionen[array_rand($gueltige_optionen)];
         $bemerkung     = $bemerkungen[array_rand($bemerkungen)];
 
         // Status: vergangene Ankündigungen meist archiviert
