@@ -15,6 +15,8 @@
   * `seed/index.php` — Seed-UI: ruft `seed_datenbank()` auf und zeigt Ausführungsprotokoll im Browser
   * `seed/data.json` — Stammdaten: Golfclubs, Plätze und Mitglieder-Vorlagen
 * Neu: **practice/** — leerer Ordner; dient als Werkbank für den Unterricht
+* Neu: **docs/** — enthält Projekt-relevante Dokumente (nicht funktional).
+  * `docs/Datenbankarchitektur_v1.3.docx` — Ausführliche Dokumentation der Datenbank-Struktur
 
 ## Ziel heute
 
@@ -26,19 +28,19 @@
 - Branch geladen: `git checkout tag-03-start`
 - VS Code geöffnet, Terminal bereit (`Strg+Ö`)
 
-## Was im Unterricht gemeinsam erarbeitet wurde
+## Was im Unterricht gemeinsam an Tag 3 erarbeitet wird/wurde:
 
-- Neue Projektstruktur erklärt: `db/`, `seed/`, `practice/`
-- `db/schema_v1.3.sql` per Seed-UI importiert
+- Neue Projektstruktur erklärt: `db/`, `seed/`, `practice/`, `docs/`
 - `seed/index.php` aufgerufen — Datenbank mit Testdaten befüllt
 - `practice/db.php` angelegt: PDO-Verbindung mit `new PDO(...)`, `try/catch`, `ERRMODE_EXCEPTION`, `FETCH_ASSOC`
-- `practice/test.php` schrittweise aufgebaut (5 Stufen):
-  - Stufe 0: Verbindung testen (`var_dump($pdo)`)
-  - Stufe 1: Minimalabfrage aus `ankuendigungen` (`prepare / execute / fetchAll`)
-  - Stufe 2: `JOIN plaetze` → `platzname`
-  - Stufe 3: `JOIN golfclubs` → `clubname`, `CONCAT(...) AS platz`
-  - Stufe 4: `JOIN mitglieder` → `vorname`, `nachname`
-  - Stufe 5: Unterabfrage `COUNT(*)` → `anzahl_teilnehmer`, freie Plätze berechnen
+- `practice/..` schrittweise aufgebaut (5 Stufen):
+  - Stufe 0: (`00_connect.php`) → Verbindung testen (`var_dump($pdo)`)
+  - Stufe 1: (`01_select.php`) → Minimalabfrage aus `ankuendigungen` (`prepare / execute / fetchAll`)
+  - Stufe 2: (`02_join_plaetze.php`) → `JOIN plaetze` → `platzname`
+  - Stufe 3: (`03_join_golfclubs.php`) → `JOIN golfclubs` → `clubname`, `CONCAT(...) AS platz`
+  - Stufe 4: (`04_join_mitglieder.php`) → `JOIN mitglieder` → `vorname`, `nachname`
+  - Stufe 5: (`05_count.php`) → Unterabfrage `COUNT(*)` → `anzahl_teilnehmer`, freie Plätze berechnen
+- Übernahme der Funktionalität aus der Werkbank (Sandbox) ins Projekt:
 - `db/db.php` aus `practice/db.php` übernommen
 - `index.php`: hardcodiertes `$ankuendigungen`-Array entfernt, `require_once 'db/db.php'` eingebunden, Abfrage aus `practice/test.php` übernommen, `foreach`-Schleife angepasst
 
@@ -132,7 +134,7 @@ Hinweis: `JOIN mitglieder` ist bereits in der Abfrage vorhanden.
 
 ## Hinweise
 
-- Ausgangspunkt für `angebote.php`: Abfrage aus `practice/test.php` übernehmen — nicht neu schreiben
+- Ausgangspunkt für `angebote.php`: Abfrage aus `practice/...` übernehmen — nicht neu schreiben
 - `angebote.php` gehört ins Projektstammverzeichnis, nicht in `practice/`
 - Filtervariablen ganz oben definieren — vor der Abfrage
 - `implode(' AND ', $bedingungen)` setzt die WHERE-Klausel korrekt zusammen
