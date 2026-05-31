@@ -1,0 +1,643 @@
+{
+  "_kommentar": "TeeTimeBuddy – Stammdaten für seed.php. Golfclub-Daten aus öffentlichen Quellen.",
+  "clubs": [
+    {
+      "name": "Golfclub Hösel e.V.",
+      "strasse": "Höseler Straße 147",
+      "plz": "42579",
+      "ort": "Heiligenhaus",
+      "website": "https://www.golfclubhoesel.de",
+      "telefon": "+49 2056 93370",
+      "lat": 51.3312,
+      "lng": 6.9701,
+      "plaetze": [
+        {
+          "name": "Nordplatz",
+          "loch_anzahl": 18,
+          "lat": 51.3325,
+          "lng": 6.9715
+        },
+        {
+          "name": "Südplatz",
+          "loch_anzahl": 18,
+          "lat": 51.3298,
+          "lng": 6.9688
+        }
+      ]
+    },
+    {
+      "name": "Golf Club Hubbelrath e.V.",
+      "strasse": "Bergische Landstraße 700",
+      "plz": "40629",
+      "ort": "Düsseldorf",
+      "website": "https://www.gc-hubbelrath.de",
+      "telefon": "+49 211 204060",
+      "lat": 51.2198,
+      "lng": 6.8901,
+      "plaetze": [
+        {
+          "name": "Ostplatz",
+          "loch_anzahl": 18,
+          "lat": 51.221,
+          "lng": 6.892
+        },
+        {
+          "name": "Westplatz",
+          "loch_anzahl": 18,
+          "lat": 51.2185,
+          "lng": 6.8882
+        }
+      ]
+    },
+    {
+      "name": "Golf Club St. Leon-Rot",
+      "strasse": "Opelstraße 30",
+      "plz": "68789",
+      "ort": "St. Leon-Rot",
+      "website": "https://www.gc-slr.de",
+      "telefon": "+49 6227 86080",
+      "lat": 49.245,
+      "lng": 8.636,
+      "plaetze": [
+        {
+          "name": "Platz Rot",
+          "loch_anzahl": 18,
+          "lat": 49.2465,
+          "lng": 8.6375
+        },
+        {
+          "name": "Platz St. Leon",
+          "loch_anzahl": 18,
+          "lat": 49.2435,
+          "lng": 8.6345
+        },
+        {
+          "name": "Kurzplatz",
+          "loch_anzahl": 9,
+          "lat": 49.2442,
+          "lng": 8.6352
+        }
+      ]
+    },
+    {
+      "name": "Hamburger Golf-Club e.V. Falkenstein",
+      "strasse": "In de Bargen 59",
+      "plz": "22587",
+      "ort": "Hamburg",
+      "website": "https://www.golfclub-falkenstein.de",
+      "telefon": "+49 40 812177",
+      "lat": 53.5747,
+      "lng": 9.7653,
+      "plaetze": [
+        {
+          "name": "Falkenstein",
+          "loch_anzahl": 18,
+          "lat": 53.5747,
+          "lng": 9.7653
+        }
+      ]
+    },
+    {
+      "name": "Golf- und Land-Club Berlin-Wannsee e.V.",
+      "strasse": "Golfweg 22",
+      "plz": "14109",
+      "ort": "Berlin",
+      "website": "https://www.wannsee.de",
+      "telefon": "+49 30 8067060",
+      "lat": 52.4167,
+      "lng": 13.15,
+      "plaetze": [
+        {
+          "name": "18-Loch-Platz",
+          "loch_anzahl": 18,
+          "lat": 52.4172,
+          "lng": 13.1508
+        },
+        {
+          "name": "9-Loch-Platz",
+          "loch_anzahl": 9,
+          "lat": 52.416,
+          "lng": 13.1492
+        }
+      ]
+    },
+    {
+      "name": "Berliner Golfclub Stolper Heide e.V.",
+      "strasse": "Am Golfplatz 1",
+      "plz": "16540",
+      "ort": "Hohen Neuendorf",
+      "website": "https://www.golfclub-stolperheide.de",
+      "telefon": "+49 3303 549214",
+      "lat": 52.6432,
+      "lng": 13.3021,
+      "plaetze": [
+        {
+          "name": "Westplatz",
+          "loch_anzahl": 18,
+          "lat": 52.6438,
+          "lng": 13.301
+        },
+        {
+          "name": "Ostplatz",
+          "loch_anzahl": 18,
+          "lat": 52.6425,
+          "lng": 13.3035
+        },
+        {
+          "name": "Borchert Course",
+          "loch_anzahl": 6,
+          "lat": 52.643,
+          "lng": 13.3025
+        }
+      ]
+    },
+    {
+      "name": "GC München Eichenried",
+      "strasse": "Münchner Straße 57",
+      "plz": "85452",
+      "ort": "Eichenried",
+      "website": "https://www.gc-eichenried.de",
+      "telefon": "+49 8123 93080",
+      "lat": 48.2285,
+      "lng": 11.832,
+      "plaetze": [
+        {
+          "name": "Schleife A",
+          "loch_anzahl": 9,
+          "lat": 48.2292,
+          "lng": 11.8328
+        },
+        {
+          "name": "Schleife B",
+          "loch_anzahl": 9,
+          "lat": 48.228,
+          "lng": 11.8315
+        },
+        {
+          "name": "Schleife C",
+          "loch_anzahl": 9,
+          "lat": 48.2275,
+          "lng": 11.8308
+        }
+      ]
+    }
+  ],
+  "mitglieder": [
+    {
+      "_gruppe": "kursteilnehmer",
+      "vorname": "Michael",
+      "nachname": "Klauß",
+      "geschlecht": "maennlich",
+      "handicap": 18.0,
+      "spieltempo": "normal"
+    },
+    {
+      "_gruppe": "kursteilnehmer",
+      "vorname": "Ryoko",
+      "nachname": "Kon",
+      "geschlecht": "weiblich",
+      "handicap": 22.0,
+      "spieltempo": "normal"
+    },
+    {
+      "_gruppe": "kursteilnehmer",
+      "vorname": "Eric",
+      "nachname": "Kallweit",
+      "geschlecht": "maennlich",
+      "handicap": 15.0,
+      "spieltempo": "normal"
+    },
+    {
+      "_gruppe": "kursteilnehmer",
+      "vorname": "Kirill",
+      "nachname": "Maschewski",
+      "geschlecht": "maennlich",
+      "handicap": 28.0,
+      "spieltempo": "entspannt"
+    },
+    {
+      "_gruppe": "kursteilnehmer",
+      "vorname": "Maximilian",
+      "nachname": "Heinrichs",
+      "geschlecht": "maennlich",
+      "handicap": 10.0,
+      "spieltempo": "zuegig"
+    },
+    {
+      "_gruppe": "kursteilnehmer",
+      "vorname": "Viktorija",
+      "nachname": "Janzen",
+      "geschlecht": "weiblich",
+      "handicap": 36.0,
+      "spieltempo": "entspannt"
+    },
+    {
+      "_gruppe": "kursteilnehmer",
+      "vorname": "Athanasia",
+      "nachname": "Mitsaki",
+      "geschlecht": "weiblich",
+      "handicap": 24.0,
+      "spieltempo": "normal"
+    },
+    {
+      "vorname": "Anna",
+      "nachname": "Berger",
+      "geschlecht": "weiblich",
+      "handicap": 12.4,
+      "spieltempo": "normal",
+      "_gruppe": "dummy"
+    },
+    {
+      "vorname": "Klaus",
+      "nachname": "Richter",
+      "geschlecht": "maennlich",
+      "handicap": 28.0,
+      "spieltempo": "entspannt",
+      "_gruppe": "dummy"
+    },
+    {
+      "vorname": "Maria",
+      "nachname": "Hoffmann",
+      "geschlecht": "weiblich",
+      "handicap": 5.2,
+      "spieltempo": "zuegig",
+      "_gruppe": "dummy"
+    },
+    {
+      "vorname": "Peter",
+      "nachname": "Schulz",
+      "geschlecht": "maennlich",
+      "handicap": 18.6,
+      "spieltempo": "normal",
+      "_gruppe": "dummy"
+    },
+    {
+      "vorname": "Sabine",
+      "nachname": "Koch",
+      "geschlecht": "weiblich",
+      "handicap": 36.0,
+      "spieltempo": "entspannt",
+      "_gruppe": "dummy"
+    },
+    {
+      "vorname": "Thomas",
+      "nachname": "Bauer",
+      "geschlecht": "maennlich",
+      "handicap": 8.9,
+      "spieltempo": "zuegig",
+      "_gruppe": "dummy"
+    },
+    {
+      "vorname": "Julia",
+      "nachname": "Wagner",
+      "geschlecht": "weiblich",
+      "handicap": 22.1,
+      "spieltempo": "normal",
+      "_gruppe": "dummy"
+    },
+    {
+      "vorname": "Michael",
+      "nachname": "Fischer",
+      "geschlecht": "maennlich",
+      "handicap": 14.7,
+      "spieltempo": "normal",
+      "_gruppe": "dummy"
+    },
+    {
+      "vorname": "Sandra",
+      "nachname": "Meyer",
+      "geschlecht": "weiblich",
+      "handicap": 31.5,
+      "spieltempo": "entspannt",
+      "_gruppe": "dummy"
+    },
+    {
+      "vorname": "Andreas",
+      "nachname": "Müller",
+      "geschlecht": "maennlich",
+      "handicap": 3.1,
+      "spieltempo": "zuegig",
+      "_gruppe": "dummy"
+    },
+    {
+      "vorname": "Christine",
+      "nachname": "Schmidt",
+      "geschlecht": "weiblich",
+      "handicap": 19.8,
+      "spieltempo": "normal",
+      "_gruppe": "dummy"
+    },
+    {
+      "vorname": "Stefan",
+      "nachname": "Weber",
+      "geschlecht": "maennlich",
+      "handicap": 11.2,
+      "spieltempo": "normal",
+      "_gruppe": "dummy"
+    },
+    {
+      "vorname": "Nicole",
+      "nachname": "Zimmermann",
+      "geschlecht": "weiblich",
+      "handicap": 44.0,
+      "spieltempo": "entspannt",
+      "_gruppe": "dummy"
+    },
+    {
+      "vorname": "Markus",
+      "nachname": "Braun",
+      "geschlecht": "maennlich",
+      "handicap": 7.5,
+      "spieltempo": "zuegig",
+      "_gruppe": "dummy"
+    },
+    {
+      "vorname": "Claudia",
+      "nachname": "Krause",
+      "geschlecht": "weiblich",
+      "handicap": 25.3,
+      "spieltempo": "normal",
+      "_gruppe": "dummy"
+    },
+    {
+      "vorname": "Jürgen",
+      "nachname": "Wolf",
+      "geschlecht": "maennlich",
+      "handicap": 16.0,
+      "spieltempo": "entspannt",
+      "_gruppe": "dummy"
+    },
+    {
+      "vorname": "Monika",
+      "nachname": "Schäfer",
+      "geschlecht": "weiblich",
+      "handicap": 38.2,
+      "spieltempo": "entspannt",
+      "_gruppe": "dummy"
+    },
+    {
+      "vorname": "Frank",
+      "nachname": "Lehmann",
+      "geschlecht": "maennlich",
+      "handicap": 9.4,
+      "spieltempo": "zuegig",
+      "_gruppe": "dummy"
+    },
+    {
+      "vorname": "Petra",
+      "nachname": "König",
+      "geschlecht": "weiblich",
+      "handicap": 29.7,
+      "spieltempo": "normal",
+      "_gruppe": "dummy"
+    },
+    {
+      "vorname": "Ralf",
+      "nachname": "Schwarz",
+      "geschlecht": "maennlich",
+      "handicap": 54.0,
+      "spieltempo": "entspannt",
+      "_gruppe": "dummy"
+    },
+    {
+      "vorname": "Brigitte",
+      "nachname": "Hartmann",
+      "geschlecht": "weiblich",
+      "handicap": 20.5,
+      "spieltempo": "normal",
+      "_gruppe": "dummy"
+    },
+    {
+      "vorname": "Dieter",
+      "nachname": "Neumann",
+      "geschlecht": "maennlich",
+      "handicap": 10.8,
+      "spieltempo": "zuegig",
+      "_gruppe": "dummy"
+    },
+    {
+      "vorname": "Ute",
+      "nachname": "Lange",
+      "geschlecht": "weiblich",
+      "handicap": 33.0,
+      "spieltempo": "entspannt",
+      "_gruppe": "dummy"
+    },
+    {
+      "vorname": "Bernd",
+      "nachname": "Krüger",
+      "geschlecht": "maennlich",
+      "handicap": 6.3,
+      "spieltempo": "zuegig",
+      "_gruppe": "dummy"
+    },
+    {
+      "vorname": "Ingrid",
+      "nachname": "Vogel",
+      "geschlecht": "weiblich",
+      "handicap": 41.0,
+      "spieltempo": "entspannt",
+      "_gruppe": "dummy"
+    },
+    {
+      "vorname": "Carsten",
+      "nachname": "Dietrich",
+      "geschlecht": "maennlich",
+      "handicap": 13.9,
+      "spieltempo": "normal",
+      "_gruppe": "dummy"
+    },
+    {
+      "vorname": "Susanne",
+      "nachname": "Lorenz",
+      "geschlecht": "weiblich",
+      "handicap": 26.8,
+      "spieltempo": "normal",
+      "_gruppe": "dummy"
+    },
+    {
+      "vorname": "Tobias",
+      "nachname": "Keller",
+      "geschlecht": "maennlich",
+      "handicap": 2.4,
+      "spieltempo": "zuegig",
+      "_gruppe": "dummy"
+    },
+    {
+      "vorname": "Hannelore",
+      "nachname": "Frank",
+      "geschlecht": "weiblich",
+      "handicap": 48.0,
+      "spieltempo": "entspannt",
+      "_gruppe": "dummy"
+    },
+    {
+      "vorname": "Uwe",
+      "nachname": "Peters",
+      "geschlecht": "maennlich",
+      "handicap": 17.3,
+      "spieltempo": "normal",
+      "_gruppe": "dummy"
+    },
+    {
+      "vorname": "Katrin",
+      "nachname": "Hofmann",
+      "geschlecht": "weiblich",
+      "handicap": 8.1,
+      "spieltempo": "zuegig",
+      "_gruppe": "dummy"
+    },
+    {
+      "vorname": "Holger",
+      "nachname": "Brandt",
+      "geschlecht": "maennlich",
+      "handicap": 23.6,
+      "spieltempo": "normal",
+      "_gruppe": "dummy"
+    },
+    {
+      "vorname": "Martina",
+      "nachname": "Fuchs",
+      "geschlecht": "weiblich",
+      "handicap": 37.5,
+      "spieltempo": "entspannt",
+      "_gruppe": "dummy"
+    },
+    {
+      "vorname": "Torsten",
+      "nachname": "Steinbach",
+      "geschlecht": "maennlich",
+      "handicap": 4.7,
+      "spieltempo": "zuegig",
+      "_gruppe": "dummy"
+    },
+    {
+      "vorname": "Renate",
+      "nachname": "Groß",
+      "geschlecht": "weiblich",
+      "handicap": 30.2,
+      "spieltempo": "entspannt",
+      "_gruppe": "dummy"
+    },
+    {
+      "vorname": "Axel",
+      "nachname": "Böhm",
+      "geschlecht": "maennlich",
+      "handicap": 15.5,
+      "spieltempo": "normal",
+      "_gruppe": "dummy"
+    },
+    {
+      "vorname": "Heike",
+      "nachname": "Walter",
+      "geschlecht": "weiblich",
+      "handicap": 21.9,
+      "spieltempo": "normal",
+      "_gruppe": "dummy"
+    },
+    {
+      "vorname": "Volker",
+      "nachname": "Simon",
+      "geschlecht": "maennlich",
+      "handicap": 9.0,
+      "spieltempo": "zuegig",
+      "_gruppe": "dummy"
+    },
+    {
+      "vorname": "Angelika",
+      "nachname": "Herrmann",
+      "geschlecht": "weiblich",
+      "handicap": 43.0,
+      "spieltempo": "entspannt",
+      "_gruppe": "dummy"
+    },
+    {
+      "vorname": "Norbert",
+      "nachname": "Jung",
+      "geschlecht": "maennlich",
+      "handicap": 11.8,
+      "spieltempo": "normal",
+      "_gruppe": "dummy"
+    },
+    {
+      "vorname": "Gabriele",
+      "nachname": "Sommer",
+      "geschlecht": "weiblich",
+      "handicap": 27.4,
+      "spieltempo": "entspannt",
+      "_gruppe": "dummy"
+    },
+    {
+      "vorname": "Lars",
+      "nachname": "Baumann",
+      "geschlecht": "maennlich",
+      "handicap": 1.8,
+      "spieltempo": "zuegig",
+      "_gruppe": "dummy"
+    },
+    {
+      "vorname": "Kerstin",
+      "nachname": "Arnold",
+      "geschlecht": "weiblich",
+      "handicap": 34.6,
+      "spieltempo": "entspannt",
+      "_gruppe": "dummy"
+    },
+    {
+      "vorname": "Heinz",
+      "nachname": "Schreiber",
+      "geschlecht": "maennlich",
+      "handicap": 16.7,
+      "spieltempo": "normal",
+      "_gruppe": "dummy"
+    },
+    {
+      "vorname": "Silke",
+      "nachname": "Roth",
+      "geschlecht": "weiblich",
+      "handicap": 6.9,
+      "spieltempo": "zuegig",
+      "_gruppe": "dummy"
+    },
+    {
+      "vorname": "Günter",
+      "nachname": "Weiß",
+      "geschlecht": "maennlich",
+      "handicap": 24.1,
+      "spieltempo": "normal",
+      "_gruppe": "dummy"
+    },
+    {
+      "vorname": "Birgit",
+      "nachname": "Albrecht",
+      "geschlecht": "weiblich",
+      "handicap": 39.8,
+      "spieltempo": "entspannt",
+      "_gruppe": "dummy"
+    },
+    {
+      "vorname": "Sven",
+      "nachname": "Schubert",
+      "geschlecht": "maennlich",
+      "handicap": 5.5,
+      "spieltempo": "zuegig",
+      "_gruppe": "dummy"
+    },
+    {
+      "vorname": "Doris",
+      "nachname": "Heinrich",
+      "geschlecht": "weiblich",
+      "handicap": 32.3,
+      "spieltempo": "entspannt",
+      "_gruppe": "dummy"
+    },
+    {
+      "vorname": "Alex",
+      "nachname": "Ziegler",
+      "geschlecht": "divers",
+      "handicap": 13.0,
+      "spieltempo": "normal",
+      "_gruppe": "dummy"
+    }
+  ]
+}
