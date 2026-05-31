@@ -78,8 +78,14 @@ function _seed_schema_anwenden(PDO $pdo, array &$log): bool {
         return false;
     }
     $sql = file_get_contents(SEED_SCHEMA_DATEI);
+
+    // Kommentare entfernen, bevor wir auf Semikolons aufteilen –
+    // sonst würde ein ';' innerhalb eines Kommentars als Statement-Grenze erkannt.
     $sql = preg_replace('/--[^\n]*/', '', $sql);          // Zeilenkommentare entfernen
     $sql = preg_replace('/\/\*.*?\*\//s', '', $sql);      // Block-Kommentare entfernen
+
+    // PDO::exec() führt immer nur ein Statement aus; deshalb die Datei
+    // am Semikolon aufteilen und jedes Statement einzeln senden.
     $statements = array_filter(array_map('trim', explode(';', $sql)), fn($s) => $s !== '');
     try {
         foreach ($statements as $stmt) {
@@ -108,13 +114,18 @@ function seed_datenbank(): array {
     $log = [];
 
     // --- 1. Datenbankverbindung (ohne dbname – Schema-SQL legt DB an) ----------
+    // Kein dbname im DSN: falls die Datenbank noch nicht existiert, würde die
+    // Verbindung sonst sofort fehlschlagen. Das Schema-SQL erzeugt sie selbst.
     try {
         $pdo = new PDO(
             'mysql:host=' . SEED_DB_HOST . ';charset=utf8mb4',
             SEED_DB_USER,
             SEED_DB_PASS,
             [
+                // Fehler als Exception werfen statt als stille Rückgabewerte –
+                // so können wir sie mit try/catch abfangen.
                 PDO::ATTR_ERRMODE            => PDO::ERRMODE_EXCEPTION,
+                // fetchAll() gibt immer assoziative Arrays zurück (Spaltenname als Key).
                 PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC,
             ]
         );
@@ -193,6 +204,8 @@ function seed_datenbank(): array {
     }
 
     // --- 5. Mitglieder einfügen -----------------------------------------------
+    // Zufällige Auswahl aus den Vorlagen: shuffle() mischt das Array,
+    // array_slice() schneidet die gewünschte Anzahl ab.
     $anzahl    = min(SEED_ANZAHL_MITGLIEDER, count($daten['mitglieder']));
     $vorlagen  = $daten['mitglieder'];
     shuffle($vorlagen);
@@ -210,14 +223,18 @@ function seed_datenbank(): array {
     );
 
     $mitglied_ids = [];
+    // password_hash() wird nur einmal aufgerufen und für alle Mitglieder
+    // wiederverwendet – bei Testdaten reicht ein Einheitspasswort,
+    // und der bcrypt-Algorithmus ist bewusst langsam (Sicherheit).
     $hash         = password_hash(SEED_PASSWORT, PASSWORD_DEFAULT);
 
     foreach ($vorlagen as $i => $m) {
-        // Neumitglied? Eintrittsdatum in den letzten 0–24 Monaten
+        // lcg_value() liefert einen Zufallswert zwischen 0.0 und 1.0 –
+        // liegt er unter dem konfigurierten Anteil, wird das Mitglied als "neu" behandelt.
         $ist_neu = (lcg_value() < SEED_ANTEIL_NEUMITGLIEDER);
         $eintrittsdatum = $ist_neu
-            ? _seed_zufalls_datum(-730, 0)    // bis zu 2 Jahre zurück
-            : _seed_zufalls_datum(-3650, -731); // älter als 2 Jahre
+            ? _seed_zufalls_datum(-730, 0)      // bis zu 2 Jahre zurück
+            : _seed_zufalls_datum(-3650, -731);  // älter als 2 Jahre
 
         try {
             $stmt_mitglied->execute([
@@ -255,6 +272,9 @@ function seed_datenbank(): array {
          VALUES
             (:ersteller_id, :platz_id, :datum, :startzeit, :loch_anzahl, :max_mitspieler, :bemerkung, :status)'
     );
+    // INSERT IGNORE: falls dieselbe (ankuendigung_id, mitglied_id)-Kombination
+    // bereits existiert (UNIQUE-Constraint), wird der Eintrag stillschweigend
+    // übersprungen statt einen Fehler zu werfen.
     $stmt_teil = $pdo->prepare(
         'INSERT IGNORE INTO teilnahmen (ankuendigung_id, mitglied_id, status)
          VALUES (:ankuendigung_id, :mitglied_id, :status)'
@@ -298,7 +318,9 @@ function seed_datenbank(): array {
                 ':status'          => 'angemeldet',
             ]);
 
-            // Zufällig 0 bis max_mitspieler weitere Teilnehmer
+            // Zufällig 0 bis max_mitspieler weitere Teilnehmer hinzufügen.
+            // array_diff() entfernt den Ersteller aus der Kandidatenliste,
+            // damit er sich nicht doppelt einträgt.
             $weitere = rand(0, $max_mitspieler);
             $kandidaten = array_diff($mitglied_ids, [$ersteller_id]);
             shuffle($kandidaten);
