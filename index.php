@@ -7,6 +7,35 @@
 -->
 <?php
 require_once 'functions.php';
+require_once 'db/db.php';
+
+$stmt = $pdo->prepare(
+    'SELECT   a.id,'
+    . '       a.datum,'
+    . '       a.startzeit,'
+    . '       a.loch_anzahl,'
+    . '       a.max_mitspieler,'
+    . '       a.bemerkung,'
+    . '       a.status,'
+    . '       p.name AS platzname,'
+    . '       g.name AS clubname,'
+    . '       CONCAT(g.name, \' – \', p.name) AS platz,'
+    . '       m.vorname,'
+    . '       m.nachname,'
+    . '       (SELECT COUNT(*)'
+    . '          FROM teilnahmen t'
+    . '         WHERE t.ankuendigung_id = a.id'
+    . '           AND t.status = \'angemeldet\') AS anzahl_teilnehmer'
+    . ' FROM  ankuendigungen a'
+    . ' JOIN  plaetze     p ON p.id = a.platz_id'
+    . ' JOIN  golfclubs   g ON g.id = p.club_id'
+    . ' JOIN  mitglieder  m ON m.id = a.ersteller_id'
+    . ' WHERE a.status != :status'
+    . '   AND a.datum  >= CURDATE()'
+    . ' ORDER BY a.datum ASC, a.startzeit ASC'
+);
+$stmt->execute([':status' => 'archiviert']);
+$ankuendigungen = $stmt->fetchAll();
 ?>
 
 
@@ -26,74 +55,6 @@ require_once 'functions.php';
 </head>
 
 <body>
-    <?php
-    $ankuendigungen = [
-        [
-            'platz'   => 'Golfclub Hösel e.V. – Nordplatz',
-            'datum'   => '2026-06-18',
-            'zeit'    => '08:00',
-            'lochs'   => 18,
-            'spieler' => 'Maria Hoffmann',
-            'plaetze' => 5,
-        ],
-        [
-            'platz'   => 'Golf Club Hubbelrath e.V. – Ostplatz',
-            'datum'   => '2026-06-19',
-            'zeit'    => '10:30',
-            'lochs'   => 18,
-            'spieler' => 'Thomas Bauer',
-            'plaetze' => 0,
-        ],
-        [
-            'platz'   => 'Golf Club St. Leon-Rot – Kurzplatz',
-            'datum'   => '2026-06-20',
-            'zeit'    => '09:15',
-            'lochs'   => 9,
-            'spieler' => 'Klaus Richter',
-            'plaetze' => 2,
-        ],
-        [
-            'platz'   => 'Hamburger Golf-Club Falkenstein',
-            'datum'   => '2026-06-21',
-            'zeit'    => '07:30',
-            'lochs'   => 18,
-            'spieler' => 'Andreas Müller',
-            'plaetze' => 4,
-        ],
-        [
-            'platz'   => 'Golf- und Land-Club Berlin-Wannsee – 9-Loch-Platz',
-            'datum'   => '2026-06-22',
-            'zeit'    => '14:00',
-            'lochs'   => 9,
-            'spieler' => 'Sabine Koch',
-            'plaetze' => 1,
-        ],
-        [
-            'platz'   => 'Berliner GC Stolper Heide – Westplatz',
-            'datum'   => '2026-06-24',
-            'zeit'    => '11:00',
-            'lochs'   => 18,
-            'spieler' => 'Stefan Weber',
-            'plaetze' => 0,
-        ],
-        [
-            'platz'   => 'GC München Eichenried – Schleife A',
-            'datum'   => '2026-06-26',
-            'zeit'    => '08:45',
-            'lochs'   => 9,
-            'spieler' => 'Julia Wagner',
-            'plaetze' => 3,
-        ],
-        [
-            'platz'   => 'Golf Club St. Leon-Rot – Platz Rot',
-            'datum'   => '2026-06-28',
-            'zeit'    => '13:30',
-            'lochs'   => 18,
-            'spieler' => 'Michael Fischer',
-            'plaetze' => 6,
-        ],
-    ];
-    ?>
 
     <!-- Navigation -->
     <nav class="navbar navbar-expand-lg navbar-dark bg-dark">
@@ -153,7 +114,9 @@ require_once 'functions.php';
     <div class="container mt-4">
         <h2 class="mb-3">Aktuelle Spielangebote</h2>
         <div class="row">
-            <?php foreach ($ankuendigungen as $a): ?>
+            <?php foreach ($ankuendigungen as $a):
+                $frei = $a['max_mitspieler'] - ($a['anzahl_teilnehmer'] - 1);
+            ?>
                 <div class="col-md-4 mb-4">
                     <div class="card h-100 shadow-sm">
                         <div class="card-header bg-success text-white">
@@ -161,13 +124,13 @@ require_once 'functions.php';
                         </div>
                         <div class="card-body">
                             <p class="mb-1"><strong>Datum:</strong> <?= formatDatum($a['datum']) ?></p>
-                            <p class="mb-1"><strong>Uhrzeit:</strong> <?= formatZeit($a['zeit']) ?></p>
-                            <p class="mb-1"><strong>Löcher:</strong> <?= (int)$a['lochs'] ?></p>
-                            <p class="mb-1"><strong>Ankündiger:</strong> <?= htmlspecialchars($a['spieler']) ?></p>
+                            <p class="mb-1"><strong>Uhrzeit:</strong> <?= formatZeit($a['startzeit']) ?></p>
+                            <p class="mb-1"><strong>Löcher:</strong> <?= (int)$a['loch_anzahl'] ?></p>
+                            <p class="mb-1"><strong>Ankündiger:</strong> <?= htmlspecialchars($a['vorname'] . ' ' . $a['nachname']) ?></p>
                         </div>
                         <div class="card-footer">
-                            <?= badgePlaetze($a['plaetze']) ?>
-                            <?php if (istVoll($a['plaetze'])): ?>
+                            <?= badgePlaetze($frei) ?>
+                            <?php if (istVoll($frei)): ?>
                                 <p class="text-danger small mt-1 mb-0">Dieser Flight ist leider voll.</p>
                             <?php endif; ?>
                         </div>

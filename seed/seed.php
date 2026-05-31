@@ -15,21 +15,11 @@
 
 
 // -----------------------------------------------------------------------------
-// Konfiguration – hier anpassen, nicht in index.php
+// Konfiguration
 // -----------------------------------------------------------------------------
-define('SEED_DB_HOST',   '127.0.0.1');
-define('SEED_DB_NAME',   'teetimebuddy');
-define('SEED_DB_USER',   'root');
-define('SEED_DB_PASS',   '');                 // XAMPP-Standard: kein Passwort
-define('SEED_PASSWORT',  'test1234');         // Einheitspasswort für alle Testmitglieder
+require_once __DIR__ . '/../config.php';
 
-// Steuerparameter
-define('SEED_ANZAHL_MITGLIEDER',     15);     // wie viele der 50 Einträge verwenden (max. 50)
-define('SEED_ANTEIL_NEUMITGLIEDER', 0.3);     // Anteil mit Eintrittsdatum < 2 Jahre (in Prozent, 0.0–1.0)
-define('SEED_ANZAHL_ANKUENDIGUNGEN', 20);     // zufällig erzeugte Spielankündigungen
-define('SEED_TAGE_ZEITRAUM',         14);     // Ankündigungen: heute ± N Tage
 define('SEED_SCHEMA_DATEI', __DIR__ . '/../db/schema_v1.3.sql');
-
 
 // -----------------------------------------------------------------------------
 // Hilfsfunktionen (intern)
@@ -118,9 +108,9 @@ function seed_datenbank(): array {
     // Verbindung sonst sofort fehlschlagen. Das Schema-SQL erzeugt sie selbst.
     try {
         $pdo = new PDO(
-            'mysql:host=' . SEED_DB_HOST . ';charset=utf8mb4',
-            SEED_DB_USER,
-            SEED_DB_PASS,
+            'mysql:host=' . DB_HOST . ';charset=utf8mb4',
+            DB_USER,
+            DB_PASS,
             [
                 // Fehler als Exception werfen statt als stille Rückgabewerte –
                 // so können wir sie mit try/catch abfangen.
@@ -139,7 +129,7 @@ function seed_datenbank(): array {
     if (!_seed_schema_anwenden($pdo, $log)) {
         return $log;
     }
-    $pdo->exec('USE ' . SEED_DB_NAME);
+    $pdo->exec('USE ' . DB_NAME);
 
     // --- 3. JSON-Stammdaten laden (nach Schema-Reset) -------------------------
     $json_pfad = __DIR__ . '/data.json';
@@ -293,8 +283,12 @@ function seed_datenbank(): array {
         $platz_id      = $platz['id'];
         $max_mitspieler = rand(1, 3);
         $datum         = _seed_zufalls_datum(-SEED_TAGE_ZEITRAUM/4, SEED_TAGE_ZEITRAUM);
-        // Nur Lochzahlen wählen, die der Platz auch anbietet (9-Loch-Platz → max. 9)
+        // Nur Lochzahlen wählen, die der Platz auch anbietet (9-Loch-Platz → max. 9).
+        // Fallback auf die tatsächliche Lochanzahl (z. B. 6-Loch-Platz).
         $gueltige_optionen = array_values(array_filter($lochoptionen, fn($l) => $l <= $platz['loch_anzahl']));
+        if (empty($gueltige_optionen)) {
+            $gueltige_optionen = [$platz['loch_anzahl']];
+        }
         $loch_anzahl   = $gueltige_optionen[array_rand($gueltige_optionen)];
         $bemerkung     = $bemerkungen[array_rand($bemerkungen)];
 
