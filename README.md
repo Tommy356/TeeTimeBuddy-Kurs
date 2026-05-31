@@ -1,4 +1,4 @@
-# TeeTimeBuddy — Tag 3
+# TeeTimeBuddy — Tag 3 - Umstellung auf Datenbank
 
 ## Änderungen und Ergänzungen zu Tag 2:
 
