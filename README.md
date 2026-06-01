@@ -1,3 +1,119 @@
+# TeeTimeBuddy — Tag 4 — Formulare: GET, POST & Registrierung
+
+## Änderungen und Ergänzungen zu Tag 3:
+
+* **config.php** um `define('DEBUG_MODE', false)` ergänzt — steuert das `debug.php`-Modul.
+* **db/db.php**, **practice/db.php**, **seed/seed.php** — binden jetzt `config.php` ein (Konstanten nicht mehr doppelt definiert).
+* **angebote.php** — Filtervariablen (`$filter_datum_von` etc.) durch `$_GET`-Parameter ersetzt; Datum-Filter-Formular mit Sticky Form eingebaut.
+* **debug.php** neu — aus der Werkbank ins Projektstammverzeichnis übernommen; per `require_once` in alle Projektseiten einbindbar.
+* **registrierung.php** neu — POST-Formular für neue Mitglieder mit Validierung, Sticky Form, `password_hash()`, INSERT und Redirect.
+* Neu: **practice/** erweitert:
+  * `practice/get_demo.php` — GET-Formular-Demo
+  * `practice/debug.php` — Debug-Modul (Werkbank-Version)
+  * `practice/debug_demo.php` — Vorführ-Seite für das Debug-Modul
+  * `practice/post_demo.php` — POST-Formular-Demo
+
+## Ziel heute
+
+`angebote.php` filtert Spielangebote über URL-Parameter (`$_GET`). Neue Mitglieder können sich über `registrierung.php` registrieren.
+
+## Was du brauchst
+
+- XAMPP gestartet (Apache **und** MySQL laufen)
+- Branch geladen: `git checkout tag-04-start`
+- VS Code geöffnet, Terminal bereit (`Strg+Ö`)
+
+## Was im Unterricht gemeinsam an Tag 4 erarbeitet wird/wurde:
+
+- `practice/get_demo.php` aufgebaut: Formular-Grundgerüst, `$_GET` auslesen, Sticky Form, `htmlspecialchars()`
+- `practice/debug.php` gemeinsam entwickelt und in `get_demo.php` demonstriert — F12 → Konsole
+- Schritt-für-Schritt-Übernahme ins Projekt: `$filter_datum_von = $_GET['datum'] ?? null;` in `angebote.php` — eine Zeile ändert sich, Prepared Statement bleibt identisch
+- `debug.php` ins Projektstammverzeichnis kopiert, `DEBUG_MODE` in `config.php` eingetragen
+- `practice/post_demo.php` aufgebaut: POST-Methode, `$_SERVER['REQUEST_METHOD']`-Weiche, `$_POST` auslesen, Devtools-Demo (Network-Tab → Payload)
+- `registrierung.php` gemeinsam entwickelt (Stufen B1–B6):
+  - B1: Formular anzeigen (`method="post"`, Vorname, Nachname, E-Mail, Passwort, Wiederholung)
+  - B2: `$_POST` auslesen, `$istPost`-Weiche
+  - B3: Validierung — `empty(trim())`, `filter_var(FILTER_VALIDATE_EMAIL)`, Passwortlänge, Passwörter übereinstimmend
+  - B4: Fehlermeldungen pro Feld unterhalb des Inputs
+  - B5: Sticky Form — alle Felder außer Passwort-Felder
+  - B6: `password_hash()`, INSERT via Prepared Statement, `header('Location: index.php')` + `exit`
+
+## Auftrag (Nachmittag, 90 Minuten)
+
+### Teil 1 — Lochanzahl-Filter in `angebote.php` (~25 Min.)
+
+Ergänze das Filter-Formular um einen Lochanzahl-Select:
+
+```php
+$filter_loch = $_GET['loch'] ?? null;
+```
+
+```html
+<select name="loch">
+    <option value="">-- alle --</option>
+    <option value="9"  <?= $filter_loch === '9'  ? 'selected' : '' ?>>9 Löcher</option>
+    <option value="18" <?= $filter_loch === '18' ? 'selected' : '' ?>>18 Löcher</option>
+</select>
+```
+
+Binde `$filter_loch` in die dynamische WHERE-Klausel ein (liegt bereits aus Tag 3 vor).
+
+### Teil 2 — Club-Filter in `angebote.php` (~30 Min.)
+
+Ergänze einen Club-Select mit Werten aus der Datenbank:
+
+```php
+$filter_club_id = $_GET['club_id'] ?? null;
+
+// Clubs für Dropdown laden:
+$clubs = $pdo->query('SELECT id, name FROM golfclubs ORDER BY name')->fetchAll();
+```
+
+```html
+<select name="club_id">
+    <option value="">-- alle Clubs --</option>
+    <?php foreach ($clubs as $club): ?>
+        <option value="<?= $club['id'] ?>"
+            <?= $filter_club_id == $club['id'] ? 'selected' : '' ?>>
+            <?= htmlspecialchars($club['name']) ?>
+        </option>
+    <?php endforeach; ?>
+</select>
+```
+
+Binde `$filter_club_id` in die WHERE-Klausel ein.
+
+### Teil 3 — Abschluss (~20 Min.)
+
+- Alle Filter-Felder sticky machen (Datum-Feld aus dem Vormittag prüfen)
+- `<a href="angebote.php">Filter zurücksetzen</a>` einbauen
+- Alle Filter-Kombinationen im Browser testen — URL-Parameter in der Adressleiste beobachten
+
+### ✦ Optional
+
+```php
+$filter_hcp_max    = $_GET['hcp_max']    ?? null;  // Handicap-Filter
+$filter_spieltempo = $_GET['spieltempo'] ?? null;  // entspannt / normal / zuegig
+```
+
+- Handicap: zwei `<input type="number">` für min/max, `BETWEEN :hcp_min AND :hcp_max` in WHERE
+- Spieltempo: `<select>` mit den drei Werten, `m.spieltempo = :spieltempo` in WHERE
+
+## Hinweise
+
+- Ausgangspunkt für `angebote.php`: Datum-Filter aus dem Vormittag liegt bereits vor
+- `debug_table($_GET, '$_GET')` zeigt sofort welche Parameter ankamen — in der Konsole prüfen (F12)
+- `DEBUG_MODE` in `config.php` auf `false` setzen bevor Feierabend gemacht wird
+- `seed/index.php` kann jederzeit erneut aufgerufen werden — setzt alle Daten zurück
+- `header('Location: ...')` muss vor jeglichem HTML-Output stehen — sonst „Headers already sent"
+
+## Morgen früh
+
+Kurzer Review: 2–3 Teilnehmer zeigen ihre `angebote.php` mit Lochanzahl- und Club-Filter.  
+Danach: `git pull` → `git checkout tag-05-start` — Sessions, Login und Seitenschutz.
+
+---
+
 # TeeTimeBuddy — Tag 3 - Umstellung auf Datenbank
 
 ## Änderungen und Ergänzungen zu Tag 2:
