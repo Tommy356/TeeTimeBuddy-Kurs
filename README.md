@@ -42,7 +42,7 @@
   - Stufe 5: (`05_count.php`) → Unterabfrage `COUNT(*)` → `anzahl_teilnehmer`, freie Plätze berechnen
 - Übernahme der Funktionalität aus der Werkbank (Sandbox) ins Projekt:
 - `db/db.php` aus `practice/db.php` übernommen
-- `index.php`: hardcodiertes `$ankuendigungen`-Array entfernt, `require_once 'db/db.php'` eingebunden, Abfrage aus `practice/test.php` übernommen, `foreach`-Schleife angepasst
+- `index.php`: hardcodiertes `$ankuendigungen`-Array entfernt, `require_once 'db/db.php'` eingebunden, Abfrage aus `practice/05_count.php` übernommen, `foreach`-Schleife angepasst
 
 ## Auftrag (Nachmittag, 90 Minuten)
 
