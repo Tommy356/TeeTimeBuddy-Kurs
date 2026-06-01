@@ -295,7 +295,7 @@ function seed_datenbank(): array {
         $datum         = _seed_zufalls_datum(-SEED_TAGE_ZEITRAUM/4, SEED_TAGE_ZEITRAUM);
         // Nur Lochzahlen wählen, die der Platz auch anbietet (9-Loch-Platz → max. 9)
         $gueltige_optionen = array_values(array_filter($lochoptionen, fn($l) => $l <= $platz['loch_anzahl']));
-        if (empty($gueltige_optionen)) {
+        if (empty($gueltige_optionen)) { 
             $gueltige_optionen = [$platz['loch_anzahl']];
         }
         $loch_anzahl   = $gueltige_optionen[array_rand($gueltige_optionen)];
