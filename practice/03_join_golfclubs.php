@@ -29,7 +29,7 @@ $stmt = $pdo->prepare(
     . '       a.bemerkung,'
     . '       a.status,'
     . '       p.name AS platzname,'
-    . '       g.name AS clubname,'                          // NEU: Clubname aus golfclubs
+    . '       g.name AS clubname,'                        // NEU: Clubname aus golfclubs
     . '       CONCAT(g.name, \' – \', p.name) AS platz'   // NEU: zusammengesetzter Platzname
     // CONCAT(g.name, ' – ', p.name) AS platz:
     //   → CONCAT() ist eine SQL-Funktion die Strings zusammensetzt —
@@ -43,7 +43,7 @@ $stmt = $pdo->prepare(
     //   → Dritter JOIN: golfclubs über die plaetze-Tabelle verknüpft.
     //   → Wir kommen also nicht direkt von ankuendigungen zu golfclubs,
     //     sondern über den Zwischenschritt plaetze:
-    //     ankuendigungen → plaetze → golfclubs
+    //     ankuendigungeqn → plaetze → golfclubs
     //   → g.id = p.club_id: jeder Platz gehört zu einem Club.
     . ' FROM  ankuendigungen a'
     . ' JOIN  plaetze   p ON p.id = a.platz_id'
