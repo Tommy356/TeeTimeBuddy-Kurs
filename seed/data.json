@@ -185,11 +185,23 @@
   "mitglieder": [
     {
       "_gruppe": "kursteilnehmer",
+      "vorname": "Thomas",
+      "nachname": "Krautter",
+      "geschlecht": "maennlich",
+      "handicap": 22.3,
+      "spieltempo": "normal",
+      "berechtigungen": "join,post,admin,seed",
+      "email": "tk@teetimebuddy.de"
+    },
+    {
+      "_gruppe": "kursteilnehmer",
       "vorname": "Michael",
       "nachname": "Klauß",
       "geschlecht": "maennlich",
       "handicap": 18.0,
-      "spieltempo": "normal"
+      "spieltempo": "normal",
+      "email": "michael.klauss@teetimebuddy.de",
+      "berechtigungen": "join,post,admin,seed"
     },
     {
       "_gruppe": "kursteilnehmer",
@@ -197,7 +209,9 @@
       "nachname": "Kon",
       "geschlecht": "weiblich",
       "handicap": 22.0,
-      "spieltempo": "normal"
+      "spieltempo": "normal",
+      "email": "ryoko.kon@teetimebuddy.de",
+      "berechtigungen": "join,post,admin,seed"
     },
     {
       "_gruppe": "kursteilnehmer",
@@ -205,7 +219,9 @@
       "nachname": "Kallweit",
       "geschlecht": "maennlich",
       "handicap": 15.0,
-      "spieltempo": "normal"
+      "spieltempo": "normal",
+      "email": "eric.kallweit@teetimebuddy.de",
+      "berechtigungen": "join,post,admin,seed"
     },
     {
       "_gruppe": "kursteilnehmer",
@@ -213,7 +229,9 @@
       "nachname": "Maschewski",
       "geschlecht": "maennlich",
       "handicap": 28.0,
-      "spieltempo": "entspannt"
+      "spieltempo": "entspannt",
+      "email": "kirill.maschewski@teetimebuddy.de",
+      "berechtigungen": "join,post,admin,seed"
     },
     {
       "_gruppe": "kursteilnehmer",
@@ -221,7 +239,9 @@
       "nachname": "Heinrichs",
       "geschlecht": "maennlich",
       "handicap": 10.0,
-      "spieltempo": "zuegig"
+      "spieltempo": "zuegig",
+      "email": "maximilian.heinrichs@teetimebuddy.de",
+      "berechtigungen": "join,post,admin,seed"
     },
     {
       "_gruppe": "kursteilnehmer",
@@ -229,7 +249,9 @@
       "nachname": "Janzen",
       "geschlecht": "weiblich",
       "handicap": 36.0,
-      "spieltempo": "entspannt"
+      "spieltempo": "entspannt",
+      "email": "viktorija.janzen@teetimebuddy.de",
+      "berechtigungen": "join,post,admin,seed"
     },
     {
       "_gruppe": "kursteilnehmer",
@@ -237,7 +259,9 @@
       "nachname": "Mitsaki",
       "geschlecht": "weiblich",
       "handicap": 24.0,
-      "spieltempo": "normal"
+      "spieltempo": "normal",
+      "email": "athanasia.mitsaki@teetimebuddy.de",
+      "berechtigungen": "join,post,admin,seed"
     },
     {
       "vorname": "Anna",

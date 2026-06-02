@@ -19,7 +19,7 @@
 // -----------------------------------------------------------------------------
 require_once __DIR__ . '/../config.php';
 
-define('SEED_SCHEMA_DATEI', __DIR__ . '/../db/schema_v1.3.sql');
+define('SEED_SCHEMA_DATEI', __DIR__ . '/../db/schema_v1.4.sql');
 
 // -----------------------------------------------------------------------------
 // Hilfsfunktionen (intern)
@@ -81,7 +81,7 @@ function _seed_schema_anwenden(PDO $pdo, array &$log): bool {
         foreach ($statements as $stmt) {
             $pdo->exec($stmt);
         }
-        $log[] = ['status' => 'ok', 'meldung' => 'Schema v1.3 eingespielt (' . count($statements) . ' Statements).'];
+        $log[] = ['status' => 'ok', 'meldung' => 'Schema v1.4 eingespielt (' . count($statements) . ' Statements).'];
         return true;
     } catch (PDOException $e) {
         $log[] = ['status' => 'fehler', 'meldung' => 'Schema-Fehler: ' . $e->getMessage()];
@@ -195,22 +195,28 @@ function seed_datenbank(): array {
     }
 
     // --- 5. Mitglieder einfügen -----------------------------------------------
-    // Zufällige Auswahl aus den Vorlagen: shuffle() mischt das Array,
-    // array_slice() schneidet die gewünschte Anzahl ab.
-    $anzahl    = min(SEED_ANZAHL_MITGLIEDER, count($daten['mitglieder']));
-    $vorlagen  = $daten['mitglieder'];
-    shuffle($vorlagen);
-    $vorlagen  = array_slice($vorlagen, 0, $anzahl);
+    // Kursteilnehmer (_gruppe = 'kursteilnehmer') werden IMMER vollständig eingefügt.
+    // Von den Dummy-Mitgliedern (_gruppe = 'dummy') wird zufällig gesampelt,
+    // so dass die Gesamtanzahl SEED_ANZAHL_MITGLIEDER nicht überschritten wird.
+    $kursteilnehmer = array_values(array_filter($daten['mitglieder'], fn($m) => ($m['_gruppe'] ?? '') === 'kursteilnehmer'));
+    $dummies        = array_values(array_filter($daten['mitglieder'], fn($m) => ($m['_gruppe'] ?? '') !== 'kursteilnehmer'));
+
+    $anzahl_dummies = max(0, SEED_ANZAHL_MITGLIEDER - count($kursteilnehmer));
+    shuffle($dummies);
+    $dummies = array_slice($dummies, 0, $anzahl_dummies);
+
+    // Kursteilnehmer zuerst, dann Dummies
+    $vorlagen = array_merge($kursteilnehmer, $dummies);
 
     $club_id_liste = array_values($club_ids);   // für zufällige Club-Zuweisung
 
     $stmt_mitglied = $pdo->prepare(
         'INSERT INTO mitglieder
             (club_id, vorname, nachname, email, passwort_hash,
-             handicap, geschlecht, spieltempo, eintrittsdatum)
+             handicap, geschlecht, berechtigungen, spieltempo, eintrittsdatum)
          VALUES
             (:club_id, :vorname, :nachname, :email, :passwort_hash,
-             :handicap, :geschlecht, :spieltempo, :eintrittsdatum)'
+             :handicap, :geschlecht, :berechtigungen, :spieltempo, :eintrittsdatum)'
     );
 
     $mitglied_ids = [];
@@ -228,21 +234,32 @@ function seed_datenbank(): array {
             : _seed_zufalls_datum(-3650, -731);  // älter als 2 Jahre
 
         try {
+            // E-Mail: feste Adresse aus data.json übernehmen (Kursteilnehmer),
+            // sonst automatisch aus Vor-/Nachname generieren (Dummies).
+            $email = (isset($m['email']) && $m['email'] !== '')
+                ? $m['email']
+                : _seed_email($m['vorname'], $m['nachname'], $i + 1);
+
+            // Berechtigungen: aus data.json übernehmen falls vorhanden,
+            // sonst Standard 'join,post'. admin/seed nie automatisch setzen.
+            $berechtigungen = $m['berechtigungen'] ?? 'join,post';
+
             $stmt_mitglied->execute([
-                ':club_id'       => $club_id_liste[array_rand($club_id_liste)],
-                ':vorname'       => $m['vorname'],
-                ':nachname'      => $m['nachname'],
-                ':email'         => _seed_email($m['vorname'], $m['nachname'], $i + 1),
-                ':passwort_hash' => $hash,
-                ':handicap'      => $m['handicap'],
-                ':geschlecht'    => $m['geschlecht'] ?? null,
-                ':spieltempo'    => $m['spieltempo'],
-                ':eintrittsdatum'=> $eintrittsdatum,
+                ':club_id'        => $club_id_liste[array_rand($club_id_liste)],
+                ':vorname'        => $m['vorname'],
+                ':nachname'       => $m['nachname'],
+                ':email'          => $email,
+                ':passwort_hash'  => $hash,
+                ':handicap'       => $m['handicap'],
+                ':geschlecht'     => $m['geschlecht'] ?? null,
+                ':berechtigungen' => $berechtigungen,
+                ':spieltempo'     => $m['spieltempo'],
+                ':eintrittsdatum' => $eintrittsdatum,
             ]);
             $mid = (int) $pdo->lastInsertId();
             $mitglied_ids[] = $mid;
             $log[] = ['status' => 'ok', 'meldung' =>
-                "Mitglied: {$m['vorname']} {$m['nachname']} (HCP {$m['handicap']}, ID {$mid})"
+                "Mitglied: {$m['vorname']} {$m['nachname']} · {$email} · [{$berechtigungen}] · ID {$mid}"
             ];
         } catch (PDOException $e) {
             $log[] = ['status' => 'fehler', 'meldung' =>
