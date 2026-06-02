@@ -17,7 +17,7 @@ define('DEBUG_MODE', true);
 
 // Seed-Konfiguration
 define('SEED_PASSWORT',              'test1234');
-define('SEED_ANZAHL_MITGLIEDER',     15);
+define('SEED_ANZAHL_MITGLIEDER',     500);
 define('SEED_ANTEIL_NEUMITGLIEDER',  0.3);
 define('SEED_ANZAHL_ANKUENDIGUNGEN', 20);
 define('SEED_TAGE_ZEITRAUM',         14);
