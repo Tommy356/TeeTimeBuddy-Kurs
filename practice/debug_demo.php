@@ -1,5 +1,5 @@
 <?php
-// =============================================================
+// ==============================================================
 //  TeeTimeBuddy · Werkbank · Tag 4
 //  Datei   : practice/debug_demo.php
 //  Zweck   : Das debug.php-Modul in Aktion zeigen.
@@ -7,7 +7,9 @@
 //            durchgespielt.
 //
 //  WERKBANK-DATEI — gehört nicht ins Projektverzeichnis.
-// =============================================================
+//
+//  Aufruf: http://localhost/teetimebuddy/practice/debug_demo.php
+// ==============================================================
 
 // DEBUG_MODE manuell aktivieren — in der Werkbank noch
 // ohne config.php. Im Projekt kommt das aus config.php.
@@ -80,46 +82,16 @@ debug_trennlinie('Seiten-Ende');
 <html lang="de">
 <head>
     <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Werkbank · debug.php Demo · Tag 4</title>
-    <style>
-        body       { font-family: sans-serif; max-width: 720px;
-                     margin: 40px auto; padding: 0 20px; }
-        h1         { font-size: 1.3rem; border-bottom: 2px solid #2d6a4f;
-                     padding-bottom: 8px; }
-        h2         { font-size: 1.05rem; color: #2d6a4f; margin-top: 28px; }
-        .box       { background: #f0f4f0; border-left: 4px solid #2d6a4f;
-                     padding: 14px 18px; border-radius: 4px; margin: 16px 0;
-                     font-size: 0.9rem; }
-        .hinweis   { background: #fff8e1; border-left: 4px solid #f59e0b;
-                     padding: 14px 18px; border-radius: 4px; margin: 16px 0;
-                     font-size: 0.9rem; }
-        code       { background: #e8f0e8; padding: 2px 6px;
-                     border-radius: 3px; font-size: 0.85rem; }
-        pre        { background: #1e293b; color: #e2e8f0; padding: 14px;
-                     border-radius: 4px; font-size: 0.85rem;
-                     line-height: 1.6; overflow-x: auto; }
-        label      { display: block; margin-top: 12px; font-weight: bold;
-                     font-size: 0.9rem; }
-        input, select { width: 100%; padding: 7px 10px; margin-top: 4px;
-                        font-size: 1rem; border: 1px solid #ccc;
-                        border-radius: 4px; box-sizing: border-box; }
-        button     { margin-top: 16px; padding: 9px 24px;
-                     background: #2d6a4f; color: white; border: none;
-                     border-radius: 4px; font-size: 1rem; cursor: pointer; }
-        button:hover { background: #1b4332; }
-        .fn-liste  { display: grid; grid-template-columns: 1fr 1fr;
-                     gap: 12px; margin-top: 12px; }
-        .fn-box    { background: #e8f0e8; border: 1px solid #a8d5b5;
-                     padding: 10px 14px; border-radius: 4px; font-size: 0.85rem; }
-        .fn-box strong { display: block; font-family: monospace;
-                         color: #1b4332; margin-bottom: 4px; }
-    </style>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
 </head>
-<body>
+<body class="py-5">
+<div class="container" style="max-width: 720px;">
 
-<h1>Werkbank · debug.php Demo · Tag 4</h1>
+<h1 class="h5 border-bottom pb-2 mb-4">Werkbank · debug.php Demo · Tag 4</h1>
 
-<div class="box">
+<div class="alert alert-success">
     <strong>Öffne die Browser-Konsole!</strong><br><br>
     Drücke <strong>F12</strong> → Tab <strong>Konsole</strong> (Chrome/Edge)
     oder <strong>Console</strong> (Firefox).<br>
@@ -130,64 +102,74 @@ debug_trennlinie('Seiten-Ende');
      TESTFORMULAR — GET, damit die Parameter in der URL
      sichtbar sind (Wiederholung get_demo.php)
      =========================================================== -->
-<h2>Testformular (GET)</h2>
+<h2 class="h6 text-secondary mt-4 mb-3">Testformular (GET)</h2>
 <form method="get" action="">
-    <label for="datum">Datum</label>
-    <input type="date" id="datum" name="datum"
-           value="<?= htmlspecialchars($filter_datum ?? '') ?>">
+    <div class="mb-3">
+        <label for="datum" class="form-label fw-bold">Datum</label>
+        <input type="date" class="form-control" id="datum" name="datum"
+               value="<?= htmlspecialchars($filter_datum ?? '') ?>">
+    </div>
 
-    <label for="loch">Lochanzahl</label>
-    <select id="loch" name="loch">
-        <option value="">-- alle --</option>
-        <option value="9"  <?= $filter_loch === '9'  ? 'selected' : '' ?>>9 Löcher</option>
-        <option value="18" <?= $filter_loch === '18' ? 'selected' : '' ?>>18 Löcher</option>
-        <option value="99" <?= $filter_loch === '99' ? 'selected' : '' ?>>99 (ungültig → Fehler)</option>
-    </select>
+    <div class="mb-3">
+        <label for="loch" class="form-label fw-bold">Lochanzahl</label>
+        <select class="form-select" id="loch" name="loch">
+            <option value="">-- alle --</option>
+            <option value="9"  <?= $filter_loch === '9'  ? 'selected' : '' ?>>9 Löcher</option>
+            <option value="18" <?= $filter_loch === '18' ? 'selected' : '' ?>>18 Löcher</option>
+            <option value="99" <?= $filter_loch === '99' ? 'selected' : '' ?>>99 (ungültig → Fehler)</option>
+        </select>
+    </div>
 
-    <button type="submit">Absenden → Konsole prüfen</button>
+    <button type="submit" class="btn btn-success">Absenden → Konsole prüfen</button>
     <?php if (!empty($_GET)): ?>
-        <a href="debug_demo.php" style="margin-left:14px; font-size:0.9rem;">
-            ✕ Zurücksetzen
-        </a>
+        <a href="debug_demo.php" class="ms-3 small text-secondary text-decoration-none">✕ Zurücksetzen</a>
     <?php endif; ?>
 </form>
 
 <!-- ===========================================================
      ERKLÄRUNG DER FUNKTIONEN
      =========================================================== -->
-<h2>Die vier Funktionen</h2>
+<h2 class="h6 text-secondary mt-5 mb-3">Die vier Funktionen</h2>
 
-<div class="fn-liste">
-    <div class="fn-box">
-        <strong>debug_log($wert, $label)</strong>
-        Beliebiger Wert: String, Zahl, Boolean, Array, Objekt.
-        Erscheint als <code>console.log()</code>.
+<div class="row row-cols-2 g-3">
+    <div class="col">
+        <div class="card h-100 p-3">
+            <strong class="d-block font-monospace text-success mb-1">debug_log($wert, $label)</strong>
+            Beliebiger Wert: String, Zahl, Boolean, Array, Objekt.
+            Erscheint als <code>console.log()</code>.
+        </div>
     </div>
-    <div class="fn-box">
-        <strong>debug_table($array, $label)</strong>
-        Array oder DB-Ergebnis als formatierte Tabelle.
-        Erscheint als <code>console.table()</code>.
+    <div class="col">
+        <div class="card h-100 p-3">
+            <strong class="d-block font-monospace text-success mb-1">debug_table($array, $label)</strong>
+            Array oder DB-Ergebnis als formatierte Tabelle.
+            Erscheint als <code>console.table()</code>.
+        </div>
     </div>
-    <div class="fn-box">
-        <strong>debug_error($meldung, $kontext)</strong>
-        Fehlermeldung rot hervorgehoben.
-        Erscheint als <code>console.error()</code>.
+    <div class="col">
+        <div class="card h-100 p-3">
+            <strong class="d-block font-monospace text-success mb-1">debug_error($meldung, $kontext)</strong>
+            Fehlermeldung rot hervorgehoben.
+            Erscheint als <code>console.error()</code>.
+        </div>
     </div>
-    <div class="fn-box">
-        <strong>debug_trennlinie($titel)</strong>
-        Grüne Trennlinie zwischen Abschnitten.
-        Erscheint als <code>console.log()</code> mit Styling.
+    <div class="col">
+        <div class="card h-100 p-3">
+            <strong class="d-block font-monospace text-success mb-1">debug_trennlinie($titel)</strong>
+            Grüne Trennlinie zwischen Abschnitten.
+            Erscheint als <code>console.log()</code> mit Styling.
+        </div>
     </div>
 </div>
 
 <!-- ===========================================================
      CODE-BEISPIELE
      =========================================================== -->
-<h2>So sieht es im Code aus</h2>
-<pre><?php echo htmlspecialchars(
+<h2 class="h6 text-secondary mt-5 mb-3">So sieht es im Code aus</h2>
+<pre class="bg-dark text-light p-3 rounded small"><?php echo htmlspecialchars(
 '<?php
 // 1. Einbinden (einmalig pro Datei)
-require_once __DIR__ . \'/../tools/debug.php\';
+require_once __DIR__ . \'/tools/debug.php\';
 
 // 2. Einfache Variable ausgeben
 debug_log($filter_datum, \'filter_datum\');
@@ -211,19 +193,20 @@ debug_trennlinie(\'Filter-Auswertung\');'
 <!-- ===========================================================
      EINBINDEN IM PROJEKT
      =========================================================== -->
-<h2>Übernahme ins Projekt</h2>
+<h2 class="h6 text-secondary mt-5 mb-3">Übernahme ins Projekt</h2>
 
-<div class="hinweis">
+<div class="alert alert-warning">
     <strong>Schritt 1</strong> — <code>debug.php</code> in den <code>tools/</code>-Ordner legen<br><br>
     <strong>Schritt 2</strong> — <code>DEBUG_MODE</code> in <code>config.php</code> eintragen:<br>
-    <pre style="margin: 8px 0;">define('DEBUG_MODE', true);  // Entwicklung
+    <pre class="bg-dark text-light p-2 rounded small mt-2">define('DEBUG_MODE', true);  // Entwicklung
 define('DEBUG_MODE', false); // Produktion</pre>
     <strong>Schritt 3</strong> — in jeder Projektseite einbinden (nach <code>config.php</code>):<br>
-    <pre style="margin: 8px 0;">require_once __DIR__ . '/config.php';
+    <pre class="bg-dark text-light p-2 rounded small mt-2">require_once __DIR__ . '/config.php';
 require_once __DIR__ . '/tools/debug.php';</pre>
     <strong>Wichtig:</strong> <code>DEBUG_MODE = false</code> setzen bevor die Seite live geht —
     sonst sehen alle Besucher eure Variablen in der Konsole. Kommt ausführlich auf Tag 8.
 </div>
 
+</div>
 </body>
 </html>

@@ -14,6 +14,8 @@
 //    GET  → Werte sichtbar in der URL   → für Filter, Suche
 //    POST → Werte im HTTP-Body versteckt → für Formulare,
 //            die Daten ändern (Registrierung, Login, ...)
+//
+//  Aufruf: http://localhost/teetimebuddy/practice/post_demo.php
 // =============================================================
 
 // ------------------------------------------------------------
@@ -75,70 +77,23 @@ $erfolg = $istPost && empty($fehler);
 <html lang="de">
 <head>
     <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Werkbank · POST-Demo · Tag 4</title>
-    <style>
-        /* ---- Layout (identisch zu get_demo.php) ---- */
-        body        { font-family: sans-serif; max-width: 700px;
-                      margin: 40px auto; padding: 0 20px; }
-        h1          { font-size: 1.3rem; border-bottom: 2px solid #1e3a5f;
-                      padding-bottom: 8px; }
-        label       { display: block; margin-top: 14px;
-                      font-weight: bold; font-size: 0.9rem; }
-        input       { width: 100%; padding: 7px 10px;
-                      margin-top: 4px; font-size: 1rem;
-                      border: 1px solid #ccc; border-radius: 4px;
-                      box-sizing: border-box; }
-        input.fehler { border-color: #dc2626; background: #fef2f2; }
-        button      { margin-top: 18px; padding: 9px 24px;
-                      background: #1e3a5f; color: white;
-                      border: none; border-radius: 4px;
-                      font-size: 1rem; cursor: pointer; }
-        button:hover { background: #0f2240; }
-
-        /* ---- Fehlermeldungen ---- */
-        .fehler-liste { background: #fef2f2; border-left: 4px solid #dc2626;
-                        padding: 12px 16px; border-radius: 4px;
-                        margin-top: 16px; font-size: 0.9rem; color: #991b1b; }
-        .fehler-liste ul { margin: 6px 0 0; padding-left: 18px; }
-
-        /* ---- Erfolgs-Box ---- */
-        .erfolg     { background: #f0fdf4; border-left: 4px solid #16a34a;
-                      padding: 16px 20px; border-radius: 4px; margin-top: 24px; }
-        .erfolg h2  { margin: 0 0 12px; font-size: 1rem; color: #16a34a; }
-
-        /* ---- Debug / Ergebnis ---- */
-        pre         { background: #1e293b; color: #e2e8f0;
-                      padding: 14px; border-radius: 4px;
-                      overflow-x: auto; font-size: 0.85rem;
-                      line-height: 1.6; margin: 8px 0 0; }
-
-        /* ---- Erklär-Box ---- */
-        .erklaerung { background: #eff6ff; border-left: 4px solid #3b82f6;
-                      padding: 14px 18px; border-radius: 4px;
-                      margin-top: 24px; font-size: 0.9rem; }
-        .erklaerung code { background: #bfdbfe; padding: 1px 5px;
-                           border-radius: 3px; font-size: 0.85rem; }
-        .vergleich  { display: grid; grid-template-columns: 1fr 1fr;
-                      gap: 12px; margin-top: 12px; }
-        .vergleich div { padding: 10px 12px; border-radius: 4px;
-                         font-size: 0.85rem; }
-        .get-box    { background: #fef9c3; border: 1px solid #fde047; }
-        .post-box   { background: #dbeafe; border: 1px solid #93c5fd; }
-        .vergleich strong { display: block; margin-bottom: 4px; }
-    </style>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
 </head>
-<body>
+<body class="py-5">
+<div class="container" style="max-width: 700px;">
 
-<h1>Werkbank · POST-Formular · Tag 4</h1>
+<h1 class="h5 border-bottom border-primary pb-2 mb-4">Werkbank · POST-Formular · Tag 4</h1>
 
 <!-- ===========================================================
      FEHLERMELDUNGEN — nur anzeigen wenn Fehler vorliegen
      Kommen VOR dem Formular, damit der Nutzer sie sofort sieht.
      =========================================================== -->
 <?php if ($istPost && !empty($fehler)): ?>
-    <div class="fehler-liste">
+    <div class="alert alert-danger">
         <strong>Bitte folgende Fehler korrigieren:</strong>
-        <ul>
+        <ul class="mb-0 mt-2">
             <?php foreach ($fehler as $f): ?>
                 <li><?= htmlspecialchars($f) ?></li>
             <?php endforeach; ?>
@@ -164,47 +119,53 @@ $erfolg = $istPost && empty($fehler);
         in den value-Attributen — genau wie hier unten.
     -->
 
-    <label for="vorname">Vorname *</label>
-    <input type="text"
-           id="vorname"
-           name="vorname"
-           placeholder="z.B. Anna"
-           class="<?= (!empty($fehler) && empty(trim($vorname))) ? 'fehler' : '' ?>"
-           value="<?= htmlspecialchars($vorname) ?>">
-    <!--
-        Sticky Form: $vorname enthält den zuletzt eingetippten Wert.
-        Bei GET würde dieser aus $_GET kommen — bei POST aus $_POST,
-        den wir oben in $vorname gespeichert haben.
+    <div class="mb-3">
+        <label for="vorname" class="form-label fw-bold">Vorname *</label>
+        <input type="text"
+               class="form-control <?= (!empty($fehler) && empty(trim($vorname))) ? 'is-invalid' : '' ?>"
+               id="vorname"
+               name="vorname"
+               placeholder="z.B. Anna"
+               value="<?= htmlspecialchars($vorname) ?>">
+        <!--
+            Sticky Form: $vorname enthält den zuletzt eingetippten Wert.
+            Bei GET würde dieser aus $_GET kommen — bei POST aus $_POST,
+            den wir oben in $vorname gespeichert haben.
 
-        class="fehler" setzt einen roten Rahmen wenn das Feld
-        leer war und ein Fehler vorliegt.
-    -->
+            is-invalid setzt einen roten Rahmen wenn das Feld
+            leer war und ein Fehler vorliegt.
+        -->
+    </div>
 
-    <label for="nachname">Nachname *</label>
-    <input type="text"
-           id="nachname"
-           name="nachname"
-           placeholder="z.B. Müller"
-           class="<?= (!empty($fehler) && empty(trim($nachname))) ? 'fehler' : '' ?>"
-           value="<?= htmlspecialchars($nachname) ?>">
+    <div class="mb-3">
+        <label for="nachname" class="form-label fw-bold">Nachname *</label>
+        <input type="text"
+               class="form-control <?= (!empty($fehler) && empty(trim($nachname))) ? 'is-invalid' : '' ?>"
+               id="nachname"
+               name="nachname"
+               placeholder="z.B. Müller"
+               value="<?= htmlspecialchars($nachname) ?>">
+    </div>
 
-    <label for="email">E-Mail-Adresse *</label>
-    <input type="email"
-           id="email"
-           name="email"
-           placeholder="z.B. anna@golfclub.de"
-           class="<?= (!empty($fehler) && !filter_var($email, FILTER_VALIDATE_EMAIL)) ? 'fehler' : '' ?>"
-           value="<?= htmlspecialchars($email) ?>">
-    <!--
-        type="email" aktiviert die Browser-eigene Validierung —
-        zusätzlich prüfen wir serverseitig mit filter_var().
-        Warum beides? Browser-Validierung kann umgangen werden
-        (z.B. Curl, Postman) — serverseitig ist Pflicht.
-    -->
+    <div class="mb-3">
+        <label for="email" class="form-label fw-bold">E-Mail-Adresse *</label>
+        <input type="email"
+               class="form-control <?= (!empty($fehler) && !filter_var($email, FILTER_VALIDATE_EMAIL)) ? 'is-invalid' : '' ?>"
+               id="email"
+               name="email"
+               placeholder="z.B. anna@golfclub.de"
+               value="<?= htmlspecialchars($email) ?>">
+        <!--
+            type="email" aktiviert die Browser-eigene Validierung —
+            zusätzlich prüfen wir serverseitig mit filter_var().
+            Warum beides? Browser-Validierung kann umgangen werden
+            (z.B. Curl, Postman) — serverseitig ist Pflicht.
+        -->
+    </div>
 
-    <p style="font-size: 0.8rem; color: #666; margin-top: 8px;">* Pflichtfelder</p>
+    <p class="small text-muted">* Pflichtfelder</p>
 
-    <button type="submit">Absenden</button>
+    <button type="submit" class="btn btn-primary">Absenden</button>
 </form>
 
 <?php else: ?>
@@ -214,63 +175,68 @@ $erfolg = $istPost && empty($fehler);
      Das verhindert, dass F5 das Formular erneut abschickt
      (Post-Redirect-Get-Pattern — kommt bei registrierung.php).
      =========================================================== -->
-    <div class="erfolg">
-        <h2>✅ Formular erfolgreich verarbeitet</h2>
+    <div class="alert alert-success mt-3">
+        <h2 class="h6 alert-heading">✅ Formular erfolgreich verarbeitet</h2>
         <p>PHP hat folgende Daten empfangen:</p>
-        <pre><?= htmlspecialchars(print_r([
+        <pre class="bg-dark text-light p-3 rounded small"><?= htmlspecialchars(print_r([
             'vorname'  => $vorname,
             'nachname' => $nachname,
             'email'    => $email,
         ], true)) ?></pre>
-        <p style="margin-top:12px; font-size:0.9rem; color:#166534;">
+        <p class="mt-2 mb-0 small">
             In <code>registrierung.php</code> würde hier der INSERT in die
             Datenbank folgen — und danach ein Redirect auf index.php.
         </p>
     </div>
 
-    <div style="margin-top: 12px;">
-        <a href="post_demo.php">← Zurück zum Formular</a>
-    </div>
+    <a href="post_demo.php" class="btn btn-outline-secondary btn-sm mt-2">← Zurück zum Formular</a>
 
 <?php endif; ?>
 
 <!-- ===========================================================
      ERKLÄR-BOX — GET vs. POST Vergleich
      =========================================================== -->
-<div class="erklaerung">
+<div class="alert alert-info mt-4">
     <strong>GET vs. POST — der entscheidende Unterschied</strong>
 
-    <div class="vergleich">
-        <div class="get-box">
-            <strong>GET (get_demo.php)</strong>
-            Werte sichtbar in der URL<br>
-            <code>?name=Anna&loch=18</code><br><br>
-            ✓ Lesezeichen möglich<br>
-            ✓ Zurück-Button funktioniert<br>
-            ✗ Nicht für Passwörter
+    <div class="row g-3 mt-1">
+        <div class="col">
+            <div class="bg-warning-subtle border border-warning rounded p-3 small h-100">
+                <strong class="d-block mb-2">GET (get_demo.php)</strong>
+                Werte sichtbar in der URL<br>
+                <code>?name=Anna&loch=18</code><br><br>
+                ✓ Lesezeichen möglich<br>
+                ✓ Zurück-Button funktioniert<br>
+                ✗ Nicht für Passwörter
+            </div>
         </div>
-        <div class="post-box">
-            <strong>POST (diese Datei)</strong>
-            Werte im HTTP-Body<br>
-            URL bleibt unverändert<br><br>
-            ✓ Für Passwörter geeignet<br>
-            ✓ Größere Datenmengen<br>
-            ✗ F5 = erneutes Absenden
+        <div class="col">
+            <div class="bg-primary-subtle border border-primary rounded p-3 small h-100">
+                <strong class="d-block mb-2">POST (diese Datei)</strong>
+                Werte im HTTP-Body<br>
+                URL bleibt unverändert<br><br>
+                ✓ Für Passwörter geeignet<br>
+                ✓ Größere Datenmengen<br>
+                ✗ F5 = erneutes Absenden
+            </div>
         </div>
     </div>
 
-    <br>
-    <strong>Faustregel:</strong><br>
-    <code>GET</code> = Daten <em>lesen</em> / filtern (index.php, angebote.php)<br>
-    <code>POST</code> = Daten <em>schreiben</em> (registrierung.php, login.php, ...)
+    <p class="mt-3 mb-0">
+        <strong>Faustregel:</strong><br>
+        <code>GET</code> = Daten <em>lesen</em> / filtern (index.php, angebote.php)<br>
+        <code>POST</code> = Daten <em>schreiben</em> (registrierung.php, login.php, ...)
+    </p>
 
     <?php if ($istPost): ?>
-    <br><br>
-    <strong>Schau in die Browser-Entwicklertools:</strong><br>
-    Network-Tab → diese Anfrage anklicken → "Request" oder "Payload" —
-    dort siehst du die POST-Daten im HTTP-Body. In der URL steht nichts.
+    <p class="mt-3 mb-0">
+        <strong>Schau in die Browser-Entwicklertools:</strong><br>
+        Network-Tab → diese Anfrage anklicken → „Request" oder „Payload" —
+        dort siehst du die POST-Daten im HTTP-Body. In der URL steht nichts.
+    </p>
     <?php endif; ?>
 </div>
 
+</div>
 </body>
 </html>

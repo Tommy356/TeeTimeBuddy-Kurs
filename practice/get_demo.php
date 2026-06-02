@@ -43,50 +43,14 @@ $formularAbgeschickt = isset($_GET['name']);
 <html lang="de">
 <head>
     <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Werkbank · GET-Demo · Tag 4</title>
-    <style>
-        /* ---- Minimales Layout, kein Framework ---- */
-        body        { font-family: sans-serif; max-width: 700px;
-                      margin: 40px auto; padding: 0 20px; }
-        h1          { font-size: 1.3rem; border-bottom: 2px solid #2d6a4f;
-                      padding-bottom: 8px; }
-        label       { display: block; margin-top: 14px;
-                      font-weight: bold; font-size: 0.9rem; }
-        input, select { width: 100%; padding: 7px 10px;
-                        margin-top: 4px; font-size: 1rem;
-                        border: 1px solid #ccc; border-radius: 4px;
-                        box-sizing: border-box; }
-        button      { margin-top: 18px; padding: 9px 24px;
-                      background: #2d6a4f; color: white;
-                      border: none; border-radius: 4px;
-                      font-size: 1rem; cursor: pointer; }
-        button:hover { background: #1b4332; }
-
-        /* ---- Ergebnis-Box ---- */
-        .ergebnis   { margin-top: 30px; background: #f0f4f8;
-                      border-left: 4px solid #2d6a4f;
-                      padding: 16px 20px; border-radius: 4px; }
-        .ergebnis h2 { margin: 0 0 12px; font-size: 1rem; color: #2d6a4f; }
-        pre         { background: #1e293b; color: #e2e8f0;
-                      padding: 14px; border-radius: 4px;
-                      overflow-x: auto; font-size: 0.85rem;
-                      line-height: 1.6; margin: 8px 0 0; }
-
-        /* ---- Erklär-Box ---- */
-        .erklaerung { background: #fff8e1; border-left: 4px solid #f59e0b;
-                      padding: 14px 18px; border-radius: 4px;
-                      margin-top: 24px; font-size: 0.9rem; }
-        .erklaerung code { background: #fde68a; padding: 1px 5px;
-                           border-radius: 3px; font-size: 0.85rem; }
-        .url-zeige  { font-family: monospace; background: #e0f2fe;
-                      padding: 8px 12px; border-radius: 4px;
-                      margin-top: 10px; word-break: break-all;
-                      font-size: 0.9rem; }
-    </style>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
 </head>
-<body>
+<body class="py-5">
+<div class="container" style="max-width: 700px;">
 
-<h1>🔍 Werkbank · GET-Formular · Tag 4</h1>
+<h1 class="h5 border-bottom border-success pb-2 mb-4">🔍 Werkbank · GET-Formular · Tag 4</h1>
 
 <!-- ===========================================================
      DAS FORMULAR
@@ -96,38 +60,46 @@ $formularAbgeschickt = isset($_GET['name']);
      =========================================================== -->
 <form method="get" action="">
 
-    <label for="name">Dein Name</label>
-    <!-- value="..." macht das Formular "sticky":
-         Nach dem Absenden steht der eingegebene Wert
-         wieder im Feld. htmlspecialchars() schützt vor
-         versehentlichem Einschleusen von HTML (Vorschau Tag 8). -->
-    <input type="text"
-           id="name"
-           name="name"
-           placeholder="z.B. Anna Müller"
-           value="<?= htmlspecialchars($name) ?>">
+    <div class="mb-3">
+        <label for="name" class="form-label fw-bold">Dein Name</label>
+        <!-- value="..." macht das Formular "sticky":
+             Nach dem Absenden steht der eingegebene Wert
+             wieder im Feld. htmlspecialchars() schützt vor
+             versehentlichem Einschleusen von HTML (Vorschau Tag 8). -->
+        <input type="text"
+               class="form-control"
+               id="name"
+               name="name"
+               placeholder="z.B. Anna Müller"
+               value="<?= htmlspecialchars($name) ?>">
+    </div>
 
-    <label for="loch">Lochanzahl</label>
-    <!-- Bei <select> wird das passende <option>-Element
-         mit dem selected-Attribut markiert — das ist das
-         Äquivalent zu value="" beim <input>. -->
-    <select id="loch" name="loch">
-        <option value="">-- bitte wählen --</option>
-        <option value="9"  <?= $loch === '9'  ? 'selected' : '' ?>>9 Löcher</option>
-        <option value="18" <?= $loch === '18' ? 'selected' : '' ?>>18 Löcher</option>
-    </select>
+    <div class="mb-3">
+        <label for="loch" class="form-label fw-bold">Lochanzahl</label>
+        <!-- Bei <select> wird das passende <option>-Element
+             mit dem selected-Attribut markiert — das ist das
+             Äquivalent zu value="" beim <input>. -->
+        <select class="form-select" id="loch" name="loch">
+            <option value="">-- bitte wählen --</option>
+            <option value="9"  <?= $loch === '9'  ? 'selected' : '' ?>>9 Löcher</option>
+            <option value="18" <?= $loch === '18' ? 'selected' : '' ?>>18 Löcher</option>
+        </select>
+    </div>
 
-    <label for="datum">Datum</label>
-    <input type="date"
-           id="datum"
-           name="datum"
-           value="<?= htmlspecialchars($datum) ?>">
+    <div class="mb-3">
+        <label for="datum" class="form-label fw-bold">Datum</label>
+        <input type="date"
+               class="form-control"
+               id="datum"
+               name="datum"
+               value="<?= htmlspecialchars($datum) ?>">
+    </div>
 
-    <button type="submit">Absenden</button>
+    <button type="submit" class="btn btn-success">Absenden</button>
 
     <!-- Zurücksetzen = einfach die Seite ohne Parameter laden -->
     <?php if ($formularAbgeschickt): ?>
-        <a href="get_demo.php" style="margin-left:14px; font-size:0.9rem;">
+        <a href="get_demo.php" class="ms-3 small text-secondary text-decoration-none">
             ✕ Zurücksetzen
         </a>
     <?php endif; ?>
@@ -139,27 +111,28 @@ $formularAbgeschickt = isset($_GET['name']);
      =========================================================== -->
 <?php if ($formularAbgeschickt): ?>
 
-    <div class="ergebnis">
-        <h2>Was PHP empfangen hat — <code>$_GET</code></h2>
+    <div class="card border-success mt-4">
+        <div class="card-header text-success fw-bold">
+            Was PHP empfangen hat — <code>$_GET</code>
+        </div>
+        <div class="card-body">
+            <!-- print_r() gibt die komplette Array-Struktur aus.
+                 In der Produktion würde man das nie zeigen —
+                 hier dient es nur der Demonstration. -->
+            <pre class="bg-dark text-light p-3 rounded small"><?= htmlspecialchars(print_r($_GET, true)) ?></pre>
 
-        <!-- print_r() gibt die komplette Array-Struktur aus.
-             In der Produktion würde man das nie zeigen —
-             hier dient es nur der Demonstration. -->
-        <pre><?= htmlspecialchars(print_r($_GET, true)) ?></pre>
-
-        <p style="margin: 12px 0 4px; font-size: 0.9rem;">
-            Einzelne Werte direkt lesen:
-        </p>
-        <pre>$_GET['name']  = "<?= htmlspecialchars($name)  ?>"
+            <p class="mt-3 mb-1 small">Einzelne Werte direkt lesen:</p>
+            <pre class="bg-dark text-light p-3 rounded small">$_GET['name']  = "<?= htmlspecialchars($name)  ?>"
 $_GET['loch']  = "<?= htmlspecialchars($loch)  ?>"
 $_GET['datum'] = "<?= htmlspecialchars($datum) ?>"</pre>
+        </div>
     </div>
 
-    <div class="erklaerung">
+    <div class="alert alert-warning mt-3">
         <strong>Was ist gerade passiert?</strong><br><br>
         Schau in die Adresszeile deines Browsers — die URL sieht
         jetzt ungefähr so aus:
-        <div class="url-zeige">
+        <div class="font-monospace bg-info-subtle border rounded p-2 mt-2 small text-break">
             get_demo.php?name=<?= urlencode($name) ?>&amp;loch=<?= urlencode($loch) ?>&amp;datum=<?= urlencode($datum) ?>
         </div>
         <br>
@@ -176,7 +149,7 @@ $_GET['datum'] = "<?= htmlspecialchars($datum) ?>"</pre>
 
 <?php else: ?>
 
-    <div class="erklaerung">
+    <div class="alert alert-warning mt-4">
         <strong>Wie es funktioniert:</strong><br><br>
         Füll das Formular aus und klick auf <em>Absenden</em>.
         Beobachte dabei die Adresszeile des Browsers — die Werte
@@ -186,5 +159,6 @@ $_GET['datum'] = "<?= htmlspecialchars($datum) ?>"</pre>
 
 <?php endif; ?>
 
+</div>
 </body>
 </html>
