@@ -6,9 +6,9 @@
 
 require_once 'db/db.php';
 
-// ── Filtervariablen (hier anpassen zum Testen) ────────────────────────────────
-$filter_datum_von  = '2026-05-18';   // Ankündigungen ab diesem Datum (null = kein Filter)
-$filter_datum_bis  = '2026-06-18';   // Ankündigungen bis zu diesem Datum (null = kein Filter)
+// ── Filtervariablen ───────────────────────────────────────────────────────────
+$filter_datum_von  = $_GET['datum_von'] ?? null;    // Ankündigungen ab diesem Datum (null = kein Filter)
+$filter_datum_bis  = $_GET['datum_bis'] ?? null;;   // Ankündigungen bis zu diesem Datum (null = kein Filter)
 $filter_loch       = null;           // nur diese Lochanzahl (null = alle)
 $filter_club_id    = null;           // nur dieser Club per ID (null = alle Clubs)
 $filter_hcp_max    = 36;             // nur Ersteller mit HCP ≤ diesem Wert (null = alle)
@@ -93,6 +93,32 @@ $angebote = $stmt->fetchAll();
 
 <div class="container mt-4">
     <h1>Spielangebote</h1>
+
+    <!-- ── Filter-Formular ───────────────────────────────────────────────── -->
+    <form method="get" action="" class="row g-2 align-items-end mb-3">
+        <div class="col-sm-4">
+            <label for="datum_von" class="form-label fw-bold">Datum von</label>
+            <input type="date"
+                   class="form-control"
+                   id="datum_von"
+                   name="datum_von"
+                   value="<?= htmlspecialchars($_GET['datum_von'] ?? '') ?>">
+        </div>
+        <div class="col-sm-4">
+            <label for="datum_bis" class="form-label fw-bold">Datum bis</label>
+            <input type="date"
+                   class="form-control"
+                   id="datum_bis"
+                   name="datum_bis"
+                   value="<?= htmlspecialchars($_GET['datum_bis'] ?? '') ?>">
+        </div>
+        <div class="col-auto">
+            <button type="submit" class="btn btn-success">Filtern</button>
+            <?php if (isset($_GET['datum_von'])): ?>
+                <a href="angebote.php" class="btn btn-outline-secondary ms-1">Zurücksetzen</a>
+            <?php endif; ?>
+        </div>
+    </form>
 
     <!-- Aktive Filter anzeigen -->
     <p class="text-muted small">
