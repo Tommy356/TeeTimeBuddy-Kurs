@@ -1,0 +1,13 @@
+# Textdateien normal behandeln
+*.php text=auto
+*.html text=auto
+*.css text=auto
+*.js text=auto
+*.md text=auto
+
+# Binärdateien NICHT konvertieren
+*.docx binary
+*.pdf binary
+*.png binary
+*.jpg binary
+*.zip binary
