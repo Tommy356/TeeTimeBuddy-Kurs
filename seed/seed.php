@@ -244,8 +244,13 @@ function seed_datenbank(): array {
             // sonst Standard 'join,post'. admin/seed nie automatisch setzen.
             $berechtigungen = $m['berechtigungen'] ?? 'join,post';
 
+            // Club: feste Zuweisung aus data.json (Kursteilnehmer) oder zufällig (Dummies).
+            $club_id = (isset($m['club']) && isset($club_ids[$m['club']]))
+                ? $club_ids[$m['club']]
+                : $club_id_liste[array_rand($club_id_liste)];
+
             $stmt_mitglied->execute([
-                ':club_id'        => $club_id_liste[array_rand($club_id_liste)],
+                ':club_id'        => $club_id,
                 ':vorname'        => $m['vorname'],
                 ':nachname'       => $m['nachname'],
                 ':email'          => $email,
@@ -266,6 +271,36 @@ function seed_datenbank(): array {
                 "Mitglied '{$m['vorname']} {$m['nachname']}' fehlgeschlagen: " . $e->getMessage()
             ];
         }
+    }
+
+    // kursteilnehmer_ids: IDs der eingetragenen Kursteilnehmer für garantierte Ankündigungen.
+    // Wir merken uns Vorname+Nachname → ID während der Mitglieder-Schleife nicht,
+    // deshalb laden wir sie jetzt direkt aus der DB.
+    $kursteilnehmer_ids = [];
+    try {
+        $stmt_kt = $pdo->query(
+            "SELECT id FROM mitglieder WHERE FIND_IN_SET('admin', berechtigungen) AND FIND_IN_SET('seed', berechtigungen)"
+        );
+        $kursteilnehmer_ids = array_column($stmt_kt->fetchAll(), 'id');
+        $log[] = ['status' => 'ok', 'meldung' => count($kursteilnehmer_ids) . ' Kursteilnehmer-IDs geladen.'];
+    } catch (PDOException $e) {
+        $log[] = ['status' => 'fehler', 'meldung' => 'Kursteilnehmer-IDs: ' . $e->getMessage()];
+    }
+
+    // Hösel-Plätze für garantierte Ankündigungen ermitteln
+    $hoesel_plaetze = [];
+    try {
+        $stmt_hp = $pdo->query(
+            "SELECT p.id, p.loch_anzahl FROM plaetze p
+             JOIN golfclubs g ON g.id = p.club_id
+             WHERE g.name = 'Golfclub Hösel e.V.'"
+        );
+        foreach ($stmt_hp->fetchAll() as $row) {
+            $hoesel_plaetze[] = ['id' => (int)$row['id'], 'loch_anzahl' => (int)$row['loch_anzahl']];
+        }
+        $log[] = ['status' => 'ok', 'meldung' => count($hoesel_plaetze) . ' Hösel-Plätze gefunden.'];
+    } catch (PDOException $e) {
+        $log[] = ['status' => 'fehler', 'meldung' => 'Hösel-Plätze: ' . $e->getMessage()];
     }
 
     // --- 6. Ankündigungen + Teilnahmen erzeugen --------------------------------
@@ -364,6 +399,65 @@ function seed_datenbank(): array {
         } catch (PDOException $e) {
             $log[] = ['status' => 'fehler', 'meldung' => "Ankündigung #{$a} fehlgeschlagen: " . $e->getMessage()];
         }
+    }
+
+    // --- 7. Garantierte Ankündigungen für jeden Kursteilnehmer ------------------
+    // Jeder Kursteilnehmer erhält mindestens einen Flight nach Kursende (13.06.2026+),
+    // am Heimatclub Hösel, mit mindestens einem weiteren Kursteilnehmer als Mitspieler.
+    if (!empty($kursteilnehmer_ids) && !empty($hoesel_plaetze)) {
+        foreach ($kursteilnehmer_ids as $kt_id) {
+            // Datum: 1–30 Tage nach Kursende
+            $tage_nach_kurs = rand(1, 30);
+            $datum = date('Y-m-d', strtotime('2026-06-12 +' . $tage_nach_kurs . ' days'));
+
+            $platz     = $hoesel_plaetze[array_rand($hoesel_plaetze)];
+            $loch_anzahl = 18;  // Hösel hat nur 18-Loch-Plätze
+
+            try {
+                $stmt_ank->execute([
+                    ':ersteller_id'   => $kt_id,
+                    ':platz_id'       => $platz['id'],
+                    ':datum'          => $datum,
+                    ':startzeit'      => _seed_zufalls_startzeit(),
+                    ':loch_anzahl'    => $loch_anzahl,
+                    ':max_mitspieler' => 3,
+                    ':bemerkung'      => 'Nach dem Kurs – Kursteilnehmer-Flight',
+                    ':status'         => 'offen',
+                ]);
+                $ank_id = (int) $pdo->lastInsertId();
+
+                // Ersteller als Teilnehmer eintragen
+                $stmt_teil->execute([
+                    ':ankuendigung_id' => $ank_id,
+                    ':mitglied_id'     => $kt_id,
+                    ':status'          => 'angemeldet',
+                ]);
+
+                // Mindestens 1 weiterer zufälliger Kursteilnehmer (nicht der Ersteller)
+                $weitere_kt = array_values(array_diff($kursteilnehmer_ids, [$kt_id]));
+                shuffle($weitere_kt);
+                $anzahl_weitere = rand(1, min(3, count($weitere_kt)));
+                $weitere_kt = array_slice($weitere_kt, 0, $anzahl_weitere);
+
+                foreach ($weitere_kt as $mid) {
+                    $stmt_teil->execute([
+                        ':ankuendigung_id' => $ank_id,
+                        ':mitglied_id'     => $mid,
+                        ':status'          => 'angemeldet',
+                    ]);
+                }
+
+                $log[] = ['status' => 'ok', 'meldung' =>
+                    "KT-Flight #{$ank_id}: {$datum}, Hösel, {$loch_anzahl} Loch, "
+                    . (count($weitere_kt) + 1) . " Teilnehmer (Ersteller ID {$kt_id})"
+                ];
+
+            } catch (PDOException $e) {
+                $log[] = ['status' => 'fehler', 'meldung' => "KT-Flight für ID {$kt_id} fehlgeschlagen: " . $e->getMessage()];
+            }
+        }
+    } else {
+        $log[] = ['status' => 'fehler', 'meldung' => 'KT-Flights übersprungen: keine Kursteilnehmer oder Hösel-Plätze.'];
     }
 
     $log[] = ['status' => 'ok', 'meldung' => '✓ Seed abgeschlossen.'];
