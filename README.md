@@ -5,13 +5,16 @@
 * **config.php** um `define('DEBUG_MODE', false)` ergänzt — steuert das `debug.php`-Modul.
 * **db/db.php**, **practice/db.php**, **seed/seed.php** — binden jetzt `config.php` ein (Konstanten nicht mehr doppelt definiert).
 * **angebote.php** — Filtervariablen (`$filter_datum_von` etc.) durch `$_GET`-Parameter ersetzt; Datum-Filter-Formular mit Sticky Form eingebaut.
-* **debug.php** neu — aus der Werkbank ins Projektstammverzeichnis übernommen; per `require_once` in alle Projektseiten einbindbar.
+* **tools/debug.php** neu — aus der Werkbank in den `tools/`-Ordner übernommen; per `require_once __DIR__ . '/tools/debug.php'` in alle Projektseiten einbindbar.
 * **registrierung.php** neu — POST-Formular für neue Mitglieder mit Validierung, Sticky Form, `password_hash()`, INSERT und Redirect.
 * Neu: **practice/** erweitert:
   * `practice/get_demo.php` — GET-Formular-Demo
   * `practice/debug.php` — Debug-Modul (Werkbank-Version)
   * `practice/debug_demo.php` — Vorführ-Seite für das Debug-Modul
   * `practice/post_demo.php` — POST-Formular-Demo
+* **partials/navbar.php** neu — Navigationsleiste aus allen Seiten extrahiert und in eine gemeinsame Partial-Datei ausgelagert; wird per `require_once 'partials/navbar.php'` in `index.php`, `angebote.php` und `dummy.php` eingebunden.
+* **Navbar-Logo** — kombinierter Markenschriftzug: „TeeTime" in Weiß/Bold (`brand-teetime`), „Buddy" in Kursivschrift mit grünem Akzent (`brand-buddy`); CSS-Klassen in `css/styles.css` definiert.
+* **Navbar-Hintergrund** — Farbe von Bootstrap-Dunkelgrau auf Waldgrün (`#1a4a35`) umgestellt; aktiver Menüpunkt wird per `basename($_SERVER['PHP_SELF'])` automatisch hervorgehoben.
 
 ## Ziel heute
 
@@ -25,11 +28,11 @@
 
 ## Was im Unterricht gemeinsam an Tag 4 erarbeitet wird/wurde:
 
-- `practice/get_demo.php` aufgebaut: Formular-Grundgerüst, `$_GET` auslesen, Sticky Form, `htmlspecialchars()`
+- `practice/get_demo.php` aufbauen: Formular-Grundgerüst, `$_GET` auslesen, Sticky Form, `htmlspecialchars()`
 - `practice/debug.php` gemeinsam entwickelt und in `get_demo.php` demonstriert — F12 → Konsole
 - Schritt-für-Schritt-Übernahme ins Projekt: `$filter_datum_von = $_GET['datum'] ?? null;` in `angebote.php` — eine Zeile ändert sich, Prepared Statement bleibt identisch
 - `debug.php` ins Projektstammverzeichnis kopiert, `DEBUG_MODE` in `config.php` eingetragen
-- `practice/post_demo.php` aufgebaut: POST-Methode, `$_SERVER['REQUEST_METHOD']`-Weiche, `$_POST` auslesen, Devtools-Demo (Network-Tab → Payload)
+- `practice/post_demo.php` aufbauen: POST-Methode, `$_SERVER['REQUEST_METHOD']`-Weiche, `$_POST` auslesen, Devtools-Demo (Network-Tab → Payload)
 - `registrierung.php` gemeinsam entwickelt (Stufen B1–B6):
   - B1: Formular anzeigen (`method="post"`, Vorname, Nachname, E-Mail, Passwort, Wiederholung)
   - B2: `$_POST` auslesen, `$istPost`-Weiche

@@ -1,13 +1,13 @@
 <?php
 // =============================================================
 //  TeeTimeBuddy · Debug-Konsolen-Modul · Tag 4
-//  Datei   : debug.php
+//  Datei   : tools/debug.php
 //  Zweck   : PHP-Variablen und -Arrays in die Browser-
 //            JavaScript-Konsole ausgeben, ohne die Seite
 //            zu verändern.
 //
 //  VERWENDUNG:
-//    require_once __DIR__ . '/debug.php';   // einbinden
+//    require_once __DIR__ . '/tools/debug.php';   // einbinden
 //    debug_log($variable, 'mein Label');    // einfacher Wert
 //    debug_table($array,  'meine Tabelle'); // Array als Tabelle
 //    debug_error('Etwas ist schiefgegangen.');

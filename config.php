@@ -12,6 +12,9 @@ define('DB_NAME', 'teetimebuddy');
 define('DB_USER', 'root');
 define('DB_PASS', '');          // XAMPP-Standard: kein Passwort
 
+// Debug-Modus (true = Entwicklung, false = Produktion)
+define('DEBUG_MODE', true);     
+
 // Seed-Konfiguration
 define('SEED_PASSWORT',              'test1234');
 define('SEED_ANZAHL_MITGLIEDER',     15);

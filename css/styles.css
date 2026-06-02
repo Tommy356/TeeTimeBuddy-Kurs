@@ -1,3 +1,25 @@
+/* Navbar Hintergrund */
+.navbar.bg-dark {
+    background-color: #1a4a35 !important;
+}
+
+/* Navbar Brand Logo */
+.brand-teetime {
+    font-weight: 700;
+    color: #ffffff;
+    font-size: 1.35rem;
+    letter-spacing: -0.01em;
+    vertical-align: middle;
+}
+
+.brand-buddy {
+    font-family: 'Segoe Script', 'Brush Script MT', 'Comic Sans MS', cursive;
+    font-weight: 700;
+    color: #a8c87a;
+    font-size: 1.65rem;
+    vertical-align: middle;
+}
+
 /* Karten-Hover-Effekt */
 .card {
     transition: transform 0.15s ease, box-shadow 0.15s ease;
