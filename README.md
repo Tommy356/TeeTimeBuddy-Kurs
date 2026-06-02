@@ -1,3 +1,106 @@
+# TeeTimeBuddy — Tag 5 — Sessions, Login & Seitenschutz
+
+## Änderungen und Ergänzungen zu Tag 4:
+
+* **db/schema_v1.4.sql** neu — neue Spalte `berechtigungen SET('join','post','seed','admin') NOT NULL DEFAULT 'join'` in `mitglieder`; `seed/index.php` muss erneut aufgerufen werden.
+* **seed/data.json** erweitert — alle Kursteilnehmer eingetragen mit individuellen Berechtigungen; Login-Passwort für alle: `test1234`.
+* **config.php** um `define('STANDARD_STARTSEITE', 'index.php')` ergänzt — Fallback-Ziel für `nurMitBerechtigung()`.
+* **partials/navbar.php** erweitert — zeigt bei eingeloggtem User Vorname + Logout-Button, sonst Login-Link.
+* **index.php**, **angebote.php** — per `nurEingeloggt()` geschützt; binden `init.php` ein.
+* **seed/index.php** — per `nurMitBerechtigung('seed')` geschützt.
+* Neu: **practice/** erweitert:
+  * `practice/session_demo.php` — Session-Lebenszyklus isoliert (S0–S4): setzen, lesen, prüfen, beenden
+  * `practice/01_login_demo.php` bis `practice/05_login_demo.php` — Login-Logik in 5 Bausteinen aufgebaut
+  * `practice/user_demo.php` — Seitenschutz-Demo + Session-Inhalt + Logout-Button
+  * `practice/logout_demo.php` — Session sauber beenden, Redirect zu `05_login_demo.php`
+
+## Ziel heute
+
+`login.php` prüft E-Mail und Passwort gegen die Datenbank und speichert den eingeloggten User in `$_SESSION`. Alle relevanten Seiten sind mit `nurEingeloggt()` oder `nurMitBerechtigung()` abgesichert.
+
+## Was du brauchst
+
+- XAMPP gestartet (Apache **und** MySQL laufen)
+- Branch geladen: `git checkout tag-05-start`
+- VS Code geöffnet, Terminal bereit (`Strg+Ö`)
+- **Seed erneut ausführen:** `seed/index.php` aufrufen — Schema v1.4 ist neu
+
+## Was im Unterricht gemeinsam an Tag 5 erarbeitet wird/wurde:
+
+- `practice/session_demo.php` gemeinsam durchgespielt: Session setzen → F5 → Wert bleibt → session_destroy()
+- `practice/01_login_demo.php` bis `05_login_demo.php` schrittweise aufgebaut (Bausteine B1–B5):
+  - B1: `session_start()`, POST-Weiche, Login-Formular
+  - B2: `$_POST` auslesen, `debug_table()`, Sticky E-Mail (kein Sticky Passwort)
+  - B3: `require db.php`, SELECT per E-Mail, `fetch()`
+  - B4: `password_verify()`, vage Fehlermeldung
+  - B5: `$_SESSION` befüllen (`mitglied_id`, `vorname`, `nachname`, `berechtigungen`), Redirect zu `user_demo.php`
+- `practice/user_demo.php` getestet: direkt aufrufen → Redirect (Seitenschutz live erlebt)
+- `init.php` gemeinsam erstellt, alle Seiten umgestellt
+- `nurEingeloggt()` und `nurMitBerechtigung()` in `functions.php` ergänzt
+- `STANDARD_STARTSEITE` in `config.php` eingetragen
+- `login.php` aus Werkbank übernommen + Bootstrap-Layout + `partials/navbar.php`
+  - Bereits eingeloggte User werden sofort zu `index.php` weitergeleitet
+- `logout.php` erstellt — `$_SESSION = []`, `session_destroy()`, Redirect zu `login.php`
+- `partials/navbar.php` erweitert: eingeloggter User sichtbar
+
+## Auftrag (Nachmittag, 90 Minuten)
+
+### Teil 1 — Alle Seiten auf `init.php` umstellen (~20 Min.)
+
+Ersetze in allen Seiten die einzelnen `require`-Zeilen durch:
+
+```php
+require_once 'init.php';          // im Root
+require_once '../init.php';       // in Unterordnern (z. B. seed/)
+```
+
+Betrifft: `index.php`, `angebote.php`, `registrierung.php`, `seed/index.php`.
+
+### Teil 2 — Seiten absichern (~30 Min.)
+
+Füge nach `require_once 'init.php'` den Seitenschutz ein:
+
+```php
+// index.php, angebote.php:
+nurEingeloggt();
+
+// seed/index.php:
+nurMitBerechtigung('seed');
+```
+
+`registrierung.php` bleibt öffentlich — kein Schutz nötig.
+
+### Teil 3 — Navbar testen (~20 Min.)
+
+- Login → Navbar zeigt Vorname + Logout-Button
+- Logout → Navbar zeigt Login-Link
+- `index.php` direkt ohne Login aufrufen → Redirect zu `login.php`
+
+### ✦ Optional
+
+Lege `ankuendigung_erstellen.php` als Platzhalter an und schütze ihn:
+
+```php
+require_once 'init.php';
+nurMitBerechtigung('post');
+// Inhalt folgt auf Tag 6
+```
+
+## Hinweise
+
+- `session_start()` muss die erste PHP-Anweisung sein — vor jeder Ausgabe (sonst „headers already sent")
+- Passwort-Felder haben **kein** `value`-Attribut — Sicherheitsregel, nie sticky machen
+- `$_SESSION` befüllen: nur das Nötigste — keine sensiblen Daten wie `passwort_hash`
+- `DEBUG_MODE` in `config.php` auf `false` setzen bevor Feierabend gemacht wird
+- `seed/index.php` kann jederzeit erneut aufgerufen werden — setzt alle Daten zurück
+
+## Morgen früh
+
+Kurzer Review: 2–3 Teilnehmer zeigen Login + abgesicherte Seite im Browser.  
+Danach: `git pull` → `git checkout tag-06-start` — INSERT, UPDATE & DELETE.
+
+---
+
 # TeeTimeBuddy — Tag 4 — Formulare: GET, POST & Registrierung
 
 ## Änderungen und Ergänzungen zu Tag 3:
