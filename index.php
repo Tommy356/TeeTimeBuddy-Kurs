@@ -6,8 +6,7 @@
     Benutzer angezeigt werden.
 -->
 <?php
-require_once 'functions.php';
-require_once 'db/db.php';
+require_once 'init.php';
 
 $stmt = $pdo->prepare(
     'SELECT   a.id,'

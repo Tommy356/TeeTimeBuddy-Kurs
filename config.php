@@ -15,6 +15,9 @@ define('DB_PASS', '');          // XAMPP-Standard: kein Passwort
 // Debug-Modus (true = Entwicklung, false = Produktion)
 define('DEBUG_MODE', true);     
 
+// Standard-Startseite für Seitenschutz-Fallback
+define('STANDARD_STARTSEITE', 'index.php');
+
 // Seed-Konfiguration
 define('SEED_PASSWORT',              'test1234');
 define('SEED_ANZAHL_MITGLIEDER',     500);

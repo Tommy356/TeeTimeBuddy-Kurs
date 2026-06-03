@@ -32,4 +32,36 @@ function badgePlaetze(int $plaetze): string {
 function istVoll(int $plaetze): bool {
     return $plaetze <= 0;
 }
+
+// Prüft, ob der Benutzer eingeloggt ist – wenn nicht, wird er zur Login-Seite weitergeleitet.
+function nurEingeloggt(): void {
+    if (!isset($_SESSION['mitglied_id'])) {
+        header('Location: login.php');
+        exit;
+    }
+}
+
+// Prüft, ob der Benutzer die angegebene Berechtigung hat – wenn nicht, wird er zurückgeleitet.
+// $rueckfall kann eine URL sein, zu der der Benutzer zurückgeleitet wird, wenn er nicht die Berechtigung hat.
+// Falls $rueckfall nicht angegeben ist, wird zuerst die HTTP_REFERER geprüft, und wenn die auch nicht vorhanden 
+// ist, wird zur STANDARD_STARTSEITE weitergeleitet.
+function nurMitBerechtigung(string $berechtigung, string $rueckfall = ''): void {
+    nurEingeloggt(); // Schritt 1: erst Login prüfen
+
+    // Schritt 2: Berechtigung prüfen
+    $berechtigungen = explode(',', $_SESSION['berechtigungen'] ?? '');
+
+    if (!in_array($berechtigung, $berechtigungen)
+     && !in_array('admin', $berechtigungen)) { // admin = Wildcard
+
+        // Fallback-Kette: Parameter → HTTP_REFERER → STANDARD_STARTSEITE
+        $ziel = $rueckfall
+             ?: ($_SERVER['HTTP_REFERER'] ?? '')
+             ?: STANDARD_STARTSEITE;
+
+        header('Location: ' . $ziel);
+        exit;
+    }
+}
+
 ?>

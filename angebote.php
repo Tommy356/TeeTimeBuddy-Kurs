@@ -2,9 +2,14 @@
 // =============================================================================
 // TeeTimeBuddy · Spielangebote mit dynamischen Filtern
 // Datei   : angebote.php
+//
+// Änderungen:
+// Tag 05: Zugangsbeschränkung, nur für angeledete Nutzer.
+//         Als Club-ID wird die Club-ID des Mitglieds voreingestellt, 
+//         damit es sofort Angebote aus dem eigenen Club sieht.  
 // =============================================================================
-
-require_once 'db/db.php';
+require_once 'init.php';
+nurEingeloggt();
 
 // ── Clubs für Dropdown laden ──────────────────────────────────────────────────
 $clubs = $pdo->query('SELECT id, name FROM golfclubs ORDER BY name')->fetchAll();
@@ -13,7 +18,7 @@ $clubs = $pdo->query('SELECT id, name FROM golfclubs ORDER BY name')->fetchAll()
 $filter_datum_von  = !empty($_GET['datum_von']) ? $_GET['datum_von'] : null;
 $filter_datum_bis  = !empty($_GET['datum_bis']) ? $_GET['datum_bis'] : null;
 $filter_loch       = !empty($_GET['loch'])      ? $_GET['loch']      : null;
-$filter_club_id    = !empty($_GET['club_id'])   ? (int)$_GET['club_id'] : null;
+$filter_club_id    = !empty($_GET['club_id'])   ? (int)$_GET['club_id'] : $_SESSION['club_id'];
 $filter_hcp_max    = null;             // nur Ersteller mit HCP ≤ diesem Wert (null = alle)
 $filter_spielmodus = null;           // entspannt / normal / zuegig (null = alle)
 

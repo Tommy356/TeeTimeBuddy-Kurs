@@ -1,6 +1,6 @@
 <?php $current_page = basename($_SERVER['PHP_SELF']); ?>
 
-<nav class="navbar navbar-expand-lg navbar-dark bg-dark">
+<nav class="navbar navbar-expand-lg navbar-dark" style="background-color:#1a4a35">
     <div class="container">
 
         <a class="navbar-brand" href="index.php">
@@ -18,14 +18,38 @@
         <div class="collapse navbar-collapse" id="navbarNav">
             <ul class="navbar-nav ms-auto">
                 <li class="nav-item">
-                    <a class="nav-link <?= $current_page === 'angebote.php' ? 'active' : '' ?>" href="angebote.php">Spielangebote</a>
+                    <a class="nav-link <?= $current_page === 'angebote.php' ? 'active' : '' ?>"
+                       href="angebote.php">Spielangebote</a>
                 </li>
-                <li class="nav-item">
-                    <a class="nav-link <?= $current_page === 'login.php' ? 'active' : '' ?>" href="login.php">Login</a>
-                </li>
-                <li class="nav-item">
-                    <a class="nav-link <?= $current_page === 'register.php' ? 'active' : '' ?>" href="register.php">Registrieren</a>
-                </li>
+
+                <?php 
+                if (isset($_SESSION['mitglied_id'])): 
+                ?>
+
+                    <!-- Eingeloggt: Vorname + Logout-Button -->
+                    <li class="nav-item d-flex align-items-center">
+                        <span class="navbar-text text-white me-3">
+                            👤 <?= htmlspecialchars($_SESSION['vorname']) ?>
+                        </span>
+                    </li>
+                    <li class="nav-item">
+                        <a class="btn btn-outline-light btn-sm" href="logout.php">Logout</a>
+                    </li>
+
+                <?php else: ?>
+
+                    <!-- Nicht eingeloggt: Login + Registrieren -->
+                    <li class="nav-item">
+                        <a class="nav-link <?= $current_page === 'login.php' ? 'active' : '' ?>"
+                           href="login.php">Login</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link <?= $current_page === 'register.php' ? 'active' : '' ?>"
+                           href="register.php">Registrieren</a>
+                    </li>
+
+                <?php endif; ?>
+
             </ul>
         </div>
 
