@@ -244,9 +244,12 @@ function seed_datenbank(): array {
             // sonst Standard 'join,post'. admin/seed nie automatisch setzen.
             $berechtigungen = $m['berechtigungen'] ?? 'join,post';
 
-            // Club: feste Zuweisung aus data.json (Kursteilnehmer) oder zufällig (Dummies).
-            $club_id = (isset($m['club']) && isset($club_ids[$m['club']]))
-                ? $club_ids[$m['club']]
+            // Club: numerische ID direkt aus data.json übernehmen (Kursteilnehmer),
+            // oder zufällig aus den eingefügten Clubs wählen (Dummies).
+            // Da das Schema bei jedem Seed neu aufgebaut wird, entspricht
+            // die Position im JSON-Array immer der tatsächlichen DB-ID.
+            $club_id = isset($m['club'])
+                ? (int)$m['club']
                 : $club_id_liste[array_rand($club_id_liste)];
 
             $stmt_mitglied->execute([
