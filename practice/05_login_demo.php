@@ -60,6 +60,7 @@ if ($istPost) {
         //  Alles andere bei Bedarf frisch aus der DB lesen.
         //
         //  Niemals das Passwort oder den Hash in die Session schreiben!
+        //  ============================================================
         //
         //  Nach dem Befüllen: header('Location: ...') + exit.
         //  Das ist das PRG-Pattern (Post → Redirect → Get):
@@ -88,7 +89,7 @@ if ($istPost) {
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Login-Demo · Werkbank Tag 5</title>
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css">
-    <link rel="stylesheet" href="../../css/styles.css?v=2">
+    <link rel="stylesheet" href="../css/styles.css?v=2">
 </head>
 <body>
 

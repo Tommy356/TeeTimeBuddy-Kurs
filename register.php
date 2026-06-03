@@ -71,7 +71,7 @@ if ($istPost) {
             ':passwort_hash' => password_hash($passwort, PASSWORD_DEFAULT),
         ]);
 
-        header('Location: index.php');
+        header('Location: login.php');
         exit;
     }
 }
