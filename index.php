@@ -8,6 +8,11 @@
 <?php
 require_once 'init.php';
 
+if (!isset($_SESSION['mitglied_id'])) {
+    header('Location: welcome.php');
+    exit;
+}
+
 $stmt = $pdo->prepare(
     'SELECT   a.id,'
     . '       a.datum,'

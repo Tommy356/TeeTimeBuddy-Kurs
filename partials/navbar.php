@@ -7,6 +7,7 @@
             <span class="brand-teetime">TeeTime</span><span class="brand-buddy">Buddy</span>
         </a>
 
+        <?php if ($current_page !== 'welcome.php'): ?>
         <button
             class="navbar-toggler"
             type="button"
@@ -32,7 +33,7 @@
                             👤 <?= htmlspecialchars($_SESSION['vorname']) ?>
                         </span>
                     </li>
-                    <li class="nav-item">
+                    <li class="nav-item d-flex align-items-center">
                         <a class="btn btn-outline-light btn-sm" href="logout.php">Logout</a>
                     </li>
 
@@ -52,6 +53,7 @@
 
             </ul>
         </div>
+        <?php endif; ?>
 
     </div>
 </nav>
