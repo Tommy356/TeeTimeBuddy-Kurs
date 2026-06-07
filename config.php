@@ -15,8 +15,11 @@ define('DB_PASS', '');          // XAMPP-Standard: kein Passwort
 // Debug-Modus (true = Entwicklung, false = Produktion)
 define('DEBUG_MODE', true);     
 
+// Basis-URL des Projekts (z. B. "/TeeTimeBuddy") — wird automatisch ermittelt
+define('BASE_URL', str_replace($_SERVER['DOCUMENT_ROOT'], '', __DIR__));
+
 // Standard-Startseite für Seitenschutz-Fallback
-define('STANDARD_STARTSEITE', 'index.php');
+define('STANDARD_STARTSEITE', BASE_URL . '/index.php');
 
 // Seed-Konfiguration
 define('SEED_PASSWORT',              'test1234');

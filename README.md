@@ -1,3 +1,29 @@
+# TeeTimeBuddy — Tag 6 Start - (Tagestitel))
+
+## Änderungen und Ergänzungen zu Tag 5:
+
+* **seed/index.php** — Bestätigungsformular eingebaut: GET zeigt Warnhinweis + Pflicht-Checkbox + „Seed jetzt ausführen" / „Abbrechen"; POST mit gesetzter Checkbox führt den Seed aus; POST ohne Checkbox zeigt Fehlermeldung — verhindert versehentliches Ausführen.
+* **functions.php** — `nurMitBerechtigung()` korrigiert: Parameter `$rueckfall` beibehalten, aber Fallback-Kette (`HTTP_REFERER` → `STANDARD_STARTSEITE`) durch `$rueckfall ?: BASE_URL . '/error.php'` ersetzt — stellt sicher, dass die Flash-Meldung immer auf einer Seite landet, die `flash.php` einbindet.
+
+* **welcome.php** überarbeitet — TeeTimeBuddy-Überschrift im Hero-Bereich entfernt (Logo oben links reicht); Feature-Karten mit hellem grünen Hintergrund (`#eaf4ee`) und vergrößerten Icons (`3.5rem`).
+* **partials/navbar.php** — Toggler-Button und alle Nav-Links werden auf `welcome.php` ausgeblendet; alle anderen Seiten unverändert.
+* **config.php** — `define('BASE_URL', ...)` ergänzt (automatisch aus `$_SERVER['DOCUMENT_ROOT']` + `__DIR__` berechnet, kein Hardcoding); `STANDARD_STARTSEITE` nutzt jetzt `BASE_URL`.
+* **functions.php** — `nurEingeloggt()` setzt Flash-Meldung (`'Bitte melde dich an.'`, Typ `warning`) vor dem Redirect zu `BASE_URL . '/login.php'` — löst auch das Redirect-Problem aus Unterordnern (z. B. `seed/`).
+* **functions.php** — `nurMitBerechtigung()` ersetzt die bisherige Fallback-Kette durch Flash-Meldung (`'Du hast keine Berechtigung für diese Seite.'`, Typ `danger`) + Redirect zu `BASE_URL . '/error.php'`; Parameter `$rueckfall` entfernt.
+* **partials/flash.php** neu — liest `$_SESSION['meldung']` und `$_SESSION['meldung_typ']`, gibt Bootstrap-Alert aus, löscht beide Session-Variablen nach Anzeige.
+* **error.php** neu — Fehlerseite für eingeloggte Mitglieder ohne ausreichende Berechtigung; zeigt Flash-Meldung oder generischen Fallback-Text; bietet „← Zum Dashboard"-Button.
+* **login.php** — bindet `partials/flash.php` ein, damit die Warning-Meldung nach `nurEingeloggt()`-Redirect sichtbar wird.
+* **index.php** — `nurEingeloggt()` entfernt; stattdessen direkte Session-Prüfung (`if (!isset($_SESSION['mitglied_id']))`) mit Redirect zu `welcome.php` — Index ist die Dashboard-Seite und soll nicht-eingeloggte Nutzer zur Landing-Page schicken, nicht zur Login-Seite.
+
+## Aufgaben aus Tag 5:
+
+* **index.php** — manuelle Session-Prüfung (`if (!isset($_SESSION['mitglied_id']))`) durch `nurEingeloggt()` ersetzt.
+* **register.php** — `require_once 'config.php'` + `require_once 'db/db.php'` durch `require_once 'init.php'` ersetzt.
+* **seed/index.php** — `require_once '../init.php'` + `nurMitBerechtigung('seed')` ergänzt.
+* **DAY05-CHECKLIST.md** neu — Funktionstestliste mit 26 Testfällen für alle Tag-5-Änderungen.
+
+---
+
 # TeeTimeBuddy — Tag 5 — Sessions, Login & Seitenschutz
 
 ## Änderungen und Ergänzungen zu Tag 4:

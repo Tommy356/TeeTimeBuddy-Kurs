@@ -36,7 +36,9 @@ function istVoll(int $plaetze): bool {
 // Prüft, ob der Benutzer eingeloggt ist – wenn nicht, wird er zur Login-Seite weitergeleitet.
 function nurEingeloggt(): void {
     if (!isset($_SESSION['mitglied_id'])) {
-        header('Location: login.php');
+        $_SESSION['meldung']     = 'Bitte melde dich an.';
+        $_SESSION['meldung_typ'] = 'warning';
+        header('Location: ' . BASE_URL . '/login.php');
         exit;
     }
 }
@@ -54,10 +56,11 @@ function nurMitBerechtigung(string $berechtigung, string $rueckfall = ''): void 
     if (!in_array($berechtigung, $berechtigungen)
      && !in_array('admin', $berechtigungen)) { // admin = Wildcard
 
-        // Fallback-Kette: Parameter → HTTP_REFERER → STANDARD_STARTSEITE
-        $ziel = $rueckfall
-             ?: ($_SERVER['HTTP_REFERER'] ?? '')
-             ?: STANDARD_STARTSEITE;
+        $_SESSION['meldung']     = 'Du hast keine Berechtigung für diese Seite.';
+        $_SESSION['meldung_typ'] = 'danger';
+
+        // Explizites Ziel oder immer error.php — nur Seiten, die flash.php einbinden
+        $ziel = $rueckfall ?: BASE_URL . '/error.php';
 
         header('Location: ' . $ziel);
         exit;

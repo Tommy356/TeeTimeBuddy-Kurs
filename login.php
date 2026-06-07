@@ -94,6 +94,8 @@ if ($istPost) {
             Bitte mit eMail und Passwort anmelden, um Zugriff auf die geschützten Bereiche zu erhalten.
         </p>
 
+        <?php require_once 'partials/flash.php'; ?>
+
         <?php if ($fehler): ?>
             <div class="alert alert-danger"><?= htmlspecialchars($fehler) ?></div>
         <?php endif; ?>

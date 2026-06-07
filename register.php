@@ -4,8 +4,7 @@
 // Datei   : register.php
 // =============================================================================
 
-require_once 'config.php';
-require_once 'db/db.php';
+require_once 'init.php';
 
 // ── Clubs für Dropdown laden ──────────────────────────────────────────────────
 $clubs = $pdo->query('SELECT id, name FROM golfclubs ORDER BY name')->fetchAll();

@@ -7,9 +7,8 @@
 -->
 <?php
 require_once 'init.php';
-
 if (!isset($_SESSION['mitglied_id'])) {
-    header('Location: welcome.php');
+    header('Location: ' . BASE_URL . '/welcome.php');
     exit;
 }
 
@@ -70,7 +69,7 @@ $ankuendigungen = $stmt->fetchAll();
 
         <p class="lead">
             <?php
-            $name = "Anna Berger"; // hier steht normalerweise dein eigener Name
+            $name = htmlspecialchars($_SESSION['vorname'] . ' ' . $_SESSION['nachname']);
             echo "Hallo, " . $name . "!";
             ?>
         </p>
