@@ -1,6 +1,6 @@
 <?php
 // =============================================================================
-// TeeTimeBuddy · Ankündigung erstellen — Stufe 04: POST-Verarbeitung + Validierung
+// TeeTimeBuddy · Ankündigung erstellen — Stufe 05: INSERT + lastInsertId() + Transaktion
 // =============================================================================
 
 require_once 'init.php';
@@ -13,16 +13,10 @@ $plaetze = $pdo->query(
       ORDER BY g.name, p.name'
 )->fetchAll();
 
-// Schritt 4: POST-Weiche — unterscheidet zwischen erstem Aufruf (GET) und Absenden (POST)
 $istPost = ($_SERVER['REQUEST_METHOD'] === 'POST');
-
-// Schritt 4: Fehler-Array — wird bei der Validierung befüllt; leeres Array = alles ok
-$fehler = [];
+$fehler  = [];
 
 if ($istPost) {
-    // Schritt 4: Formulardaten aus $_POST auslesen und bereinigen.
-    //            trim() entfernt führende/nachfolgende Leerzeichen.
-    //            ?? '' schützt vor undefined-index-Notices.
     $post_platz_id       = $_POST['platz_id']       ?? '';
     $post_datum          = trim($_POST['datum']      ?? '');
     $post_startzeit      = trim($_POST['startzeit']  ?? '');
@@ -30,9 +24,6 @@ if ($istPost) {
     $post_max_mitspieler = $_POST['max_mitspieler']  ?? '';
     $post_bemerkung      = trim($_POST['bemerkung']  ?? '');
 
-    // Schritt 4: Validierung — Fehler werden als assoziatives Array gesammelt.
-    //            Der Schlüssel entspricht dem Feldnamen, damit das HTML gezielt
-    //            auf $fehler['feldname'] prüfen kann.
     if (empty($post_platz_id)) {
         $fehler['platz_id'] = 'Bitte einen Golfplatz auswählen.';
     }
@@ -51,7 +42,60 @@ if ($istPost) {
         $fehler['max_mitspieler'] = 'Bitte die Anzahl der Mitspieler wählen.';
     }
 
-    // Schritt 4: Wenn keine Fehler → Speichern folgt in Stufe 05
+    if (empty($fehler)) {
+        // Schritt 5: Transaktion starten — stellt sicher, dass beide INSERTs
+        //            (ankuendigung + teilnahme des Erstellers) nur gemeinsam
+        //            gespeichert werden oder gar nicht (Alles-oder-nichts).
+        try {
+            $pdo->beginTransaction();
+
+            // Schritt 5: Ankündigung speichern — bemerkung kann NULL sein (nullable in DB)
+            $stmt = $pdo->prepare(
+                'INSERT INTO ankuendigungen
+                    (ersteller_id, platz_id, datum, startzeit, loch_anzahl, max_mitspieler, bemerkung)
+                 VALUES
+                    (:ersteller_id, :platz_id, :datum, :startzeit, :loch_anzahl, :max_mitspieler, :bemerkung)'
+            );
+            $stmt->execute([
+                ':ersteller_id'    => $_SESSION['mitglied_id'],
+                ':platz_id'        => $post_platz_id,
+                ':datum'           => $post_datum,
+                ':startzeit'       => $post_startzeit,
+                ':loch_anzahl'     => $post_loch_anzahl,
+                ':max_mitspieler'  => $post_max_mitspieler,
+                ':bemerkung'       => $post_bemerkung ?: null,
+            ]);
+
+            // Schritt 5: ID des neu erstellten Datensatzes lesen — wird für den
+            //            zweiten INSERT (teilnahmen) benötigt
+            $aid = $pdo->lastInsertId();
+
+            // Schritt 5: Ersteller als ersten Teilnehmer eintragen — die $frei-Berechnung
+            //            in angebote.php geht davon aus, dass der Ersteller in teilnahmen steht
+            $stmt2 = $pdo->prepare(
+                'INSERT INTO teilnahmen (ankuendigung_id, mitglied_id)
+                 VALUES (:ankuendigung_id, :mitglied_id)'
+            );
+            $stmt2->execute([
+                ':ankuendigung_id' => $aid,
+                ':mitglied_id'     => $_SESSION['mitglied_id'],
+            ]);
+
+            // Schritt 5: Transaktion abschließen — beide INSERTs wurden erfolgreich ausgeführt
+            $pdo->commit();
+
+            // Erfolgs-Rückmeldung — wird in Stufe 06 durch Flash + Redirect ersetzt
+            echo '<div class="container mt-4"><div class="alert alert-success">'
+               . 'Ankündigung #' . (int)$aid . ' erfolgreich gespeichert.'
+               . '</div></div>';
+            exit;
+
+        } catch (Exception $e) {
+            // Schritt 5: Bei Fehler alle Änderungen rückgängig machen
+            $pdo->rollBack();
+            $fehler['db'] = 'Datenbankfehler — bitte nochmals versuchen.';
+        }
+    }
 }
 ?>
 <!DOCTYPE html>
@@ -72,7 +116,6 @@ if ($istPost) {
     <div class="container mt-4">
         <h1>Ankündigung erstellen</h1>
 
-        <!-- Schritt 4: Sammel-Alert — erscheint nur wenn mindestens ein Fehler vorhanden -->
         <?php if (!empty($fehler)): ?>
             <div class="alert alert-danger">
                 Bitte korrigiere die markierten Felder.
@@ -93,7 +136,6 @@ if ($istPost) {
                         </option>
                     <?php endforeach; ?>
                 </select>
-                <!-- Schritt 4: Inline-Fehlermeldung — nur sichtbar wenn $fehler['platz_id'] gesetzt -->
                 <?php if (isset($fehler['platz_id'])): ?>
                     <div class="invalid-feedback d-block"><?= htmlspecialchars($fehler['platz_id']) ?></div>
                 <?php endif; ?>
