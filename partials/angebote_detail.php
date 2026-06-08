@@ -158,21 +158,28 @@ $back_url  = 'angebote.php?view=' . $back_view . ($filter_qs ? '&' . $filter_qs 
         <a href="<?= htmlspecialchars($back_url) ?>" class="btn btn-outline-secondary btn-sm">
             &larr; Zur Übersicht
         </a>
-        <div class="d-flex gap-2">
+        <div class="d-flex gap-2 align-items-center">
             <?php if ($_SESSION['mitglied_id'] == $a['ersteller_id']): ?>
                 <!-- Ersteller: kann seine Ankündigung stornieren -->
                 <button class="btn btn-danger btn-sm" disabled title="Stornieren noch nicht implementiert">
                     Stornieren
                 </button>
             <?php elseif ($a['ist_angemeldet'] > 0): ?>
-                <!-- Bereits als Mitspieler eingetragen: kann sich zurückziehen -->
+                <!-- Bereits angemeldet: Badge + Zurückziehen-Platzhalter -->
+                <span class="badge bg-success fs-6">&#10003; Du bist angemeldet</span>
                 <button class="btn btn-warning btn-sm" disabled title="Zurückziehen noch nicht implementiert">
                     Zurückziehen
                 </button>
-            <?php elseif ($frei > 0): ?>
-                <button class="btn btn-success btn-sm" disabled title="Anmeldung noch nicht implementiert">
-                    Anmelden
-                </button>
+            <?php elseif ($a['status'] === 'offen' && $frei > 0): ?>
+                <!-- Anmelde-Formular: echtes POST an teilnahme.php -->
+                <form method="post" action="<?= BASE_URL ?>/teilnahme.php">
+                    <input type="hidden" name="ankuendigung_id" value="<?= (int)$a['id'] ?>">
+                    <input type="hidden" name="herkunft"
+                           value="<?= htmlspecialchars($_SERVER['REQUEST_URI']) ?>">
+                    <button type="submit" class="btn btn-success btn-sm">
+                        &#10003; Ich spiele mit
+                    </button>
+                </form>
             <?php else: ?>
                 <button class="btn btn-secondary btn-sm" disabled>Voll belegt</button>
             <?php endif; ?>

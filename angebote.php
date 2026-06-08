@@ -109,6 +109,7 @@ $angebote = $stmt->fetchAll();
     <?php require_once 'partials/navbar.php'; ?>
 
     <div class="container mt-4">
+        <?php require_once 'partials/flash.php'; ?>
         <h1>Spielangebote</h1>
 
         <!-- ── Filter-Formular ───────────────────────────────────────────────── -->
