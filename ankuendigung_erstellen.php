@@ -1,6 +1,6 @@
 <?php
 // =============================================================================
-// TeeTimeBuddy · Ankündigung erstellen — Stufe 05: INSERT + lastInsertId() + Transaktion
+// TeeTimeBuddy · Ankündigung erstellen — Stufe 06: Flash + Redirect (finale Version)
 // =============================================================================
 
 require_once 'init.php';
@@ -43,13 +43,9 @@ if ($istPost) {
     }
 
     if (empty($fehler)) {
-        // Schritt 5: Transaktion starten — stellt sicher, dass beide INSERTs
-        //            (ankuendigung + teilnahme des Erstellers) nur gemeinsam
-        //            gespeichert werden oder gar nicht (Alles-oder-nichts).
         try {
             $pdo->beginTransaction();
 
-            // Schritt 5: Ankündigung speichern — bemerkung kann NULL sein (nullable in DB)
             $stmt = $pdo->prepare(
                 'INSERT INTO ankuendigungen
                     (ersteller_id, platz_id, datum, startzeit, loch_anzahl, max_mitspieler, bemerkung)
@@ -66,12 +62,8 @@ if ($istPost) {
                 ':bemerkung'       => $post_bemerkung ?: null,
             ]);
 
-            // Schritt 5: ID des neu erstellten Datensatzes lesen — wird für den
-            //            zweiten INSERT (teilnahmen) benötigt
             $aid = $pdo->lastInsertId();
 
-            // Schritt 5: Ersteller als ersten Teilnehmer eintragen — die $frei-Berechnung
-            //            in angebote.php geht davon aus, dass der Ersteller in teilnahmen steht
             $stmt2 = $pdo->prepare(
                 'INSERT INTO teilnahmen (ankuendigung_id, mitglied_id)
                  VALUES (:ankuendigung_id, :mitglied_id)'
@@ -81,17 +73,19 @@ if ($istPost) {
                 ':mitglied_id'     => $_SESSION['mitglied_id'],
             ]);
 
-            // Schritt 5: Transaktion abschließen — beide INSERTs wurden erfolgreich ausgeführt
             $pdo->commit();
 
-            // Erfolgs-Rückmeldung — wird in Stufe 06 durch Flash + Redirect ersetzt
-            echo '<div class="container mt-4"><div class="alert alert-success">'
-               . 'Ankündigung #' . (int)$aid . ' erfolgreich gespeichert.'
-               . '</div></div>';
+            // Schritt 6: Flash-Meldung in der Session speichern — wird nach dem Redirect
+            //            von partials/flash.php auf der Zielseite einmalig angezeigt
+            $_SESSION['meldung']     = 'Deine Ankündigung wurde erfolgreich erstellt.';
+            $_SESSION['meldung_typ'] = 'success';
+
+            // Schritt 6: Redirect zum Dashboard — header() muss vor jeglicher HTML-Ausgabe
+            //            stehen; exit stoppt die weitere Ausführung sicher
+            header('Location: ' . BASE_URL . '/index.php');
             exit;
 
         } catch (Exception $e) {
-            // Schritt 5: Bei Fehler alle Änderungen rückgängig machen
             $pdo->rollBack();
             $fehler['db'] = 'Datenbankfehler — bitte nochmals versuchen.';
         }
@@ -115,6 +109,10 @@ if ($istPost) {
 
     <div class="container mt-4">
         <h1>Ankündigung erstellen</h1>
+
+        <!-- Schritt 6: Flash-Partial einbinden — zeigt z. B. Fehlermeldungen von
+             anderen Seiten an, die hierher weiterleiten -->
+        <?php require_once 'partials/flash.php'; ?>
 
         <?php if (!empty($fehler)): ?>
             <div class="alert alert-danger">
