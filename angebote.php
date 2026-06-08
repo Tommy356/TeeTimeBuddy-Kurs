@@ -34,6 +34,7 @@ $sql = 'SELECT   a.id,'
     . '       g.id   AS club_id,'
     . '       g.name AS clubname,'
     . '       CONCAT(g.name, \' – \', p.name) AS platz,'
+    . '       m.id   AS ersteller_id,'      // für Stornieren-Button in der Detailansicht
     . '       m.vorname,'
     . '       m.nachname,'
     . '       m.handicap,'
@@ -41,7 +42,12 @@ $sql = 'SELECT   a.id,'
     . '       (SELECT COUNT(*)'
     . '          FROM teilnahmen t'
     . '         WHERE t.ankuendigung_id = a.id'
-    . '           AND t.status = \'angemeldet\') AS anzahl_teilnehmer'
+    . '           AND t.status = \'angemeldet\') AS anzahl_teilnehmer,'
+    . '       (SELECT COUNT(*)'             // für Zurückziehen-Button in der Detailansicht
+    . '          FROM teilnahmen t2'
+    . '         WHERE t2.ankuendigung_id = a.id'
+    . '           AND t2.mitglied_id = :mitglied_id'
+    . '           AND t2.status = \'angemeldet\') AS ist_angemeldet'
     . ' FROM  ankuendigungen a'
     . ' JOIN  plaetze     p ON p.id = a.platz_id'
     . ' JOIN  golfclubs   g ON g.id = p.club_id'
@@ -51,7 +57,8 @@ $bedingungen = [
     'a.status != \'archiviert\'',
     'a.datum >= CURDATE()',
 ];
-$params = [];
+// :mitglied_id wird immer benötigt (ist_angemeldet-Subquery)
+$params = [':mitglied_id' => $_SESSION['mitglied_id']];
 
 if ($filter_datum_von !== null) {
     $bedingungen[] = 'a.datum >= :datum_von';

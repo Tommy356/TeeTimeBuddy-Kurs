@@ -158,13 +158,25 @@ $back_url  = 'angebote.php?view=' . $back_view . ($filter_qs ? '&' . $filter_qs 
         <a href="<?= htmlspecialchars($back_url) ?>" class="btn btn-outline-secondary btn-sm">
             &larr; Zur Übersicht
         </a>
-        <?php if ($frei > 0): ?>
-            <button class="btn btn-success btn-sm" disabled title="Anmeldung noch nicht implementiert">
-                Anmelden
-            </button>
-        <?php else: ?>
-            <button class="btn btn-secondary btn-sm" disabled>Voll belegt</button>
-        <?php endif; ?>
+        <div class="d-flex gap-2">
+            <?php if ($_SESSION['mitglied_id'] == $a['ersteller_id']): ?>
+                <!-- Ersteller: kann seine Ankündigung stornieren -->
+                <button class="btn btn-danger btn-sm" disabled title="Stornieren noch nicht implementiert">
+                    Stornieren
+                </button>
+            <?php elseif ($a['ist_angemeldet'] > 0): ?>
+                <!-- Bereits als Mitspieler eingetragen: kann sich zurückziehen -->
+                <button class="btn btn-warning btn-sm" disabled title="Zurückziehen noch nicht implementiert">
+                    Zurückziehen
+                </button>
+            <?php elseif ($frei > 0): ?>
+                <button class="btn btn-success btn-sm" disabled title="Anmeldung noch nicht implementiert">
+                    Anmelden
+                </button>
+            <?php else: ?>
+                <button class="btn btn-secondary btn-sm" disabled>Voll belegt</button>
+            <?php endif; ?>
+        </div>
     </div>
 </div>
 
