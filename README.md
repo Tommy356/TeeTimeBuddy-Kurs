@@ -32,6 +32,94 @@
 * **seed/index.php** — `require_once '../init.php'` + `nurMitBerechtigung('seed')` ergänzt.
 * **DAY05-CHECKLIST.md** neu — Funktionstestliste mit 26 Testfällen für alle Tag-5-Änderungen.
 
+## Ziel heute
+
+`ankuendigung_erstellen.php` ermöglicht das Anlegen neuer Spielangebote — mit INSERT in `ankuendigungen` und automatischem Eintrag des Erstellers in `teilnahmen`. Die drei Teilnahme-Handler (`teilnahme.php`, `stornierung.php`, `zurueckziehen.php`) steuern Beitreten, Zurückziehen und Stornieren.
+
+## Was du brauchst
+
+- XAMPP gestartet (Apache **und** MySQL laufen)
+- Branch geladen: `git checkout tag-06-start`
+- VS Code geöffnet, Terminal bereit (`Strg+Ö`)
+
+## Was im Unterricht gemeinsam an Tag 6 erarbeitet wird/wurde:
+
+- `practice/01_insert_demo.php` bis `04_insert_demo.php` schrittweise durchgespielt (Werkbank UE 3):
+  - Stufe 1: INSERT in `ankuendigungen`, alle Werte hardcodiert
+  - Stufe 2: gleicher INSERT, Werte aus `$_POST` (Mini-Formular)
+  - Stufe 3: `lastInsertId()` → INSERT in `teilnahmen` (Ersteller automatisch eintragen)
+  - Stufe 4: beide INSERTs in einer Transaktion (`beginTransaction` / `commit` / `rollBack`)
+- `ankuendigung_erstellen.php` gemeinsam im Plenum gebaut (UE 4):
+  - Seitenabsicherung mit `nurMitBerechtigung('post')`
+  - Platz-Dropdown aus DB (SELECT mit JOIN auf `golfclubs`)
+  - POST-Verarbeitung mit Validierung und Sticky Form
+  - INSERT in `ankuendigungen` → `lastInsertId()` → INSERT in `teilnahmen`
+  - Transaktion, Flash-Meldung, Redirect zu `index.php`
+- `partials/angebote_detail.php` (VF) in UE 5 vorgestellt: Buttons Mitspielen / Zurückziehen / Stornieren
+- Grundgerüst `teilnahme.php` gemeinsam begonnen (UE 5): Seitenabsicherung, POST-Check, `ankuendigung_id` aus `$_POST`
+
+## Auftrag (Nachmittag, 90 Minuten)
+
+### Teil 1 — `teilnahme.php` (~40 Min.)
+
+Das Grundgerüst haben wir gemeinsam begonnen. Ergänze:
+
+1. Ankündigung aus DB laden — existiert sie? Status = `'offen'`?
+2. INSERT in `teilnahmen` mit `ON DUPLICATE KEY UPDATE status = 'angemeldet'`
+3. Neuen COUNT der aktiven Teilnehmer prüfen — wenn `anzahl >= max_mitspieler`: `UPDATE ankuendigungen SET status = 'voll'`
+4. Redirect zu `angebote.php` mit Flash-Meldung
+
+```php
+require_once 'init.php';
+nurEingeloggt();
+
+if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
+    header('Location: ' . BASE_URL . '/angebote.php');
+    exit;
+}
+
+$ankuendigung_id = (int)($_POST['ankuendigung_id'] ?? 0);
+if (!$ankuendigung_id) {
+    header('Location: ' . BASE_URL . '/angebote.php');
+    exit;
+}
+
+// → hier weiterbauen: Ankündigung laden, INSERT, COUNT, Status aktualisieren
+```
+
+### Teil 2 — `stornierung.php` (~20 Min.)
+
+Nur für den Ersteller der Ankündigung:
+
+1. `require_once 'init.php'` + `nurEingeloggt()`, nur POST akzeptieren
+2. Ersteller-Prüfung: `SELECT ersteller_id FROM ankuendigungen WHERE id = :id`
+3. Wenn OK: `UPDATE ankuendigungen SET status = 'archiviert' WHERE id = :id AND ersteller_id = :mid`
+4. Redirect zu `angebote.php` mit Flash-Meldung
+
+### Teil 3 — `zurueckziehen.php` (~20 Min.)
+
+Für Mitspieler (nicht Ersteller):
+
+1. `require_once 'init.php'` + `nurEingeloggt()`, nur POST akzeptieren
+2. `UPDATE teilnahmen SET status = 'abgesagt' WHERE ankuendigung_id = :aid AND mitglied_id = :mid`
+3. Neuen COUNT prüfen — wenn Ankündigung vorher `'voll'` war und jetzt wieder Platz frei ist: `UPDATE ankuendigungen SET status = 'offen'`
+4. Redirect zu `angebote.php` mit Flash-Meldung
+
+## Hinweise
+
+- `teilnahme.php` zuerst — sie ist die komplexeste. `stornierung.php` und `zurueckziehen.php` danach.
+- Der "Mitspielen"-Button kommt aus `partials/angebote_detail.php` (VF) — `ankuendigung_id` landet als Hidden-Field im POST.
+- `ON DUPLICATE KEY UPDATE` verhindert Doppeleinträge auf DB-Ebene — kein manuelles SELECT vorher nötig.
+- `rowCount()` nach UPDATE gibt 0 zurück wenn keine Zeile geändert wurde — nützlich für Fehlerbehandlung.
+- Debugging: `var_dump($_POST)` zeigt was ankommt.
+- Musterlösung wird morgen früh beim Review besprochen.
+
+## Morgen früh
+
+Kurzer Review: 2–3 Teilnehmer zeigen `teilnahme.php` im Browser.  
+Danach: `git pull` → `git checkout tag-07-start` — JOINs vertiefen & Profilseite.
+
+
 ---
 
 # TeeTimeBuddy — Tag 5 — Sessions, Login & Seitenschutz
