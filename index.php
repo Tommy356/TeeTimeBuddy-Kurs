@@ -76,6 +76,15 @@ $ankuendigungen = $stmt->fetchAll();
 
         <p>Finde Mitspieler für deine nächste Golfrunde.</p>
 
+        <?php
+        $berechtigungen = explode(',', $_SESSION['berechtigungen'] ?? '');
+        if (in_array('post', $berechtigungen) || in_array('admin', $berechtigungen)):
+        ?>
+            <a href="ankuendigung_erstellen.php" class="btn btn-success">
+                + Neue Ankündigung erstellen
+            </a>
+        <?php endif; ?>
+
     </div>
 
     <!-- Bootstrap 5 JavaScript -->
