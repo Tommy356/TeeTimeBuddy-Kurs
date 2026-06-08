@@ -152,56 +152,46 @@ $angebote = $stmt->fetchAll();
             </div>
         </form>
 
-        <!-- Aktive Filter anzeigen -->
-        <p class="text-muted small">
-            <?php
-            $aktiv = [];
-            if ($filter_datum_von)  $aktiv[] = 'ab ' . $filter_datum_von;
-            if ($filter_datum_bis)  $aktiv[] = 'bis ' . $filter_datum_bis;
-            if ($filter_loch)       $aktiv[] = $filter_loch . ' Loch';
-            if ($filter_club_id)    $aktiv[] = 'Club-ID ' . $filter_club_id;
-            if ($filter_hcp_max)    $aktiv[] = 'HCP ≤ ' . $filter_hcp_max;
-            if ($filter_spielmodus) $aktiv[] = 'Tempo: ' . $filter_spielmodus;
-            echo $aktiv ? 'Filter: ' . implode(' · ', $aktiv) : 'Keine Filter aktiv — alle offenen Angebote';
-            ?>
-            &nbsp;·&nbsp; <?= count($angebote) ?> Treffer
-        </p>
-
-        <?php if (empty($angebote)): ?>
-            <div class="alert alert-info">Keine Spielangebote für die gewählten Filter gefunden.</div>
-        <?php else: ?>
-            <div class="row">
-                <?php foreach ($angebote as $a):
-                    $frei = $a['max_mitspieler'] - ($a['anzahl_teilnehmer'] - 1);
+        <!-- ── Ergebnis-Leiste & View-Toggle ──────────────────────────────────── -->
+        <?php
+        $view          = $_GET['view'] ?? 'karte';
+        $filter_params = $_GET;
+        unset($filter_params['view'], $filter_params['index'], $filter_params['from_view']);
+        $filter_qs = http_build_query($filter_params);
+        ?>
+        <div class="d-flex justify-content-between align-items-center mb-3">
+            <p class="text-muted small mb-0">
+                <?php
+                $aktiv = [];
+                if ($filter_datum_von)  $aktiv[] = 'ab ' . $filter_datum_von;
+                if ($filter_datum_bis)  $aktiv[] = 'bis ' . $filter_datum_bis;
+                if ($filter_loch)       $aktiv[] = $filter_loch . ' Loch';
+                if ($filter_club_id)    $aktiv[] = 'Club-ID ' . $filter_club_id;
+                if ($filter_hcp_max)    $aktiv[] = 'HCP ≤ ' . $filter_hcp_max;
+                if ($filter_spielmodus) $aktiv[] = 'Tempo: ' . $filter_spielmodus;
+                echo $aktiv ? 'Filter: ' . implode(' · ', $aktiv) : 'Keine Filter aktiv — alle offenen Angebote';
                 ?>
-                    <div class="col-md-4 mb-4">
-                        <div class="card h-100 shadow-sm">
-                            <div class="card-header bg-success text-white">
-                                <strong><?= htmlspecialchars($a['platz']) ?></strong>
-                            </div>
-                            <div class="card-body">
-                                <p class="mb-1"><strong>Datum:</strong> <?= htmlspecialchars($a['datum']) ?></p>
-                                <p class="mb-1"><strong>Uhrzeit:</strong> <?= htmlspecialchars(substr($a['startzeit'], 0, 5)) ?> Uhr</p>
-                                <p class="mb-1"><strong>Löcher:</strong> <?= (int)$a['loch_anzahl'] ?></p>
-                                <p class="mb-1"><strong>Ankündiger:</strong> <?= htmlspecialchars($a['vorname'] . ' ' . $a['nachname']) ?></p>
-                                <p class="mb-1"><strong>HCP:</strong> <?= htmlspecialchars($a['handicap']) ?></p>
-                                <p class="mb-1"><strong>Tempo:</strong> <?= htmlspecialchars($a['spieltempo']) ?></p>
-                            </div>
-                            <div class="card-footer">
-                                <?php if ($frei <= 0): ?>
-                                    <span class="badge bg-danger">Voll</span>
-                                    <p class="text-danger small mt-1 mb-0">Dieser Flight ist leider voll.</p>
-                                <?php elseif ($frei <= 3): ?>
-                                    <span class="badge bg-warning text-dark"><?= $frei ?> Platz/Plätze frei</span>
-                                <?php else: ?>
-                                    <span class="badge bg-success"><?= $frei ?> Plätze frei</span>
-                                <?php endif; ?>
-                            </div>
-                        </div>
-                    </div>
-                <?php endforeach; ?>
+                &nbsp;·&nbsp; <?= count($angebote) ?> Treffer
+            </p>
+            <div class="btn-group btn-group-sm">
+                <a href="angebote.php?view=karte<?= $filter_qs ? '&' . $filter_qs : '' ?>"
+                   class="btn <?= $view === 'karte' ? 'btn-success' : 'btn-outline-success' ?>">Karten</a>
+                <a href="angebote.php?view=tabelle<?= $filter_qs ? '&' . $filter_qs : '' ?>"
+                   class="btn <?= $view === 'tabelle' ? 'btn-success' : 'btn-outline-success' ?>">Tabelle</a>
             </div>
-        <?php endif; ?>
+        </div>
+
+        <!-- ── View-Routing ───────────────────────────────────────────────────── -->
+        <?php
+        if ($view === 'detail') {
+            $current_index = isset($_GET['index']) ? (int)$_GET['index'] : 0;
+            require 'partials/angebote_detail.php';
+        } elseif ($view === 'tabelle') {
+            require 'partials/angebote_tabelle.php';
+        } else {
+            require 'partials/angebote_karten.php';
+        }
+        ?>
     </div>
 
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>

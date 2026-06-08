@@ -1,4 +1,14 @@
-# TeeTimeBuddy — Tag 6 Start - (Tagestitel))
+# TeeTimeBuddy — Tag 6 Start - INSERT, UPDATE & DELETE
+
+## Funktionale Erweiterungen nach Tag 5:
+
+* **partials/angebote_detail.php** implementiert — Detailansicht für ein einzelnes Spielangebot: zweispaltiges Layout (links: Termin & Platz, rechts: Ankündiger & Spieler), Freie-Plätze-Badge im Card-Header, Bemerkungsfeld (nur wenn befüllt), Anmelden-Button (Platzhalter, noch nicht funktional).
+* **partials/angebote_detail.php** — Vor-/Zurück-Navigation: Buttons blättern durch alle Ergebnisse des aktuellen Filters; an den Enden deaktiviert; Positions-Anzeige „Angebot X von N" als Breadcrumb-Ergänzung.
+* **partials/angebote_detail.php** — Keyboard-Navigation: `←`/`→` blättert, `Esc` kehrt zur Liste zurück.
+* **partials/angebote_detail.php** — Rücklink führt zum richtigen View (Karten oder Tabelle) per `from_view`-Parameter; alle aktiven Filter bleiben erhalten.
+* **partials/angebote_karten.php** — Karten sind jetzt klickbar (ganzer Card-Bereich, `cursor:pointer`, `onclick`); Link enthält `view=detail`, `from_view=karte` und `index`; `formatDatum()` für einheitliche Datumsformatierung ergänzt; `$filter_qs ??= ''` als Nullsafe-Initialisierung.
+* **partials/angebote_tabelle.php** — Detail-URL um `from_view=tabelle` erweitert, damit der Rücklink in der Detailansicht zur Tabelle zurückführt.
+* **angebote.php** — Routing um `view=detail` erweitert; `$current_index` wird aus `$_GET['index']` gelesen und an das Partial übergeben; `from_view` aus `$filter_params` entfernt, damit der Parameter nicht in `$filter_qs` landet und sich nicht aufkumuliert.
 
 ## Änderungen und Ergänzungen zu Tag 5:
 
