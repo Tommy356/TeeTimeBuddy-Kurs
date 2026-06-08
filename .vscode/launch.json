@@ -10,7 +10,7 @@
             "request": "launch",
             "port": 9003,
             "pathMappings": {
-                "/Applications/XAMPP/xamppfiles/htdocs/teetimebuddy": "${workspaceFolder}"
+                "/Applications/XAMPP/xamppfiles/htdocs/TeeTimeBuddy": "${workspaceFolder}"
             }
         },
         {

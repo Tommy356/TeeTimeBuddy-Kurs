@@ -161,15 +161,22 @@ $back_url  = 'angebote.php?view=' . $back_view . ($filter_qs ? '&' . $filter_qs 
         <div class="d-flex gap-2 align-items-center">
             <?php if ($_SESSION['mitglied_id'] == $a['ersteller_id']): ?>
                 <!-- Ersteller: kann seine Ankündigung stornieren -->
-                <button class="btn btn-danger btn-sm" disabled title="Stornieren noch nicht implementiert">
-                    Stornieren
-                </button>
+                <form method="post" action="<?= BASE_URL ?>/stornierung.php"
+                      onsubmit="return confirm('Ankündigung wirklich stornieren?')">
+                    <input type="hidden" name="ankuendigung_id" value="<?= (int)$a['id'] ?>">
+                    <input type="hidden" name="herkunft"
+                           value="<?= htmlspecialchars($back_url) ?>">
+                    <button type="submit" class="btn btn-danger btn-sm">Stornieren</button>
+                </form>
             <?php elseif ($a['ist_angemeldet'] > 0): ?>
-                <!-- Bereits angemeldet: Badge + Zurückziehen-Platzhalter -->
+                <!-- Bereits angemeldet: Badge + Zurückziehen -->
                 <span class="badge bg-success fs-6">&#10003; Du bist angemeldet</span>
-                <button class="btn btn-warning btn-sm" disabled title="Zurückziehen noch nicht implementiert">
-                    Zurückziehen
-                </button>
+                <form method="post" action="<?= BASE_URL ?>/zurueckziehen.php">
+                    <input type="hidden" name="ankuendigung_id" value="<?= (int)$a['id'] ?>">
+                    <input type="hidden" name="herkunft"
+                           value="<?= htmlspecialchars($_SERVER['REQUEST_URI']) ?>">
+                    <button type="submit" class="btn btn-warning btn-sm">Zurückziehen</button>
+                </form>
             <?php elseif ($a['status'] === 'offen' && $frei > 0): ?>
                 <!-- Anmelde-Formular: echtes POST an teilnahme.php -->
                 <form method="post" action="<?= BASE_URL ?>/teilnahme.php">
