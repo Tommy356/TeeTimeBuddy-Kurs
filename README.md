@@ -1,3 +1,80 @@
+# TeeTimeBuddy — Tag 7 Start — JOINs & Relationen
+
+## Änderungen und Ergänzungen zu Tag 6:
+
+* **ankuendigung_erstellen.php** — vollständig implementiert: Platz-Dropdown aus DB (JOIN `golfclubs`), POST-Verarbeitung mit Validierung, Sticky Form, INSERT in `ankuendigungen` → `lastInsertId()` → INSERT in `teilnahmen`, Transaktion, Flash-Meldung, Redirect zu `index.php`.
+* **teilnahme.php** neu — Mitspielen: INSERT in `teilnahmen` mit `ON DUPLICATE KEY UPDATE status = 'angemeldet'`; anschließend COUNT der aktiven Teilnehmer prüfen und Ankündigung auf `'voll'` setzen wenn `anzahl >= max_mitspieler`; Redirect mit Flash-Meldung.
+* **stornierung.php** neu — Stornieren durch Ersteller: Ersteller-Prüfung per SELECT, dann `UPDATE ankuendigungen SET status = 'archiviert'`; `rowCount()` zur Erfolgskontrolle; Redirect mit Flash-Meldung.
+* **zurueckziehen.php** neu — Zurückziehen durch Mitspieler: `UPDATE teilnahmen SET status = 'abgesagt'`; wenn Ankündigung vorher `'voll'` war und jetzt Platz frei ist, Status auf `'offen'` zurücksetzen; Redirect mit Flash-Meldung.
+* **angebote.php** — Abfrage erweitert: `ist_angemeldet` via Unterabfrage ergänzt (Grundlage für Zurückziehen-Button); `ersteller_id` explizit selektiert (Grundlage für Stornieren-Button).
+* **index.php** — JOIN-Abfrage ausgebaut: `plaetze`, `golfclubs`, `mitglieder` (Ersteller) und `anzahl_teilnehmer` via Unterabfrage.
+
+## Ziel heute
+
+* `index.php` wird zum persönlichen Dashboard — die Abfrage zeigt nur noch „Meine Flights" (Ankündigungen bei denen ich Ersteller oder angemeldeter Mitspieler bin), mit View-Toggle zwischen Karten- und Tabellenansicht. 
+* Die Detailansicht `partials/angebote_detail.php` erhält eine Mitspieler-Liste. 
+* Nachmittag: `profil.php` mit Mitgliedsdaten aus der DB.
+
+## Was du brauchst
+
+- XAMPP gestartet (Apache **und** MySQL laufen)
+- Branch geladen: `git checkout tag-07-start`
+- VS Code geöffnet, Terminal bereit (`Strg+Ö`)
+
+## Was im Unterricht gemeinsam an Tag 7 erarbeitet wird/wurde:
+
+- Werkbank `practice/01_join_demo.php` bis `10_join_demo.php` — 10 Abfrage-Aufgaben in drei Blöcken (UE 3):
+  - Block A (1–3): einfache JOINs, COUNT, LIMIT
+  - Block B (4–7): mehrere JOINs, Aggregation, HAVING, Unterabfragen
+  - Block C (8–10): CASE WHEN, LEFT JOIN, OR-Bedingung — Grundlage für UE 4
+- `index.php` auf „Meine Flights" umgestellt (UE 4):
+  - Abfrage aus Aufgabe 9: LEFT JOIN `teilnahmen`, `CASE WHEN ersteller_id = :mid THEN 'Ersteller' ELSE 'Mitspieler' END AS rolle`
+  - `WHERE ersteller_id = :mid3 OR (mitglied_id = :mid4 AND status = 'angemeldet')`
+  - View-Toggle `$view = $_GET['view'] ?? 'karte'` + Einbindung bestehender Partials
+- `partials/angebote_detail.php` — Mitspieler-Liste ergänzt (UE 4):
+  - Abfrage aus Aufgabe 7: JOIN `teilnahmen` → `mitglieder` gefiltert auf `ankuendigung_id`
+  - Profilbild-Platzhalter: `$m['profilbild_pfad'] ?? 'uploads/profile_pics/default.png'`
+
+## Auftrag (Nachmittag, 90 Minuten)
+
+### `profil.php` — Profilseite des eingeloggten Mitglieds
+
+**Pflicht:**
+
+1. Seite absichern mit `nurEingeloggt()`
+2. Mitgliedsdaten aus DB laden:
+   ```php
+   SELECT m.*, g.name AS clubname
+   FROM   mitglieder m
+   JOIN   golfclubs g ON g.id = m.club_id
+   WHERE  m.id = :mid
+   ```
+3. Anzeige: Vorname, Nachname, E-Mail, Handicap, Spieltempo, Club
+4. Profilbild-Platzhalter einbauen — Upload folgt Tag 9:
+   ```php
+   $bild = $mitglied['profilbild_pfad'] ?? 'uploads/profile_pics/default.png';
+   ```
+
+**Optional:**
+
+- Eigene Flights anzeigen (Abfrage aus `index.php` / `09_join_demo.php` übernehmen)
+- Formular zum Bearbeiten von Spieltempo und Bemerkung (`UPDATE mitglieder SET ... WHERE id = :mid`)
+- Passwort ändern mit `password_hash()`
+
+## Hinweise
+
+- `$_SESSION['mitglied_id']` ist der Parameter für alle Abfragen auf dieser Seite
+- Der Profilbild-Platzhalter ist kein Fehler — `default.png` muss in `uploads/profile_pics/` liegen (im Seed enthalten)
+- `JOIN golfclubs` liefert den Clubnamen — kein zweiter SELECT nötig
+- Optional: `practice/09_join_demo.php` zeigt die Abfrage für die Flights-Liste bereits fertig
+
+## Morgen früh
+
+Kurzer Review: 2–3 Teilnehmer zeigen ihre `profil.php` im Browser.  
+Danach: `git pull` → `git checkout tag-08-start` — Sicherheit: XSS, Eingabevalidierung, `password_verify()`.
+
+---
+
 # TeeTimeBuddy — Tag 6 Start - INSERT, UPDATE & DELETE
 
 ## Funktionale Erweiterungen nach Tag 5:
