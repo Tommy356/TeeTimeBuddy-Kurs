@@ -155,6 +155,45 @@ $back_url = $from_view === 'dashboard'
             <h6 class="text-muted text-uppercase fw-bold">Bemerkung</h6>
             <p class="mb-0"><?= nl2br(htmlspecialchars($a['bemerkung'])) ?></p>
         <?php endif; ?>
+
+        <!-- Mitspieler-Liste -->
+        <?php
+        $stmt_tn = $pdo->prepare(
+            'SELECT m.vorname, m.nachname, m.handicap, m.spieltempo, m.profilbild_pfad'
+            . ' FROM teilnahmen t'
+            . ' JOIN mitglieder m ON t.mitglied_id = m.id'
+            . " WHERE t.ankuendigung_id = :id AND t.status = 'angemeldet'"
+            . ' ORDER BY t.angemeldet_am ASC'
+        );
+        $stmt_tn->execute([':id' => $a['id']]);
+        $teilnehmer = $stmt_tn->fetchAll();
+        ?>
+        <hr>
+        <h6 class="text-muted text-uppercase fw-bold mb-3">
+            Mitspieler (<?= count($teilnehmer) ?>)
+        </h6>
+        <?php if (empty($teilnehmer)): ?>
+            <p class="text-muted small">Noch niemand angemeldet.</p>
+        <?php else: ?>
+            <div class="d-flex flex-wrap gap-3">
+                <?php foreach ($teilnehmer as $tn):
+                    $bild = $tn['profilbild_pfad'] ?? 'uploads/profile_pics/default.png';
+                ?>
+                    <div class="d-flex align-items-center gap-2">
+                        <img src="<?= htmlspecialchars($bild) ?>"
+                             alt=""
+                             class="rounded-circle"
+                             style="width:36px;height:36px;object-fit:cover">
+                        <div class="lh-sm">
+                            <div class="fw-semibold small"><?= htmlspecialchars($tn['vorname'] . ' ' . $tn['nachname']) ?></div>
+                            <div class="text-muted" style="font-size:.75rem">
+                                HCP <?= htmlspecialchars($tn['handicap']) ?> · <?= htmlspecialchars($tn['spieltempo']) ?>
+                            </div>
+                        </div>
+                    </div>
+                <?php endforeach; ?>
+            </div>
+        <?php endif; ?>
     </div>
 
     <!-- Card Footer: Aktionen -->
