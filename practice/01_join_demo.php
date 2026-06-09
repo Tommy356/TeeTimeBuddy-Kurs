@@ -9,7 +9,7 @@
  *   2. Wie viele Mitglieder werden angezeigt?
  *   3. Ändere den Club-Namen — was passiert bei einem unbekannten Club?
  *
- * Aufruf: http://localhost/teetimebuddy/practice/01_join_demo.php
+ * Aufruf: http://localhost/teetimebuddy/practice/02_join_demo.php
  */
 
 require_once '../init.php';
