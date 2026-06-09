@@ -13,15 +13,19 @@ $current_index = max(0, min((int)$current_index, $total - 1));
 $a             = $angebote[$current_index];
 $frei          = $a['max_mitspieler'] - ($a['anzahl_teilnehmer'] - 1);
 
+$from_view = $_GET['from_view'] ?? 'karte';
+$from_qs   = '&from_view=' . urlencode($from_view);
+
 $prev_url = $current_index > 0
-    ? 'angebote.php?view=detail&index=' . ($current_index - 1) . ($filter_qs ? '&' . $filter_qs : '')
+    ? 'angebote.php?view=detail&index=' . ($current_index - 1) . ($filter_qs ? '&' . $filter_qs : '') . $from_qs
     : null;
 $next_url = $current_index < $total - 1
-    ? 'angebote.php?view=detail&index=' . ($current_index + 1) . ($filter_qs ? '&' . $filter_qs : '')
+    ? 'angebote.php?view=detail&index=' . ($current_index + 1) . ($filter_qs ? '&' . $filter_qs : '') . $from_qs
     : null;
 
-$back_view = $_GET['from_view'] ?? 'karte';
-$back_url  = 'angebote.php?view=' . $back_view . ($filter_qs ? '&' . $filter_qs : '');
+$back_url = $from_view === 'dashboard'
+    ? 'index.php'
+    : 'angebote.php?view=' . $from_view . ($filter_qs ? '&' . $filter_qs : '');
 ?>
 
 <!-- Breadcrumb / Zurück-Link -->

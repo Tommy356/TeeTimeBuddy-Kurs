@@ -33,6 +33,11 @@ function istVoll(int $plaetze): bool {
     return $plaetze <= 0;
 }
 
+// Kurzform für htmlspecialchars() — XSS-Schutz bei jeder Ausgabe.
+function h(string $str): string {
+    return htmlspecialchars($str, ENT_QUOTES, 'UTF-8');
+}
+
 // Prüft, ob der Benutzer eingeloggt ist – wenn nicht, wird er zur Login-Seite weitergeleitet.
 function nurEingeloggt(): void {
     if (!isset($_SESSION['mitglied_id'])) {
