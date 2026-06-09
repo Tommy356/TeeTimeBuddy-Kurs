@@ -26,7 +26,7 @@ $stmt = $pdo->prepare(
      AND      t.status = \'angemeldet\''
      
 );
-$stmt->execute([':ankuendigung_id' => 2]);
+$stmt->execute([':ankuendigung_id' => 4]);
 $ergebnis = $stmt->fetchAll();
 
 // ── Ausgabe ───────────────────────────────────────────────────────────────────
