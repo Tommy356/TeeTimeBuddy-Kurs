@@ -157,9 +157,15 @@ $tempos = [
                 <div class="row g-3">
                     <div class="col-sm-6">
                         <label class="form-label">Vorname</label>
+                        <!-- Unsicher : -->
+                        <input type="text" name="vorname"
+                               class="form-control <?= isset($fehler_profil['vorname']) ? 'is-invalid' : '' ?>"
+                               value='<?= $p['vorname'] ?? '' ?>'>
+                        <!-- Sicher:
                         <input type="text" name="vorname"
                                class="form-control <?= isset($fehler_profil['vorname']) ? 'is-invalid' : '' ?>"
                                value="<?= h($p['vorname'] ?? '') ?>">
+                        -->
                         <?php if (isset($fehler_profil['vorname'])): ?>
                             <div class="invalid-feedback"><?= h($fehler_profil['vorname']) ?></div>
                         <?php endif; ?>

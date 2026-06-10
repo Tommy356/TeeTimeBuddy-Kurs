@@ -7,7 +7,7 @@ require_once 'init.php';
 nurMitBerechtigung('post');
 
 $plaetze = $pdo->query(
-    'SELECT p.id, p.name, g.name AS club_name
+    'SELECT p.id, p.name, g.id AS club_id, g.name AS club_name
        FROM plaetze p
        JOIN golfclubs g ON g.id = p.club_id
       ORDER BY g.name, p.name'
@@ -16,13 +16,36 @@ $plaetze = $pdo->query(
 $istPost = ($_SERVER['REQUEST_METHOD'] === 'POST');
 $fehler  = [];
 
+// ── Voreinstellungen (nur für GET-Aufruf relevant) ────────────────────────────
+// Datum: heute — nach 15:00 Uhr schon der nächste Tag
+$nach15            = (int)date('H') >= 15;
+$default_datum     = $nach15 ? date('Y-m-d', strtotime('+1 day')) : date('Y-m-d');
+// Startzeit: aktuelle Uhrzeit + 3 Stunden
+$default_startzeit = date('H:i', strtotime('+3 hours'));
+// Heimatplatz: erster Platz des eigenen Clubs
+$default_platz_id  = '';
+foreach ($plaetze as $p) {
+    if ((int)$p['club_id'] === (int)$_SESSION['club_id']) {
+        $default_platz_id = $p['id'];
+        break;
+    }
+}
+
+// Formularwerte: bei POST aus $_POST (sticky), bei GET Voreinstellungen
+$val_platz_id       = $istPost ? ($_POST['platz_id']      ?? '') : $default_platz_id;
+$val_datum          = $istPost ? trim($_POST['datum']      ?? '') : $default_datum;
+$val_startzeit      = $istPost ? trim($_POST['startzeit']  ?? '') : $default_startzeit;
+$val_loch_anzahl    = $istPost ? ($_POST['loch_anzahl']    ?? '') : '9';
+$val_max_mitspieler = $istPost ? ($_POST['max_mitspieler'] ?? '') : '3';
+$val_bemerkung      = $istPost ? trim($_POST['bemerkung']  ?? '') : '';
+
 if ($istPost) {
-    $post_platz_id       = $_POST['platz_id']       ?? '';
-    $post_datum          = trim($_POST['datum']      ?? '');
-    $post_startzeit      = trim($_POST['startzeit']  ?? '');
-    $post_loch_anzahl    = $_POST['loch_anzahl']     ?? '';
-    $post_max_mitspieler = $_POST['max_mitspieler']  ?? '';
-    $post_bemerkung      = trim($_POST['bemerkung']  ?? '');
+    $post_platz_id       = $val_platz_id;
+    $post_datum          = $val_datum;
+    $post_startzeit      = $val_startzeit;
+    $post_loch_anzahl    = $val_loch_anzahl;
+    $post_max_mitspieler = $val_max_mitspieler;
+    $post_bemerkung      = $val_bemerkung;
 
     if (empty($post_platz_id)) {
         $fehler['platz_id'] = 'Bitte einen Golfplatz auswählen.';
@@ -129,7 +152,7 @@ if ($istPost) {
                     <option value="">— bitte wählen —</option>
                     <?php foreach ($plaetze as $p): ?>
                         <option value="<?= $p['id'] ?>"
-                            <?= ($post_platz_id ?? '') == $p['id'] ? 'selected' : '' ?>>
+                            <?= $val_platz_id == $p['id'] ? 'selected' : '' ?>>
                             <?= htmlspecialchars($p['club_name'] . ' – ' . $p['name']) ?>
                         </option>
                     <?php endforeach; ?>
@@ -145,7 +168,7 @@ if ($istPost) {
                     <input type="date"
                            class="form-control <?= isset($fehler['datum']) ? 'is-invalid' : '' ?>"
                            id="datum" name="datum"
-                           value="<?= htmlspecialchars($post_datum ?? '') ?>">
+                           value="<?= htmlspecialchars($val_datum) ?>">
                     <?php if (isset($fehler['datum'])): ?>
                         <div class="invalid-feedback"><?= htmlspecialchars($fehler['datum']) ?></div>
                     <?php endif; ?>
@@ -155,7 +178,7 @@ if ($istPost) {
                     <input type="time"
                            class="form-control <?= isset($fehler['startzeit']) ? 'is-invalid' : '' ?>"
                            id="startzeit" name="startzeit"
-                           value="<?= htmlspecialchars($post_startzeit ?? '') ?>">
+                           value="<?= htmlspecialchars($val_startzeit) ?>">
                     <?php if (isset($fehler['startzeit'])): ?>
                         <div class="invalid-feedback"><?= htmlspecialchars($fehler['startzeit']) ?></div>
                     <?php endif; ?>
@@ -168,8 +191,8 @@ if ($istPost) {
                     <select class="form-select <?= isset($fehler['loch_anzahl']) ? 'is-invalid' : '' ?>"
                             id="loch_anzahl" name="loch_anzahl">
                         <option value="">— bitte wählen —</option>
-                        <option value="18" <?= ($post_loch_anzahl ?? '') === '18' ? 'selected' : '' ?>>18 Löcher</option>
-                        <option value="9"  <?= ($post_loch_anzahl ?? '') === '9'  ? 'selected' : '' ?>>9 Löcher</option>
+                        <option value="18" <?= $val_loch_anzahl === '18' ? 'selected' : '' ?>>18 Löcher</option>
+                        <option value="9"  <?= $val_loch_anzahl === '9'  ? 'selected' : '' ?>>9 Löcher</option>
                     </select>
                     <?php if (isset($fehler['loch_anzahl'])): ?>
                         <div class="invalid-feedback d-block"><?= htmlspecialchars($fehler['loch_anzahl']) ?></div>
@@ -182,7 +205,7 @@ if ($istPost) {
                         <option value="">— bitte wählen —</option>
                         <?php for ($i = 1; $i <= 3; $i++): ?>
                             <option value="<?= $i ?>"
-                                <?= ($post_max_mitspieler ?? '') == $i ? 'selected' : '' ?>>
+                                <?= $val_max_mitspieler == $i ? 'selected' : '' ?>>
                                 <?= $i ?> Mitspieler
                             </option>
                         <?php endfor; ?>
@@ -199,7 +222,7 @@ if ($istPost) {
                 </label>
                 <textarea class="form-control"
                           id="bemerkung" name="bemerkung"
-                          rows="3" maxlength="200"><?= htmlspecialchars($post_bemerkung ?? '') ?></textarea>
+                          rows="3" maxlength="200"><?= htmlspecialchars($val_bemerkung) ?></textarea>
             </div>
 
             <button type="submit" class="btn btn-success">Speichern</button>
