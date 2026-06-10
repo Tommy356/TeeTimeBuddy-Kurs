@@ -27,11 +27,12 @@
                 if (isset($_SESSION['mitglied_id'])): 
                 ?>
 
-                    <!-- Eingeloggt: Vorname + Logout-Button -->
+                    <!-- Eingeloggt: Vorname (Link zu Profil) + Logout-Button -->
                     <li class="nav-item d-flex align-items-center">
-                        <span class="navbar-text text-white me-3">
+                        <a class="nav-link <?= $current_page === 'profil.php' ? 'active' : '' ?> text-white me-2"
+                           href="profil.php">
                             👤 <?= htmlspecialchars($_SESSION['vorname']) ?>
-                        </span>
+                        </a>
                     </li>
                     <li class="nav-item d-flex align-items-center">
                         <a class="btn btn-outline-light btn-sm" href="logout.php">Logout</a>

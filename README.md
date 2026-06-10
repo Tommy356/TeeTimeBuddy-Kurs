@@ -2,9 +2,15 @@
 
 ## Änderungen und Ergänzungen zu Tag 7:
 
-* **profil.php** neu — Profilseite des eingeloggten Mitglieds: `nurEingeloggt()`, SELECT mit JOIN auf `golfclubs`, Anzeige von Vorname, Nachname, E-Mail, Handicap, Spieltempo und Club; Profilbild-Platzhalter (`$bild = $mitglied['profilbild_pfad'] ?? 'uploads/profile_pics/default.png'`).
-* **index.php** — Dashboard neu gestaltet: Abfrage auf „Meine Flights" eingeschränkt (LEFT JOIN `teilnahmen`, `CASE WHEN ersteller_id = :mid THEN 'Ersteller' ELSE 'Mitspieler' END AS rolle`, `WHERE ersteller_id = :mid3 OR (mitglied_id = :mid4 AND status = 'angemeldet')`); View-Toggle `$view = $_GET['view'] ?? 'karte'` mit Karten- und Tabellenansicht.
-* **partials/angebote_detail.php** — Mitspieler-Liste ergänzt: JOIN `teilnahmen` → `mitglieder`, gefiltert auf `ankuendigung_id` und `status = 'angemeldet'`; Profilbild-Platzhalter pro Mitspieler.
+* **index.php** — komplett als persönliches Dashboard neu gebaut: direkte Session-Prüfung (`if (!isset($_SESSION['mitglied_id']))`); Kennzahl-Widget (COUNT offener Angebote heute im eigenen Club); „Meine Flights" als Tabelle via LEFT JOIN `teilnahmen` + `CASE WHEN ersteller_id = :mid THEN 'Ersteller' ELSE 'Mitspieler' END AS rolle` + `WHERE ersteller_id = :mid3 OR (t.mitglied_id = :mid4 AND t.status = 'angemeldet')`; Toggle zwischen „Aktuell & künftig" und „Alle" (`?flights=aktuell|alle`); Zeilenklick öffnet Detailansicht via `angebote.php?id={a.id}&from_view=dashboard`.
+* **angebote.php** — Direktsprung per `?id=X` ergänzt: ID-Lookup im geladenen `$angebote[]`-Array setzt `$view = 'detail'` und `$current_index` automatisch; Club-Filter wird bei Direktsprung (kein `club_id`-Parameter) deaktiviert; `$current_index ??=` verhindert Überschreiben durch View-Routing; `id` aus `$filter_qs` ausgenommen.
+* **partials/angebote_detail.php** — `from_view=dashboard` → Zurück-Link führt zu `index.php` statt `angebote.php`; `from_view` wird durch Vor/Zurück-Links durchgeschleift (bleibt beim Blättern erhalten); Mitspieler-Liste ergänzt: eigene DB-Abfrage (JOIN `teilnahmen` → `mitglieder`, gefiltert auf `ankuendigung_id` und `status = 'angemeldet'`, sortiert nach `angemeldet_am`); Profilbild-Thumbnail mit Fallback auf `default.png`.
+* **profil.php** neu — `nurEingeloggt()`; Profildaten laden mit JOIN `golfclubs` (`clubname`); drei Formulare: (1) Profildaten bearbeiten (vorname, nachname, handicap, spieltempo, bemerkung) mit Validierung + UPDATE + Session-Sync; (2) Passwort ändern mit `password_verify()` + `password_hash()` + UPDATE; (3) Profilbild-Platzhalter (Upload deaktiviert, folgt Tag 8); PRG-Pattern (Redirect + Flash nach jedem erfolgreichen Submit); Sticky Form bei Validierungsfehlern.
+* **functions.php** — `h()` ergänzt: Kurzform für `htmlspecialchars($str, ENT_QUOTES, 'UTF-8')` — zentraler XSS-Schutz bei jeder Ausgabe.
+* **partials/navbar.php** — Vorname ist jetzt Link auf `profil.php` (mit `active`-Markierung).
+* **uploads/.htaccess** neu — `php_flag engine off` verhindert PHP-Ausführung im Upload-Verzeichnis.
+* **uploads/profile_pics/** neu — Verzeichnis für Profilbilder angelegt (Seed liefert `default.png`).
+* **practice/KI-JOIN.php** neu — Überschneidungsanalyse: Self-JOIN auf `teilnahmen`, Intervall-Überschneidungsbedingung (`TIMESTAMP()` + `ADDTIME('04:30:00')`) mit mathematischer Erklärung; `t2.ankuendigung_id > t1.ankuendigung_id` verhindert Doppelnennungen.
 
 ## Ziel heute
 
