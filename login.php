@@ -56,6 +56,9 @@ if ($istPost) {
         //    - exit ist Pflicht — ohne exit läuft der Code weiter,
         //      auch wenn der Browser bereits umgeleitet wird
         // ------------------------------------------------------------
+
+        session_regenerate_id(true); // Session-Fixation verhindern
+
         $_SESSION['mitglied_id']    = $mitglied['id'];
         $_SESSION['club_id']        = $mitglied['club_id'];
         $_SESSION['vorname']        = $mitglied['vorname'];

@@ -185,9 +185,10 @@ $angebote = $stmt->fetchAll();
             <p class="text-muted small mb-0">
                 <?php
                 $aktiv = [];
-                if ($filter_datum_von)  $aktiv[] = 'ab ' . $filter_datum_von;
-                if ($filter_datum_bis)  $aktiv[] = 'bis ' . $filter_datum_bis;
-                if ($filter_loch)       $aktiv[] = $filter_loch . ' Loch';
+                // Sicherheit: Alle Filterwerte werden mit htmlspecialchars() ausgegeben, um XSS-Angriffe zu verhindern.
+                if ($filter_datum_von)  $aktiv[] = 'ab ' . htmlspecialchars($filter_datum_von);
+                if ($filter_datum_bis)  $aktiv[] = 'bis ' . htmlspecialchars($filter_datum_bis);
+                if ($filter_loch)       $aktiv[] = htmlspecialchars($filter_loch) . ' Loch';
                 if ($filter_club_id)    $aktiv[] = 'Club-ID ' . $filter_club_id;
                 if ($filter_hcp_max)    $aktiv[] = 'HCP ≤ ' . $filter_hcp_max;
                 if ($filter_spielmodus) $aktiv[] = 'Tempo: ' . $filter_spielmodus;
