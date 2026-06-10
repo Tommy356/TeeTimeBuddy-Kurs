@@ -1,3 +1,123 @@
+# TeeTimeBuddy — Tag 8 Start — Sicherheit: XSS, SQL-Injection & Validierung
+
+## Änderungen und Ergänzungen zu Tag 7:
+
+* **profil.php** neu — Profilseite des eingeloggten Mitglieds: `nurEingeloggt()`, SELECT mit JOIN auf `golfclubs`, Anzeige von Vorname, Nachname, E-Mail, Handicap, Spieltempo und Club; Profilbild-Platzhalter (`$bild = $mitglied['profilbild_pfad'] ?? 'uploads/profile_pics/default.png'`).
+* **index.php** — Dashboard neu gestaltet: Abfrage auf „Meine Flights" eingeschränkt (LEFT JOIN `teilnahmen`, `CASE WHEN ersteller_id = :mid THEN 'Ersteller' ELSE 'Mitspieler' END AS rolle`, `WHERE ersteller_id = :mid3 OR (mitglied_id = :mid4 AND status = 'angemeldet')`); View-Toggle `$view = $_GET['view'] ?? 'karte'` mit Karten- und Tabellenansicht.
+* **partials/angebote_detail.php** — Mitspieler-Liste ergänzt: JOIN `teilnahmen` → `mitglieder`, gefiltert auf `ankuendigung_id` und `status = 'angemeldet'`; Profilbild-Platzhalter pro Mitspieler.
+
+## Ziel heute
+
+* Benutzereingaben als Angriffsfläche verstehen — `$_GET`, `$_POST`, `$_COOKIE`, `$_SERVER` sind potenziell feindlich.
+* SQL-Injection live demonstrieren und durch Prepared Statements verhindern (Vertiefung).
+* XSS (Cross-Site Scripting) als eigenständiges Angriffsmuster verstehen — klar abgrenzen von SQL-Injection.
+* `h()` als zentrale Schutzfunktion in `functions.php` einbauen und konsequent anwenden.
+* `login.php` mit `password_verify()` und `session_regenerate_id(true)` absichern.
+* `registrierung.php` vollständig absichern: `h()`, Validierung, vage Fehlermeldungen.
+
+## Was du brauchst
+
+- XAMPP gestartet (Apache **und** MySQL laufen)
+- Branch geladen: `git checkout tag-08-start`
+- VS Code geöffnet, Terminal bereit (`Strg+Ö`)
+
+## Was im Unterricht gemeinsam an Tag 8 erarbeitet wird/wurde:
+
+- Werkbank `practice/01_sqli_auth.php` + `01_sqli_auth_sicher.php` — SQL-Injection: Authentication Bypass live demonstriert (UE 3):
+  - Unsicher: String-Konkatenation, Payload `' OR '1'='1` umgeht Login
+  - Sicher: Prepared Statement, Angriff wirkungslos
+- Werkbank `practice/02_sqli_extract.php` + `02_sqli_extract_sicher.php` — Data Extraction (UE 3):
+  - Unsicher: `SELECT *` + `' OR '1'='1' --` gibt komplette `mitglieder`-Tabelle inkl. `passwort_hash` aus
+  - Sicher: Prepared Statement + nur benötigte Spalten
+- Werkbank `practice/03_sqli_union.php` + `03_sqli_union_sicher.php` — UNION Attack (UE 3):
+  - Unsicher: `' UNION SELECT email, passwort_hash FROM mitglieder --` über harmlose Club-Suche
+  - Sicher: Prepared Statement, `%`-Wildcard in PHP angehängt (nicht im SQL-String)
+- Werkbank `practice/04_xss_reflected.php` + `04_xss_reflected_sicher.php` — Reflected XSS (UE 4):
+  - Unsicher: `<script>alert('XSS!')</script>` wird direkt ausgeführt
+  - Sicher: `h()` wandelt `<` → `&lt;` — Script wird als Text angezeigt
+- Werkbank `practice/05_xss_stored.php` + `05_xss_stored_sicher.php` + `05_xss_stored_reset.php` — Stored XSS (UE 4):
+  - Unsicher: Script in DB gespeichert, trifft jeden Besucher
+  - Sicher: `h()` bei der Ausgabe — Daten bleiben roh in der DB
+- Werkbank `practice/06_xss_attr.php` + `06_xss_attr_sicher.php` — Attribut-Injection (UE 4):
+  - Unsicher: `onerror`-Handler über manipuliertes `src`-Attribut
+  - Sicher: `h()` mit `ENT_QUOTES` escaped auch `"` → `&quot;`
+- `h()` in `functions.php` gemeinsam eingebaut (UE 4) und in bestehenden Dateien angewendet
+- `login.php` im Plenum nachgebessert (UE 4): `password_verify()` + `session_regenerate_id(true)` vor Session-Befüllung
+
+## Auftrag (Nachmittag, 90 Minuten)
+
+### Teil 1 — `registrierung.php` absichern (Pflicht, ~40 Min.)
+
+1. **`h()` bei allen Ausgaben einbauen:**
+   ```php
+   value="<?= h($vorname) ?>"
+   value="<?= h($email) ?>"
+   <?= h($fehler['vorname'] ?? '') ?>
+   ```
+   Alle Sticky-Form-Werte und alle Fehlermeldungen absichern.
+
+2. **Validierung verschärfen:**
+   ```php
+   $vorname = trim($_POST['vorname'] ?? '');
+   $email   = trim($_POST['email']   ?? '');
+   $pw      = $_POST['passwort']     ?? '';   // trim() NICHT bei Passwörtern!
+   
+   if (!filter_var($email, FILTER_VALIDATE_EMAIL)) $fehler['email']   = 'Ungültige E-Mail-Adresse';
+   if (strlen($pw) < 8)                            $fehler['passwort'] = 'Mindestens 8 Zeichen';
+   ```
+
+3. **Vage Fehlermeldungen** — kein `'Diese E-Mail existiert bereits'`, stattdessen neutral formulieren.
+
+4. **Test:** `<script>alert(1)</script>` als Vorname eingeben → muss als Text erscheinen, nicht ausgeführt werden.
+
+### Teil 2 — `login.php` absichern (Pflicht, ~30 Min.)
+
+1. SELECT nur per E-Mail — kein Passwort in der WHERE-Klausel:
+   ```php
+   $stmt = $pdo->prepare(
+       'SELECT id, vorname, nachname, passwort_hash, berechtigungen
+        FROM   mitglieder WHERE email = :email'
+   );
+   $stmt->execute([':email' => $email]);
+   $mitglied = $stmt->fetch();
+   ```
+
+2. `password_verify()` und `session_regenerate_id(true)`:
+   ```php
+   if ($mitglied && password_verify($passwort, $mitglied['passwort_hash'])) {
+       session_regenerate_id(true); // VOR Session-Befüllung!
+       $_SESSION['mitglied_id']    = $mitglied['id'];
+       $_SESSION['vorname']        = $mitglied['vorname'];
+       $_SESSION['berechtigungen'] = $mitglied['berechtigungen'];
+       header('Location: ' . BASE_URL . '/index.php');
+       exit;
+   } else {
+       $fehler = 'E-Mail oder Passwort falsch.'; // bewusst vage!
+   }
+   ```
+
+3. **Test:** Login mit falscher E-Mail → „E-Mail oder Passwort falsch" (nicht „E-Mail nicht gefunden"). Login korrekt → Redirect zu `index.php`.
+
+### Optional
+
+- `profil.php`: Passwort-ändern-Formular mit altem Passwort prüfen (`password_verify`) und neuem Hash speichern (`password_hash($neu, PASSWORD_DEFAULT)`)
+- `h()` konsequent in `index.php`, `angebote.php`, `partials/` nachrüsten
+
+## Hinweise
+
+- `h()` immer bei der **Ausgabe** — nie beim Speichern in die DB. Daten roh speichern, kontextgerecht escapen.
+- `trim()` bei Passwörtern **nicht** verwenden — ein Leerzeichen am Anfang kann beabsichtigt sein.
+- `session_regenerate_id(true)` **vor** dem Befüllen der Session aufrufen — nicht danach.
+- Die Demo-Dateien `01_sqli_*` bis `06_xss_*` gehören ausschließlich in `practice/` — nie ins Projektstammverzeichnis.
+- `password_verify()` gibt `false` zurück wenn `$mitglied` leer ist — deshalb immer `$mitglied &&` voranstellen.
+
+## Morgen früh
+
+Kurzer Review: 2–3 Teilnehmer zeigen ihre `registrierung.php` — `<script>alert(1)</script>` als Vorname eingeben, erscheint als Text?  
+Danach: `git pull` → `git checkout tag-09-start` — Datei-Upload: `$_FILES`, `enctype="multipart/form-data"`, `move_uploaded_file()`.
+
+---
+
 # TeeTimeBuddy — Tag 7 Start — JOINs & Relationen
 
 ## Änderungen und Ergänzungen zu Tag 6:

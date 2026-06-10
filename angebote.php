@@ -18,7 +18,9 @@ $clubs = $pdo->query('SELECT id, name FROM golfclubs ORDER BY name')->fetchAll()
 $filter_datum_von  = !empty($_GET['datum_von']) ? $_GET['datum_von'] : null;
 $filter_datum_bis  = !empty($_GET['datum_bis']) ? $_GET['datum_bis'] : null;
 $filter_loch       = !empty($_GET['loch'])      ? $_GET['loch']      : null;
-$filter_club_id    = !empty($_GET['club_id'])   ? (int)$_GET['club_id'] : $_SESSION['club_id'];
+// Bei Direktsprung per ?id= keinen Club-Filter vorbelegen — sonst wird der Flight evtl. nicht gefunden
+$filter_club_id    = !empty($_GET['club_id'])   ? (int)$_GET['club_id']
+                   : (empty($_GET['id'])         ? (int)$_SESSION['club_id'] : null);
 $filter_hcp_max    = null;             // nur Ersteller mit HCP ≤ diesem Wert (null = alle)
 $filter_spielmodus = null;           // entspannt / normal / zuegig (null = alle)
 
@@ -164,8 +166,20 @@ $angebote = $stmt->fetchAll();
         <?php
         $view          = $_GET['view'] ?? 'karte';
         $filter_params = $_GET;
-        unset($filter_params['view'], $filter_params['index'], $filter_params['from_view']);
+        unset($filter_params['view'], $filter_params['index'], $filter_params['from_view'], $filter_params['id']);
         $filter_qs = http_build_query($filter_params);
+
+        // Direktlink vom Dashboard: Ankündigung per ID im geladenen Array suchen
+        if (!empty($_GET['id'])) {
+            $such_id = (int)$_GET['id'];
+            foreach ($angebote as $i => $a) {
+                if ((int)$a['id'] === $such_id) {
+                    $view          = 'detail';
+                    $current_index = $i;
+                    break;
+                }
+            }
+        }
         ?>
         <div class="d-flex justify-content-between align-items-center mb-3">
             <p class="text-muted small mb-0">
@@ -192,7 +206,7 @@ $angebote = $stmt->fetchAll();
         <!-- ── View-Routing ───────────────────────────────────────────────────── -->
         <?php
         if ($view === 'detail') {
-            $current_index = isset($_GET['index']) ? (int)$_GET['index'] : 0;
+            $current_index ??= isset($_GET['index']) ? (int)$_GET['index'] : 0;
             require 'partials/angebote_detail.php';
         } elseif ($view === 'tabelle') {
             require 'partials/angebote_tabelle.php';
