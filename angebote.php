@@ -135,7 +135,7 @@ $angebote = $stmt->fetchAll();
                     class="form-control"
                     id="datum_von"
                     name="datum_von"
-                    value="<?= htmlspecialchars($_GET['datum_von'] ?? '') ?>">
+                    value="<?= $_GET['datum_von'] ?? '' ?>">
             </div>
             <div class="col-sm-4">
                 <label for="datum_bis" class="form-label fw-bold">Datum bis</label>
