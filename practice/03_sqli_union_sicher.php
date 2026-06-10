@@ -4,13 +4,9 @@
 // 03_sqli_union_sicher.php — UNION Attack: GESCHÜTZT
 //
 // Schutz: Prepared Statement.
-// Der UNION-Payload wird als reiner Suchwert behandelt —
-// kein Golfclub hat diesen Namen → keine Treffer.
-//
-// Technischer Hinweis:
-// Das Prepared Statement übergibt den Wert als gebundenen
-// Parameter. Die Datenbankengine interpretiert ihn nie als
-// SQL-Syntax — UNION, SELECT, -- sind bedeutungslos.
+// Der UNION-Payload wird als gebundener Parameter übergeben.
+// Die Datenbankengine interpretiert ihn nie als SQL-Syntax —
+// UNION, SELECT, -- sind bedeutungslos.
 // ============================================================
 
 require_once __DIR__ . '/../db/db.php';
@@ -22,19 +18,17 @@ $sql_angezeigt = '';
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $suche = $_POST['club'] ?? '';
 
-    // ✅ SICHER: Prepared Statement mit LIKE-Platzhalter.
-    // Das % wird im PHP-Code angehängt, nicht im SQL-String —
-    // so bleibt die Abfrage vollständig parametrisiert.
+    // ✅ SICHER: Prepared Statement mit benanntem Platzhalter.
+    // Auch = statt LIKE — konsistent mit der unsicheren Version.
     $sql = 'SELECT id, name
             FROM   golfclubs
-            WHERE  name LIKE :suche';
+            WHERE  name = :suche';
 
     $sql_angezeigt = $sql;
 
     try {
         $stmt = $pdo->prepare($sql);
-        // % hier anhängen, nicht im SQL-String
-        $stmt->execute([':suche' => '%' . $suche . '%']);
+        $stmt->execute([':suche' => $suche]);
         $result = $stmt->fetchAll();
     } catch (PDOException $e) {
         $result = 'FEHLER: ' . $e->getMessage();
@@ -57,29 +51,30 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
 <h4>SQL-Injection · UNION Attack — geschützt</h4>
 <p class="text-muted">
-    Der UNION-Payload liefert hier keine Ergebnisse mehr.<br>
-    Hinweis: Das <code>%</code>-Wildcard für LIKE wird in PHP
-    an den Wert angehängt — <strong>nicht</strong> im SQL-String selbst.<br>
-    So bleibt die Abfrage vollständig parametrisiert.
+    Dieselbe Eingabe <code>' UNION SELECT email, passwort_hash FROM mitglieder #</code>
+    funktioniert hier nicht mehr.<br>
+    Der Platzhalter <code>:suche</code> wird als reiner String übergeben —
+    nie als SQL interpretiert. <code>UNION</code> und <code>--</code>
+    sind für die Datenbank bedeutungslose Zeichen im Suchwert.
 </p>
 
 <form method="post" class="mb-4" style="max-width: 520px;">
     <div class="mb-3">
-        <label class="form-label">Golfclub suchen</label>
+        <label class="form-label">Golfclub suchen (exakter Name)</label>
         <input type="text" name="club" class="form-control"
                value="<?= htmlspecialchars($suche) ?>"
-               placeholder="z.B. Hösel  oder  UNION-Angriff einfügen">
+               placeholder="z.B. Golfclub Hösel e.V.  oder  UNION-Angriff einfügen">
     </div>
     <button type="submit" class="btn btn-primary">Suchen</button>
 </form>
 
 <div class="alert alert-secondary small">
     <strong>Angriffs-Payload zum Testen:</strong><br>
-    <code>' UNION SELECT email, passwort_hash FROM mitglieder --</code>
+    <code>' UNION SELECT email, passwort_hash FROM mitglieder #</code>
 </div>
 
 <?php if ($sql_angezeigt !== ''): ?>
-    <h6>SQL-Template:</h6>
+    <h6>SQL-Template (Platzhalter bleibt Platzhalter):</h6>
     <pre class="bg-light p-3 border rounded"><?= htmlspecialchars($sql_angezeigt) ?></pre>
 
     <h6>Ergebnis:</h6>

@@ -6,8 +6,14 @@
 // ⚠ ABSICHTLICH UNSICHER — NUR FÜR DEMONSTRATIONSZWECKE
 //
 // Szenario: Suchfeld für Mitglieder nach Nachnamen.
-// Angriff: ' OR '1'='1' -- eingeben → alle Datensätze
+// Angriff: ' OR '1'='1 eingeben → alle Datensätze
 // inkl. E-Mail, Handicap, passwort_hash werden ausgegeben.
+//
+// Hinweis zum Payload: Kein -- am Ende nötig.
+// MariaDB/MySQL erkennt -- nur als Kommentar wenn ein
+// Leerzeichen folgt (-- Kommentar). Da das schließende
+// Anführungszeichen im Original-SQL ohnehin durch die
+// OR-Bedingung umgangen wird, reicht ' OR '1'='1 vollständig.
 // ============================================================
 
 require_once __DIR__ . '/../db/db.php';
@@ -54,16 +60,22 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 <h4>SQL-Injection · Data Extraction</h4>
 <p class="text-muted">
     Normales Suchfeld: Nachname eingeben → passende Mitglieder erscheinen.<br>
-    <strong>Angriff:</strong> <code>' OR '1'='1' --</code> eingeben →
+    <strong>Angriff:</strong> <code>' OR '1'='1</code> eingeben →
     alle Mitglieder inkl. sensibler Daten werden ausgegeben.
 </p>
+<div class="alert alert-secondary small py-2">
+    <strong>Hinweis zum Payload:</strong>
+    Kein <code>--</code> am Ende nötig. MariaDB erkennt <code>--</code> nur als
+    Kommentar wenn danach ein Leerzeichen folgt — ohne Leerzeichen entsteht ein
+    SQL-Syntaxfehler. Die OR-Bedingung allein reicht vollständig.
+</div>
 
 <form method="post" class="mb-4" style="max-width: 420px;">
     <div class="mb-3">
         <label class="form-label">Nachname suchen</label>
         <input type="text" name="nachname" class="form-control"
                value="<?= htmlspecialchars($suche) ?>"
-               placeholder="z.B. Müller  oder  ' OR '1'='1' --">
+               placeholder="z.B. Müller  oder  ' OR '1'='1">
     </div>
     <button type="submit" class="btn btn-primary">Suchen</button>
 </form>

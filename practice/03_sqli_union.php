@@ -17,7 +17,13 @@
 // Der UNION-Teil muss also ebenfalls 2 Spalten liefern:
 //   email, passwort_hash
 // Daher lautet der Angriff:
-//   ' UNION SELECT email, passwort_hash FROM mitglieder --
+//   ' UNION SELECT email, passwort_hash FROM mitglieder #
+//
+// Wichtig: Die Abfrage verwendet = statt LIKE.
+// Mit LIKE '%$suche%' würde das % nach dem -- landen:
+//   WHERE name LIKE '%...--%'  → MariaDB-Syntaxfehler.
+// Mit = wird das SQL korrekt zu:
+//   WHERE name = '' UNION SELECT ... #  (Rest auskommentiert)
 // ============================================================
 
 require_once __DIR__ . '/../db/db.php';
@@ -30,10 +36,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $suche = $_POST['club'] ?? '';
 
     // ⚠ UNSICHER: Suche nach Clubnamen, direkt eingebaut.
-    // Normale Abfrage liefert 2 Spalten: id, name.
+    // Bewusst = statt LIKE — damit der UNION-Payload mit --
+    // korrekt funktioniert (LIKE '%...--%' bricht ab, weil %
+    // nach dem Kommentar-Zeichen landet).
     $sql = "SELECT id, name
             FROM   golfclubs
-            WHERE  name LIKE '%$suche%'";
+            WHERE  name = '$suche'";
 
     $sql_angezeigt = $sql;
 
@@ -62,25 +70,30 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
 <h4>SQL-Injection · UNION Attack</h4>
 <p class="text-muted">
-    Normales Suchfeld: Clubnamen eingeben → passende Clubs erscheinen.<br>
+    Normales Suchfeld: Clubnamen exakt eingeben → Club erscheint.<br>
     <strong>Angriff:</strong> UNION hängt eine zweite Abfrage an eine bestehende an.<br>
     Beide SELECTs müssen gleich viele Spalten haben — hier 2 (id + name).<br>
-    Eingabe: <code>' UNION SELECT email, passwort_hash FROM mitglieder --</code>
+    Eingabe: <code>' UNION SELECT email, passwort_hash FROM mitglieder #</code>
 </p>
+<div class="alert alert-secondary small py-2">
+    <strong>Hinweis:</strong> Die Abfrage verwendet <code>=</code> statt <code>LIKE</code>.
+    Mit <code>LIKE '%$suche%'</code> würde das <code>%</code> nach dem <code>--</code> landen
+    und einen Syntaxfehler erzeugen. Mit <code>=</code> klappt der Angriff korrekt.
+</div>
 
 <form method="post" class="mb-4" style="max-width: 520px;">
     <div class="mb-3">
-        <label class="form-label">Golfclub suchen</label>
+        <label class="form-label">Golfclub suchen (exakter Name)</label>
         <input type="text" name="club" class="form-control"
                value="<?= htmlspecialchars($suche) ?>"
-               placeholder="z.B. Hösel  oder  UNION-Angriff einfügen">
+               placeholder="z.B. Golfclub Hösel e.V.  oder  UNION-Angriff einfügen">
     </div>
     <button type="submit" class="btn btn-primary">Suchen</button>
 </form>
 
 <div class="alert alert-secondary small">
     <strong>Angriffs-Payload zum Kopieren:</strong><br>
-    <code>' UNION SELECT email, passwort_hash FROM mitglieder --</code>
+    <code>' UNION SELECT email, passwort_hash FROM mitglieder #</code>
 </div>
 
 <?php if ($sql_angezeigt !== ''): ?>
