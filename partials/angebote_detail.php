@@ -153,7 +153,11 @@ $back_url = $from_view === 'dashboard'
         <?php if (!empty($a['bemerkung'])): ?>
             <hr>
             <h6 class="text-muted text-uppercase fw-bold">Bemerkung</h6>
+            <!-- SAFE: nl2br + htmlspecialchars zum Schutz vor XSS-Angriffen 
             <p class="mb-0"><?= nl2br(htmlspecialchars($a['bemerkung'])) ?></p>
+            -->
+            <!-- UNSAFE: Ohne htmlspecialchars könnte bösartiger HTML-/JS-Code in der Bemerkung ausgeführt werden -->
+            <p class="mb-0"><?= nl2br($a['bemerkung']) ?></p>
         <?php endif; ?>
 
         <!-- Mitspieler-Liste -->
