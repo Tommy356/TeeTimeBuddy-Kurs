@@ -23,9 +23,20 @@
                        href="angebote.php">Spielangebote</a>
                 </li>
 
-                <?php 
-                if (isset($_SESSION['mitglied_id'])): 
+                <?php
+                if (isset($_SESSION['mitglied_id'])):
                 ?>
+
+                    <!-- Admin-Link (nur mit admin-Berechtigung) -->
+                    <?php
+                    $ber_arr = explode(',', $_SESSION['berechtigungen'] ?? '');
+                    if (in_array('admin', $ber_arr)):
+                    ?>
+                    <li class="nav-item">
+                        <a class="nav-link text-warning"
+                           href="<?= BASE_URL ?>/admin/index.php">⚙ Admin</a>
+                    </li>
+                    <?php endif; ?>
 
                     <!-- Eingeloggt: Vorname (Link zu Profil) + Logout-Button -->
                     <li class="nav-item d-flex align-items-center">
