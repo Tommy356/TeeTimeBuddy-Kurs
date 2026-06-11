@@ -23,9 +23,11 @@ $next_url = $current_index < $total - 1
     ? 'angebote.php?view=detail&index=' . ($current_index + 1) . ($filter_qs ? '&' . $filter_qs : '') . $from_qs
     : null;
 
-$back_url = $from_view === 'dashboard'
-    ? 'index.php'
-    : 'angebote.php?view=' . $from_view . ($filter_qs ? '&' . $filter_qs : '');
+$back_url = match($from_view) {
+    'dashboard' => 'index.php',
+    'admin'     => BASE_URL . '/admin/ankuendigungen.php' . ($filter_qs ? '?' . $filter_qs : ''),
+    default     => 'angebote.php?view=' . $from_view . ($filter_qs ? '&' . $filter_qs : ''),
+};
 ?>
 
 <!-- Breadcrumb / Zurück-Link -->

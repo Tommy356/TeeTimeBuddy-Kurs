@@ -13,6 +13,21 @@ $stmt = $pdo->query(
       LIMIT 5'
 );
 $neueste = $stmt->fetchAll();
+
+// Detail-Ansicht: ?id=X
+$md       = null;
+$back_url = BASE_URL . '/admin/index.php';
+if (!empty($_GET['id'])) {
+    $detail_id = (int)$_GET['id'];
+    $stmt_md = $pdo->prepare(
+        'SELECT m.*, g.name AS club_name
+           FROM mitglieder m
+           JOIN golfclubs g ON g.id = m.club_id
+          WHERE m.id = :id'
+    );
+    $stmt_md->execute([':id' => $detail_id]);
+    $md = $stmt_md->fetch() ?: null;
+}
 ?>
 <!DOCTYPE html>
 <html lang="de">
@@ -59,8 +74,12 @@ $neueste = $stmt->fetchAll();
         </div>
     </div>
 
+    <?php if ($md): ?>
+        <?php require_once '../partials/mitglied_detail.php'; ?>
+    <?php endif; ?>
+
     <h2 class="h5 mb-3">Neueste Registrierungen</h2>
-    <table class="table table-sm table-bordered table-hover">
+    <table class="table table-sm table-bordered table-hover" style="cursor:pointer">
         <thead class="table-dark">
             <tr>
                 <th>#</th>
@@ -71,7 +90,8 @@ $neueste = $stmt->fetchAll();
         </thead>
         <tbody>
             <?php foreach ($neueste as $m): ?>
-            <tr>
+            <tr onclick="location.href='?id=<?= $m['id'] ?>'"
+                class="<?= isset($_GET['id']) && (int)$_GET['id'] === (int)$m['id'] ? 'table-active' : '' ?>">
                 <td class="text-muted"><?= $m['id'] ?></td>
                 <td><?= h($m['vorname'] . ' ' . $m['nachname']) ?></td>
                 <td><?= h($m['email']) ?></td>

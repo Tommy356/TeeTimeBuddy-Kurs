@@ -49,6 +49,37 @@ $status_badge = [
     'voll'       => '<span class="badge bg-warning text-dark">voll</span>',
     'archiviert' => '<span class="badge bg-secondary">archiviert</span>',
 ];
+
+// ── Detail: ?id=X ─────────────────────────────────────────────────────────────
+$angebote      = [];
+$current_index = 0;
+$filter_qs     = $filter_status ? 'status=' . urlencode($filter_status) : '';
+$row_prefix    = ($filter_qs ? $filter_qs . '&' : '') . 'from_view=admin&id=';
+
+if (!empty($_GET['id'])) {
+    $stmt_d = $pdo->prepare(
+        'SELECT a.id, a.datum, a.startzeit, a.loch_anzahl, a.max_mitspieler,
+                a.status, a.bemerkung, a.ersteller_id,
+                p.name AS platz,
+                p.name AS platzname,
+                g.name AS clubname,
+                m.vorname, m.nachname, m.handicap, m.spieltempo,
+                (SELECT COUNT(*) FROM teilnahmen t
+                  WHERE t.ankuendigung_id = a.id
+                    AND t.status = :s) AS anzahl_teilnehmer,
+                0 AS ist_angemeldet
+           FROM ankuendigungen a
+           JOIN plaetze    p ON a.platz_id    = p.id
+           JOIN golfclubs  g ON p.club_id     = g.id
+           JOIN mitglieder m ON a.ersteller_id = m.id
+          WHERE a.id = :id'
+    );
+    $stmt_d->execute([':id' => (int)$_GET['id'], ':s' => 'angemeldet']);
+    $row = $stmt_d->fetch();
+    if ($row) {
+        $angebote = [$row];
+    }
+}
 ?>
 <!DOCTYPE html>
 <html lang="de">
@@ -65,6 +96,10 @@ $status_badge = [
 <div class="container-fluid mt-4">
 
     <?php require_once '../partials/flash.php'; ?>
+
+    <?php if (!empty($angebote)): ?>
+        <?php require_once '../partials/angebote_detail.php'; ?>
+    <?php endif; ?>
 
     <div class="d-flex justify-content-between align-items-center mb-3">
         <h1 class="h3 mb-0">Ankündigungen (<?= count($ankuendigungen) ?>)</h1>
@@ -88,7 +123,8 @@ $status_badge = [
         </form>
     </div>
 
-    <table class="table table-sm table-bordered table-hover align-middle">
+    <table class="table table-sm table-bordered table-hover align-middle"
+           style="cursor:pointer">
         <thead class="table-dark">
             <tr>
                 <th>#</th>
@@ -104,7 +140,8 @@ $status_badge = [
         </thead>
         <tbody>
             <?php foreach ($ankuendigungen as $a): ?>
-            <tr>
+            <tr onclick="location.href='?<?= $row_prefix ?><?= $a['id'] ?>'"
+                class="<?= isset($_GET['id']) && (int)$_GET['id'] === (int)$a['id'] ? 'table-active' : '' ?>">
                 <td class="text-muted"><?= $a['id'] ?></td>
                 <td><?= formatDatum($a['datum']) ?></td>
                 <td><?= formatZeit($a['startzeit']) ?></td>
@@ -116,6 +153,7 @@ $status_badge = [
                 <td>
                     <?php if ($a['status'] !== 'archiviert'): ?>
                     <form method="post"
+                          onclick="event.stopPropagation()"
                           onsubmit="return confirm('Ankündigung #<?= $a['id'] ?> wirklich archivieren?')">
                         <?php if ($filter_status): ?>
                             <input type="hidden" name="redirect_status"
