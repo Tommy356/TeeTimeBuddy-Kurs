@@ -7,6 +7,9 @@ $fehler_profil = [];
 $fehler_pw     = [];
 $aktive_form   = null;   // merkt welches Formular Fehler hatte (für Sticky)
 
+const ERLAUBTE_TYPEN = ['image/jpeg' => 'jpg', 'image/png' => 'png'];
+const MAX_GROESSE    = 2 * 1024 * 1024; // 2 MB
+
 // ── POST-Verarbeitung ─────────────────────────────────────────────────────────
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $aktion = $_POST['aktion'] ?? '';
@@ -86,33 +89,81 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
     // ── Profilbild — Dummy (folgt Tag 8) ─────────────────────────────────────
     } elseif ($aktion === 'bild') {
-        $_SESSION['meldung']     = 'Profilbild-Upload wird morgen (Tag 8) implementiert.';
-        $_SESSION['meldung_typ'] = 'info';
-        header('Location: profil.php');
-        exit;
+        $meldung     = '';
+        $fehler      = false;
+        $bild_pfad   = null;
+
+        // Zielverzeichnis — relativ zu diesem Script
+        $ziel_verzeichnis = $ziel_verzeichnis = __DIR__ . '/uploads/profil_datei/';
+
+        // Verzeichnis anlegen falls nicht vorhanden (nur für Werkbank)
+        if (!is_dir($ziel_verzeichnis)) {
+            mkdir($ziel_verzeichnis, 0755, true);
+        }
+
+        // Schritt 1: Fehlercode
+        $error_code = $_FILES['bild']['error'] ?? UPLOAD_ERR_NO_FILE;
+        if ($error_code !== UPLOAD_ERR_OK) {
+            $meldung = 'Upload-Fehler (Code ' . $error_code . ').';
+            $fehler  = true;
+        }
+
+        // Schritt 2: Dateigröße
+        if (!$fehler && $_FILES['bild']['size'] > MAX_GROESSE) {
+            $meldung = 'Datei zu groß (max. 2 MB).';
+            $fehler  = true;
+        }
+
+        // Schritt 3: MIME-Typ
+        if (!$fehler) {
+            $tmp      = $_FILES['bild']['tmp_name'];
+            $finfo    = finfo_open(FILEINFO_MIME_TYPE);
+            $mime_typ = finfo_file($finfo, $tmp);
+            finfo_close($finfo);
+
+            if (!array_key_exists($mime_typ, ERLAUBTE_TYPEN)) {
+                $meldung = 'Nicht erlaubter Dateityp: ' . htmlspecialchars($mime_typ);
+                $fehler  = true;
+            }
+        }
+
+        // Schritt 4: Datei speichern
+        if (!$fehler) {
+            // Sicherer Dateiname: uniqid() + korrekter Extension aus MIME-Typ
+            $extension   = ERLAUBTE_TYPEN[$mime_typ];
+            $dateiname   = uniqid('upload_', true) . '.' . $extension;
+            $ziel_pfad   = $ziel_verzeichnis . $dateiname;
+
+            if (move_uploaded_file($tmp, $ziel_pfad)) {
+                $bild_pfad = '/uploads/profil_datei/' . $dateiname;
+                $meldung   = '✓ Datei gespeichert als: ' . htmlspecialchars($dateiname);
+            } else {
+                $meldung = 'Fehler beim Speichern der Datei.';
+                $fehler  = true;
+            }
+        }
     }
 }
+        // ── Profildaten laden ─────────────────────────────────────────────────────────
+        $stmt = $pdo->prepare(
+            'SELECT m.*, g.name AS clubname
+            FROM mitglieder m
+            JOIN golfclubs  g ON g.id = m.club_id
+            WHERE m.id = :id'
+        );
+        $stmt->execute([':id' => $mid]);
+        $mitglied = $stmt->fetch();
 
-// ── Profildaten laden ─────────────────────────────────────────────────────────
-$stmt = $pdo->prepare(
-    'SELECT m.*, g.name AS clubname
-       FROM mitglieder m
-       JOIN golfclubs  g ON g.id = m.club_id
-      WHERE m.id = :id'
-);
-$stmt->execute([':id' => $mid]);
-$mitglied = $stmt->fetch();
+        $bild = $mitglied['profilbild_pfad'] ?? 'uploads/profile_pics/default.png';
 
-$bild = $mitglied['profilbild_pfad'] ?? 'uploads/profile_pics/default.png';
+        // Sticky-Werte für Profil-Formular: bei Fehler aus $_POST, sonst aus DB
+        $p = ($aktive_form === 'profil' && !empty($fehler_profil)) ? $_POST : $mitglied;
 
-// Sticky-Werte für Profil-Formular: bei Fehler aus $_POST, sonst aus DB
-$p = ($aktive_form === 'profil' && !empty($fehler_profil)) ? $_POST : $mitglied;
-
-$tempos = [
-    'entspannt' => 'Entspannt',
-    'normal'    => 'Normal',
-    'zuegig'    => 'Zügig',
-];
+        $tempos = [
+            'entspannt' => 'Entspannt',
+            'normal'    => 'Normal',
+            'zuegig'    => 'Zügig',
+        ];
 ?>
 <!DOCTYPE html>
 <html lang="de">
@@ -251,15 +302,14 @@ $tempos = [
     <div class="card mb-4 border-secondary">
         <div class="card-header fw-bold text-muted">Profilbild hochladen</div>
         <div class="card-body">
-            <p class="text-muted small mb-3">Upload-Funktion wird morgen (Tag 8) implementiert.</p>
             <form method="post" enctype="multipart/form-data">
                 <input type="hidden" name="aktion" value="bild">
                 <div class="mb-3">
-                    <input type="file" name="profilbild" class="form-control"
-                           accept="image/jpeg,image/png" disabled>
+                    <input type="file" name="bild" class="form-control"
+                           accept="image/jpeg,image/png">
                     <div class="form-text">JPG oder PNG, max. 2 MB.</div>
                 </div>
-                <button type="submit" class="btn btn-secondary" disabled>Hochladen</button>
+                <button type="submit" class="btn btn-secondary">Hochladen</button>
             </form>
         </div>
     </div>

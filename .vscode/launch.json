@@ -10,7 +10,7 @@
             "request": "launch",
             "port": 9003,
             "pathMappings": {
-                "/Applications/XAMPP/xamppfiles/htdocs/TeeTimeBuddy": "${workspaceFolder}"
+                "C:/xampp/htdocs/TeeTimeBuddy": "${workspaceFolder}"
             }
         },
         {
@@ -20,7 +20,7 @@
             "program": "${file}",
             "cwd": "${fileDirname}",
             "port": 0,
-            "runtimeExecutable": "/Applications/XAMPP/xamppfiles/bin/php",
+            "runtimeExecutable": "C:/xampp/php/php.exe",
             "runtimeArgs": [
                 "-dxdebug.start_with_request=yes"
             ],

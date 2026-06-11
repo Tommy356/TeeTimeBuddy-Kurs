@@ -66,13 +66,18 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $ziel_pfad   = $ziel_verzeichnis . $dateiname;
 
         if (move_uploaded_file($tmp, $ziel_pfad)) {
-            $bild_pfad = 'uploads/' . $dateiname;
-            $meldung   = '✓ Datei gespeichert als: ' . htmlspecialchars($dateiname);
+            $_SESSION['meldung']     = 'Profilbild gespeichert.';
+            $_SESSION['meldung_typ'] = 'success';
         } else {
-            $meldung = 'Fehler beim Speichern der Datei.';
-            $fehler  = true;
+            $_SESSION['meldung']     = 'Fehler beim Speichern der Datei.';
+            $_SESSION['meldung_typ'] = 'danger';
         }
+    } else {
+        $_SESSION['meldung_typ'] = 'danger';
     }
+
+    header('Location: profil.php');
+    exit;
 }
 ?>
 <!DOCTYPE html>
