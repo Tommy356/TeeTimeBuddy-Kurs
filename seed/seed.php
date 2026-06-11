@@ -15,21 +15,11 @@
 
 
 // -----------------------------------------------------------------------------
-// Konfiguration – hier anpassen, nicht in index.php
+// Konfiguration
 // -----------------------------------------------------------------------------
-define('SEED_DB_HOST',   '127.0.0.1');
-define('SEED_DB_NAME',   'teetimebuddy');
-define('SEED_DB_USER',   'root');
-define('SEED_DB_PASS',   '');                 // XAMPP-Standard: kein Passwort
-define('SEED_PASSWORT',  'test1234');         // Einheitspasswort für alle Testmitglieder
+require_once __DIR__ . '/../config.php';
 
-// Steuerparameter
-define('SEED_ANZAHL_MITGLIEDER',     15);     // wie viele der 50 Einträge verwenden (max. 50)
-define('SEED_ANTEIL_NEUMITGLIEDER', 0.3);     // Anteil mit Eintrittsdatum < 2 Jahre (in Prozent, 0.0–1.0)
-define('SEED_ANZAHL_ANKUENDIGUNGEN', 20);     // zufällig erzeugte Spielankündigungen
-define('SEED_TAGE_ZEITRAUM',         14);     // Ankündigungen: heute ± N Tage
-define('SEED_SCHEMA_DATEI', __DIR__ . '/../db/schema_v1.3.sql');
-
+define('SEED_SCHEMA_DATEI', __DIR__ . '/../db/schema_v1.4.sql');
 
 // -----------------------------------------------------------------------------
 // Hilfsfunktionen (intern)
@@ -91,7 +81,7 @@ function _seed_schema_anwenden(PDO $pdo, array &$log): bool {
         foreach ($statements as $stmt) {
             $pdo->exec($stmt);
         }
-        $log[] = ['status' => 'ok', 'meldung' => 'Schema v1.3 eingespielt (' . count($statements) . ' Statements).'];
+        $log[] = ['status' => 'ok', 'meldung' => 'Schema v1.4 eingespielt (' . count($statements) . ' Statements).'];
         return true;
     } catch (PDOException $e) {
         $log[] = ['status' => 'fehler', 'meldung' => 'Schema-Fehler: ' . $e->getMessage()];
@@ -118,9 +108,9 @@ function seed_datenbank(): array {
     // Verbindung sonst sofort fehlschlagen. Das Schema-SQL erzeugt sie selbst.
     try {
         $pdo = new PDO(
-            'mysql:host=' . SEED_DB_HOST . ';charset=utf8mb4',
-            SEED_DB_USER,
-            SEED_DB_PASS,
+            'mysql:host=' . DB_HOST . ';charset=utf8mb4',
+            DB_USER,
+            DB_PASS,
             [
                 // Fehler als Exception werfen statt als stille Rückgabewerte –
                 // so können wir sie mit try/catch abfangen.
@@ -139,7 +129,7 @@ function seed_datenbank(): array {
     if (!_seed_schema_anwenden($pdo, $log)) {
         return $log;
     }
-    $pdo->exec('USE ' . SEED_DB_NAME);
+    $pdo->exec('USE ' . DB_NAME);
 
     // --- 3. JSON-Stammdaten laden (nach Schema-Reset) -------------------------
     $json_pfad = __DIR__ . '/data.json';
@@ -167,8 +157,8 @@ function seed_datenbank(): array {
          VALUES (:club_id, :name, :loch_anzahl, :lat, :lng)'
     );
 
-    $club_ids  = [];   // club_name => id  (für Mitglieder-Zuordnung)
-    $platz_ids = [];   // alle Platz-IDs (für Ankündigungen)
+    $club_ids = [];   // club_name => id  (für Mitglieder-Zuordnung)
+    $plaetze  = [];   // alle Plätze als ['id' => ..., 'loch_anzahl' => ...] (für Ankündigungen)
 
     foreach ($daten['clubs'] as $club) {
         try {
@@ -195,7 +185,8 @@ function seed_datenbank(): array {
                     ':lng'         => $platz['lng'] ?? null,
                 ]);
                 $platz_id  = (int) $pdo->lastInsertId();
-                $platz_ids[] = $platz_id;
+                // loch_anzahl merken, damit Ankündigungen nur gültige Werte verwenden
+                $plaetze[] = ['id' => $platz_id, 'loch_anzahl' => (int)$platz['loch_anzahl']];
                 $log[] = ['status' => 'ok', 'meldung' => "  → Platz: {$platz['name']} ({$platz['loch_anzahl']} Loch, ID {$platz_id})"];
             }
         } catch (PDOException $e) {
@@ -204,22 +195,28 @@ function seed_datenbank(): array {
     }
 
     // --- 5. Mitglieder einfügen -----------------------------------------------
-    // Zufällige Auswahl aus den Vorlagen: shuffle() mischt das Array,
-    // array_slice() schneidet die gewünschte Anzahl ab.
-    $anzahl    = min(SEED_ANZAHL_MITGLIEDER, count($daten['mitglieder']));
-    $vorlagen  = $daten['mitglieder'];
-    shuffle($vorlagen);
-    $vorlagen  = array_slice($vorlagen, 0, $anzahl);
+    // Kursteilnehmer (_gruppe = 'kursteilnehmer') werden IMMER vollständig eingefügt.
+    // Von den Dummy-Mitgliedern (_gruppe = 'dummy') wird zufällig gesampelt,
+    // so dass die Gesamtanzahl SEED_ANZAHL_MITGLIEDER nicht überschritten wird.
+    $kursteilnehmer = array_values(array_filter($daten['mitglieder'], fn($m) => ($m['_gruppe'] ?? '') === 'kursteilnehmer'));
+    $dummies        = array_values(array_filter($daten['mitglieder'], fn($m) => ($m['_gruppe'] ?? '') !== 'kursteilnehmer'));
+
+    $anzahl_dummies = max(0, SEED_ANZAHL_MITGLIEDER - count($kursteilnehmer));
+    shuffle($dummies);
+    $dummies = array_slice($dummies, 0, $anzahl_dummies);
+
+    // Kursteilnehmer zuerst, dann Dummies
+    $vorlagen = array_merge($kursteilnehmer, $dummies);
 
     $club_id_liste = array_values($club_ids);   // für zufällige Club-Zuweisung
 
     $stmt_mitglied = $pdo->prepare(
         'INSERT INTO mitglieder
             (club_id, vorname, nachname, email, passwort_hash,
-             handicap, geschlecht, spieltempo, eintrittsdatum)
+             handicap, geschlecht, berechtigungen, spieltempo, eintrittsdatum)
          VALUES
             (:club_id, :vorname, :nachname, :email, :passwort_hash,
-             :handicap, :geschlecht, :spieltempo, :eintrittsdatum)'
+             :handicap, :geschlecht, :berechtigungen, :spieltempo, :eintrittsdatum)'
     );
 
     $mitglied_ids = [];
@@ -237,21 +234,40 @@ function seed_datenbank(): array {
             : _seed_zufalls_datum(-3650, -731);  // älter als 2 Jahre
 
         try {
+            // E-Mail: feste Adresse aus data.json übernehmen (Kursteilnehmer),
+            // sonst automatisch aus Vor-/Nachname generieren (Dummies).
+            $email = (isset($m['email']) && $m['email'] !== '')
+                ? $m['email']
+                : _seed_email($m['vorname'], $m['nachname'], $i + 1);
+
+            // Berechtigungen: aus data.json übernehmen falls vorhanden,
+            // sonst Standard 'join,post'. admin/seed nie automatisch setzen.
+            $berechtigungen = $m['berechtigungen'] ?? 'join,post';
+
+            // Club: numerische ID direkt aus data.json übernehmen (Kursteilnehmer),
+            // oder zufällig aus den eingefügten Clubs wählen (Dummies).
+            // Da das Schema bei jedem Seed neu aufgebaut wird, entspricht
+            // die Position im JSON-Array immer der tatsächlichen DB-ID.
+            $club_id = isset($m['club'])
+                ? (int)$m['club']
+                : $club_id_liste[array_rand($club_id_liste)];
+
             $stmt_mitglied->execute([
-                ':club_id'       => $club_id_liste[array_rand($club_id_liste)],
-                ':vorname'       => $m['vorname'],
-                ':nachname'      => $m['nachname'],
-                ':email'         => _seed_email($m['vorname'], $m['nachname'], $i + 1),
-                ':passwort_hash' => $hash,
-                ':handicap'      => $m['handicap'],
-                ':geschlecht'    => $m['geschlecht'] ?? null,
-                ':spieltempo'    => $m['spieltempo'],
-                ':eintrittsdatum'=> $eintrittsdatum,
+                ':club_id'        => $club_id,
+                ':vorname'        => $m['vorname'],
+                ':nachname'       => $m['nachname'],
+                ':email'          => $email,
+                ':passwort_hash'  => $hash,
+                ':handicap'       => $m['handicap'],
+                ':geschlecht'     => $m['geschlecht'] ?? null,
+                ':berechtigungen' => $berechtigungen,
+                ':spieltempo'     => $m['spieltempo'],
+                ':eintrittsdatum' => $eintrittsdatum,
             ]);
             $mid = (int) $pdo->lastInsertId();
             $mitglied_ids[] = $mid;
             $log[] = ['status' => 'ok', 'meldung' =>
-                "Mitglied: {$m['vorname']} {$m['nachname']} (HCP {$m['handicap']}, ID {$mid})"
+                "Mitglied: {$m['vorname']} {$m['nachname']} · {$email} · [{$berechtigungen}] · ID {$mid}"
             ];
         } catch (PDOException $e) {
             $log[] = ['status' => 'fehler', 'meldung' =>
@@ -260,8 +276,38 @@ function seed_datenbank(): array {
         }
     }
 
+    // kursteilnehmer_ids: IDs der eingetragenen Kursteilnehmer für garantierte Ankündigungen.
+    // Wir merken uns Vorname+Nachname → ID während der Mitglieder-Schleife nicht,
+    // deshalb laden wir sie jetzt direkt aus der DB.
+    $kursteilnehmer_ids = [];
+    try {
+        $stmt_kt = $pdo->query(
+            "SELECT id FROM mitglieder WHERE FIND_IN_SET('admin', berechtigungen) AND FIND_IN_SET('seed', berechtigungen)"
+        );
+        $kursteilnehmer_ids = array_column($stmt_kt->fetchAll(), 'id');
+        $log[] = ['status' => 'ok', 'meldung' => count($kursteilnehmer_ids) . ' Kursteilnehmer-IDs geladen.'];
+    } catch (PDOException $e) {
+        $log[] = ['status' => 'fehler', 'meldung' => 'Kursteilnehmer-IDs: ' . $e->getMessage()];
+    }
+
+    // Hösel-Plätze für garantierte Ankündigungen ermitteln
+    $hoesel_plaetze = [];
+    try {
+        $stmt_hp = $pdo->query(
+            "SELECT p.id, p.loch_anzahl FROM plaetze p
+             JOIN golfclubs g ON g.id = p.club_id
+             WHERE g.name = 'Golfclub Hösel e.V.'"
+        );
+        foreach ($stmt_hp->fetchAll() as $row) {
+            $hoesel_plaetze[] = ['id' => (int)$row['id'], 'loch_anzahl' => (int)$row['loch_anzahl']];
+        }
+        $log[] = ['status' => 'ok', 'meldung' => count($hoesel_plaetze) . ' Hösel-Plätze gefunden.'];
+    } catch (PDOException $e) {
+        $log[] = ['status' => 'fehler', 'meldung' => 'Hösel-Plätze: ' . $e->getMessage()];
+    }
+
     // --- 6. Ankündigungen + Teilnahmen erzeugen --------------------------------
-    if (empty($mitglied_ids) || empty($platz_ids)) {
+    if (empty($mitglied_ids) || empty($plaetze)) {
         $log[] = ['status' => 'fehler', 'meldung' => 'Keine Mitglieder oder Plätze vorhanden – Ankündigungen übersprungen.'];
         return $log;
     }
@@ -288,10 +334,17 @@ function seed_datenbank(): array {
 
     for ($a = 0; $a < SEED_ANZAHL_ANKUENDIGUNGEN; $a++) {
         $ersteller_id  = $mitglied_ids[array_rand($mitglied_ids)];
-        $platz_id      = $platz_ids[array_rand($platz_ids)];
+        $platz         = $plaetze[array_rand($plaetze)];
+        $platz_id      = $platz['id'];
         $max_mitspieler = rand(1, 3);
         $datum         = _seed_zufalls_datum(-SEED_TAGE_ZEITRAUM/4, SEED_TAGE_ZEITRAUM);
-        $loch_anzahl   = $lochoptionen[array_rand($lochoptionen)];
+        // Nur Lochzahlen wählen, die der Platz auch anbietet (9-Loch-Platz → max. 9).
+        // Fallback auf die tatsächliche Lochanzahl (z. B. 6-Loch-Platz).
+        $gueltige_optionen = array_values(array_filter($lochoptionen, fn($l) => $l <= $platz['loch_anzahl']));
+        if (empty($gueltige_optionen)) {
+            $gueltige_optionen = [$platz['loch_anzahl']];
+        }
+        $loch_anzahl   = $gueltige_optionen[array_rand($gueltige_optionen)];
         $bemerkung     = $bemerkungen[array_rand($bemerkungen)];
 
         // Status: vergangene Ankündigungen meist archiviert
@@ -349,6 +402,65 @@ function seed_datenbank(): array {
         } catch (PDOException $e) {
             $log[] = ['status' => 'fehler', 'meldung' => "Ankündigung #{$a} fehlgeschlagen: " . $e->getMessage()];
         }
+    }
+
+    // --- 7. Garantierte Ankündigungen für jeden Kursteilnehmer ------------------
+    // Jeder Kursteilnehmer erhält mindestens einen Flight nach Kursende (13.06.2026+),
+    // am Heimatclub Hösel, mit mindestens einem weiteren Kursteilnehmer als Mitspieler.
+    if (!empty($kursteilnehmer_ids) && !empty($hoesel_plaetze)) {
+        foreach ($kursteilnehmer_ids as $kt_id) {
+            // Datum: 1–30 Tage nach Kursende
+            $tage_nach_kurs = rand(1, 30);
+            $datum = date('Y-m-d', strtotime('2026-06-12 +' . $tage_nach_kurs . ' days'));
+
+            $platz     = $hoesel_plaetze[array_rand($hoesel_plaetze)];
+            $loch_anzahl = 18;  // Hösel hat nur 18-Loch-Plätze
+
+            try {
+                $stmt_ank->execute([
+                    ':ersteller_id'   => $kt_id,
+                    ':platz_id'       => $platz['id'],
+                    ':datum'          => $datum,
+                    ':startzeit'      => _seed_zufalls_startzeit(),
+                    ':loch_anzahl'    => $loch_anzahl,
+                    ':max_mitspieler' => 3,
+                    ':bemerkung'      => 'Nach dem Kurs – Kursteilnehmer-Flight',
+                    ':status'         => 'offen',
+                ]);
+                $ank_id = (int) $pdo->lastInsertId();
+
+                // Ersteller als Teilnehmer eintragen
+                $stmt_teil->execute([
+                    ':ankuendigung_id' => $ank_id,
+                    ':mitglied_id'     => $kt_id,
+                    ':status'          => 'angemeldet',
+                ]);
+
+                // Mindestens 1 weiterer zufälliger Kursteilnehmer (nicht der Ersteller)
+                $weitere_kt = array_values(array_diff($kursteilnehmer_ids, [$kt_id]));
+                shuffle($weitere_kt);
+                $anzahl_weitere = rand(1, min(3, count($weitere_kt)));
+                $weitere_kt = array_slice($weitere_kt, 0, $anzahl_weitere);
+
+                foreach ($weitere_kt as $mid) {
+                    $stmt_teil->execute([
+                        ':ankuendigung_id' => $ank_id,
+                        ':mitglied_id'     => $mid,
+                        ':status'          => 'angemeldet',
+                    ]);
+                }
+
+                $log[] = ['status' => 'ok', 'meldung' =>
+                    "KT-Flight #{$ank_id}: {$datum}, Hösel, {$loch_anzahl} Loch, "
+                    . (count($weitere_kt) + 1) . " Teilnehmer (Ersteller ID {$kt_id})"
+                ];
+
+            } catch (PDOException $e) {
+                $log[] = ['status' => 'fehler', 'meldung' => "KT-Flight für ID {$kt_id} fehlgeschlagen: " . $e->getMessage()];
+            }
+        }
+    } else {
+        $log[] = ['status' => 'fehler', 'meldung' => 'KT-Flights übersprungen: keine Kursteilnehmer oder Hösel-Plätze.'];
     }
 
     $log[] = ['status' => 'ok', 'meldung' => '✓ Seed abgeschlossen.'];

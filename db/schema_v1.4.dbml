@@ -1,0 +1,67 @@
+// TeeTimeBuddy – Datenbankschema v1.4
+
+Table golfclubs {
+  id           int         [pk, increment, not null]
+  name         varchar     [not null, note: 'varchar(120)']
+  strasse      varchar     [not null, note: 'varchar(120)']
+  plz          char        [not null, note: 'char(5) – führende Nullen']
+  ort          varchar     [not null, note: 'varchar(80)']
+  website      varchar     [null]
+  telefon      varchar     [null]
+  lat          decimal     [null, note: 'decimal(9,6) GPS-Breitengrad']
+  lng          decimal     [null, note: 'decimal(9,6) GPS-Längengrad']
+  plaetze      tinyint     [not null, default: 1]
+  loch_anzahl  smallint    [not null, default: 18]
+  erstellt_am  timestamp   [not null, default: `CURRENT_TIMESTAMP`]
+}
+
+Table plaetze {
+  id           int         [pk, increment, not null]
+  club_id      int         [not null, ref: > golfclubs.id]
+  name         varchar     [not null, note: 'varchar(50) z.B. Nord/Süd']
+  loch_anzahl  tinyint     [not null, default: 18]
+  lat          decimal     [null, note: 'decimal(9,6)']
+  lng          decimal     [null, note: 'decimal(9,6)']
+}
+
+Table mitglieder {
+  id              int       [pk, increment, not null]
+  club_id         int       [not null, ref: > golfclubs.id]
+  vorname         varchar   [not null]
+  nachname        varchar   [not null]
+  email           varchar   [not null, unique, note: 'Loginname']
+  passwort_hash   varchar   [not null]
+  handicap        decimal   [not null, default: 54.0, note: 'decimal(4,1)']
+  geschlecht      varchar   [null, note: 'ENUM: maennlich/weiblich/divers/unbestimmt']
+  berechtigungen  varchar   [not null, default: 'join', note: 'SET: join/post/seed/admin']
+  spieltempo      varchar   [not null, default: 'normal', note: 'ENUM: entspannt/normal/zuegig']
+  eintrittsdatum  date      [null]
+  bemerkung       varchar   [null]
+  profilbild_pfad varchar   [null, note: 'uploads/profile_pics/42.jpg']
+  erstellt_am     timestamp [not null, default: `CURRENT_TIMESTAMP`]
+}
+
+Table ankuendigungen {
+  id             int       [pk, increment, not null]
+  ersteller_id   int       [not null, ref: > mitglieder.id]
+  platz_id       int       [not null, ref: > plaetze.id]
+  datum          date      [not null]
+  startzeit      time      [not null]
+  loch_anzahl    tinyint   [not null, default: 18]
+  max_mitspieler tinyint   [not null, default: 3, note: '1–3 (4er-Flight)']
+  bemerkung      varchar   [null]
+  status         varchar   [not null, default: 'offen', note: 'ENUM: offen/voll/archiviert']
+  erstellt_am    timestamp [not null, default: `CURRENT_TIMESTAMP`]
+}
+
+Table teilnahmen {
+  id              int       [pk, increment, not null]
+  ankuendigung_id int       [not null, ref: > ankuendigungen.id]
+  mitglied_id     int       [not null, ref: > mitglieder.id]
+  status          varchar   [not null, default: 'angemeldet', note: 'ENUM: angemeldet/abgesagt']
+  angemeldet_am   timestamp [not null, default: `CURRENT_TIMESTAMP`]
+
+  indexes {
+    (ankuendigung_id, mitglied_id) [unique, name: 'uq_teilnahme']
+  }
+}

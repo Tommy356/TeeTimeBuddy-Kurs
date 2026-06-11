@@ -1,182 +1,154 @@
-<!--
-    Diese Datei ist die Startseite der TeeTimeBuddy-Webanwendung. 
-    Sie enthält eine einfache Navigation und einen Willkommensgruß.
-    Der Name in der Begrüßung ist derzeit fest codiert, aber in einer 
-    echten Anwendung würde er dynamisch basierend auf dem angemeldeten 
-    Benutzer angezeigt werden.
--->
 <?php
-require_once 'functions.php';
+require_once 'init.php';
+if (!isset($_SESSION['mitglied_id'])) {
+    header('Location: ' . BASE_URL . '/welcome.php');
+    exit;
+}
+
+$mid     = (int)$_SESSION['mitglied_id'];
+$club_id = (int)$_SESSION['club_id'];
+
+// Club-Name laden
+$stmt = $pdo->prepare('SELECT name FROM golfclubs WHERE id = :id');
+$stmt->execute([':id' => $club_id]);
+$club_name = $stmt->fetchColumn() ?: '';
+
+// Kennzahl: Offene Angebote heute im eigenen Club
+$stmt = $pdo->prepare(
+    'SELECT COUNT(*) FROM ankuendigungen a'
+    . ' JOIN plaetze p ON a.platz_id = p.id'
+    . " WHERE p.club_id = :club_id AND a.datum = CURDATE() AND a.status = 'offen'"
+);
+$stmt->execute([':club_id' => $club_id]);
+$offene_heute = (int)$stmt->fetchColumn();
+
+// Meine Flights — Ankündigungen als Ersteller oder angemeldeter Mitspieler
+$nur_aktuell = ($_GET['flights'] ?? 'aktuell') !== 'alle';
+$datum_filter = $nur_aktuell ? ' AND a.datum >= CURDATE()' : '';
+
+$stmt = $pdo->prepare(
+    'SELECT a.id, a.datum, a.startzeit, a.loch_anzahl, a.status,'
+    . '     p.name AS platz_name, g.name AS club_name,'
+    . "     CASE WHEN a.ersteller_id = :mid THEN 'Ersteller' ELSE 'Mitspieler' END AS rolle"
+    . ' FROM ankuendigungen a'
+    . ' JOIN plaetze p ON a.platz_id = p.id'
+    . ' JOIN golfclubs g ON p.club_id = g.id'
+    . ' LEFT JOIN teilnahmen t ON t.ankuendigung_id = a.id AND t.mitglied_id = :mid2'
+    . ' WHERE (a.ersteller_id = :mid3'
+    . "    OR (t.mitglied_id = :mid4 AND t.status = 'angemeldet'))"
+    . $datum_filter
+    . ' ORDER BY a.datum ASC, a.startzeit ASC'
+);
+$stmt->execute([':mid' => $mid, ':mid2' => $mid, ':mid3' => $mid, ':mid4' => $mid]);
+$meine_flights = $stmt->fetchAll();
+
+$berechtigungen = explode(',', $_SESSION['berechtigungen'] ?? '');
 ?>
-
-
 <!DOCTYPE html>
 <html lang="de">
-
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>TeeTimeBuddy</title>
-
-    <!-- Bootstrap 5 CSS -->
-    <link
-        href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
-        rel="stylesheet">
-    <link href="css/styles.css" rel="stylesheet">
+    <title>Dashboard – TeeTimeBuddy</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="css/styles.css?v=2" rel="stylesheet">
 </head>
-
 <body>
-    <?php
-    $ankuendigungen = [
-        [
-            'platz'   => 'Golfclub Hösel e.V. – Nordplatz',
-            'datum'   => '2026-06-18',
-            'zeit'    => '08:00',
-            'lochs'   => 18,
-            'spieler' => 'Maria Hoffmann',
-            'plaetze' => 5,
-        ],
-        [
-            'platz'   => 'Golf Club Hubbelrath e.V. – Ostplatz',
-            'datum'   => '2026-06-19',
-            'zeit'    => '10:30',
-            'lochs'   => 18,
-            'spieler' => 'Thomas Bauer',
-            'plaetze' => 0,
-        ],
-        [
-            'platz'   => 'Golf Club St. Leon-Rot – Kurzplatz',
-            'datum'   => '2026-06-20',
-            'zeit'    => '09:15',
-            'lochs'   => 9,
-            'spieler' => 'Klaus Richter',
-            'plaetze' => 2,
-        ],
-        [
-            'platz'   => 'Hamburger Golf-Club Falkenstein',
-            'datum'   => '2026-06-21',
-            'zeit'    => '07:30',
-            'lochs'   => 18,
-            'spieler' => 'Andreas Müller',
-            'plaetze' => 4,
-        ],
-        [
-            'platz'   => 'Golf- und Land-Club Berlin-Wannsee – 9-Loch-Platz',
-            'datum'   => '2026-06-22',
-            'zeit'    => '14:00',
-            'lochs'   => 9,
-            'spieler' => 'Sabine Koch',
-            'plaetze' => 1,
-        ],
-        [
-            'platz'   => 'Berliner GC Stolper Heide – Westplatz',
-            'datum'   => '2026-06-24',
-            'zeit'    => '11:00',
-            'lochs'   => 18,
-            'spieler' => 'Stefan Weber',
-            'plaetze' => 0,
-        ],
-        [
-            'platz'   => 'GC München Eichenried – Schleife A',
-            'datum'   => '2026-06-26',
-            'zeit'    => '08:45',
-            'lochs'   => 9,
-            'spieler' => 'Julia Wagner',
-            'plaetze' => 3,
-        ],
-        [
-            'platz'   => 'Golf Club St. Leon-Rot – Platz Rot',
-            'datum'   => '2026-06-28',
-            'zeit'    => '13:30',
-            'lochs'   => 18,
-            'spieler' => 'Michael Fischer',
-            'plaetze' => 6,
-        ],
-    ];
-    ?>
 
-    <!-- Navigation -->
-    <nav class="navbar navbar-expand-lg navbar-dark bg-dark">
-        <div class="container">
+<?php require_once 'partials/navbar.php'; ?>
 
-            <a class="navbar-brand" href="index.php">TeeTimeBuddy</a>
+<div class="container mt-4">
 
-            <button
-                class="navbar-toggler"
-                type="button"
-                data-bs-toggle="collapse"
-                data-bs-target="#navbarNav">
-                <span class="navbar-toggler-icon"></span>
-            </button>
+    <?php require_once 'partials/flash.php'; ?>
 
-            <!-- Hier werden die Navigationslinks angezeigt, wenn der Bildschirm groß genug ist. 
-                 Auf kleinen Bildschirmen werden sie in einem Dropdown-Menü angezeigt. 
-                 Die Links funktionieren noch nicht und führen nur zu Platzhalterseiten.
-            -->
-            <div class="collapse navbar-collapse" id="navbarNav">
-                <ul class="navbar-nav ms-auto">
-                    <li class="nav-item">
-                        <a class="nav-link" href="teetimes.php">Spielangebote</a>
-                    </li>
-                    <li class="nav-item">
-                        <a class="nav-link" href="login.php">Login</a>
-                    </li>
-                    <li class="nav-item">
-                        <a class="nav-link" href="register.php">Registrieren</a>
-                    </li>
-                </ul>
-            </div>
-
-        </div>
-    </nav>
-
-    <!-- Hauptinhalt -->
-    <div class="container mt-4">
-
-        <h1>Willkommen bei TeeTimeBuddy</h1>
-
-        <p class="lead">
-            <?php
-            $name = "Anna Berger"; // hier steht normalerweise dein eigener Name
-            echo "Hallo, " . $name . "!";
-            ?>
-        </p>
-
-        <p>Finde Mitspieler für deine nächste Golfrunde.</p>
-
+    <!-- Begrüßung -->
+    <div class="mb-4">
+        <h1>Willkommen, <?= h($_SESSION['vorname']) ?>!</h1>
+        <p class="text-muted mb-0"><?= h($club_name) ?></p>
     </div>
 
-    <!-- Bootstrap 5 JavaScript -->
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
-
-    <!-- Karten für Ankündigungen -->
-    <div class="container mt-4">
-        <h2 class="mb-3">Aktuelle Spielangebote</h2>
-        <div class="row">
-            <?php foreach ($ankuendigungen as $a): ?>
-                <div class="col-md-4 mb-4">
-                    <div class="card h-100 shadow-sm">
-                        <div class="card-header bg-success text-white">
-                            <strong><?= formatPlatz($a['platz']) ?></strong>
-                        </div>
-                        <div class="card-body">
-                            <p class="mb-1"><strong>Datum:</strong> <?= formatDatum($a['datum']) ?></p>
-                            <p class="mb-1"><strong>Uhrzeit:</strong> <?= formatZeit($a['zeit']) ?></p>
-                            <p class="mb-1"><strong>Löcher:</strong> <?= (int)$a['lochs'] ?></p>
-                            <p class="mb-1"><strong>Ankündiger:</strong> <?= htmlspecialchars($a['spieler']) ?></p>
-                        </div>
-                        <div class="card-footer">
-                            <?= badgePlaetze($a['plaetze']) ?>
-                            <?php if (istVoll($a['plaetze'])): ?>
-                                <p class="text-danger small mt-1 mb-0">Dieser Flight ist leider voll.</p>
-                            <?php endif; ?>
-                        </div>
-                    </div>
+    <!-- Kennzahl-Widget + CTAs -->
+    <div class="row g-3 mb-5">
+        <div class="col-md-4">
+            <div class="card text-center h-100 border-success">
+                <div class="card-body d-flex flex-column justify-content-center">
+                    <div class="display-3 fw-bold text-success"><?= $offene_heute ?></div>
+                    <div class="text-muted">offene Angebote heute in deinem Club</div>
                 </div>
-            <?php endforeach; ?>
+            </div>
+        </div>
+        <div class="col-md-4 d-flex align-items-center">
+            <a href="angebote.php" class="btn btn-primary btn-lg w-100">
+                Alle Spielangebote anzeigen
+            </a>
+        </div>
+        <?php if (in_array('post', $berechtigungen) || in_array('admin', $berechtigungen)): ?>
+        <div class="col-md-4 d-flex align-items-center">
+            <a href="ankuendigung_erstellen.php" class="btn btn-success btn-lg w-100">
+                + Neue Ankündigung erstellen
+            </a>
+        </div>
+        <?php endif; ?>
+    </div>
+
+    <!-- Meine Flights -->
+    <div class="d-flex align-items-center justify-content-between mb-3">
+        <h2 class="mb-0">Meine Flights</h2>
+        <div class="btn-group" role="group">
+            <a href="?flights=aktuell"
+               class="btn btn-sm <?= $nur_aktuell ? 'btn-dark' : 'btn-outline-dark' ?>">
+                Aktuell &amp; künftig
+            </a>
+            <a href="?flights=alle"
+               class="btn btn-sm <?= !$nur_aktuell ? 'btn-dark' : 'btn-outline-dark' ?>">
+                Alle
+            </a>
         </div>
     </div>
 
-</body>
+    <?php if (empty($meine_flights)): ?>
+        <p class="text-muted">
+            Du hast noch keine Flights – melde dich bei einem Angebot an oder erstelle ein neues.
+        </p>
+    <?php else: ?>
+        <div class="table-responsive">
+            <table class="table table-striped table-hover align-middle">
+                <thead class="table-dark">
+                    <tr>
+                        <th>Datum</th>
+                        <th>Uhrzeit</th>
+                        <th>Platz</th>
+                        <th>Löcher</th>
+                        <th>Rolle</th>
+                        <th>Status</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <?php foreach ($meine_flights as $f):
+                        $status_badge = match($f['status']) {
+                            'offen'      => '<span class="badge bg-success">Offen</span>',
+                            'voll'       => '<span class="badge bg-warning text-dark">Voll</span>',
+                            'archiviert' => '<span class="badge bg-secondary">Archiviert</span>',
+                            default      => '<span class="badge bg-light text-dark">' . h($f['status']) . '</span>',
+                        };
+                        $aktiv = $f['status'] !== 'archiviert' && $f['datum'] >= date('Y-m-d');
+                    ?>
+                        <tr <?= $aktiv ? 'style="cursor:pointer" onclick="location.href=\'angebote.php?id=' . $f['id'] . '&from_view=dashboard\'"' : '' ?>>
+                            <td><?= formatDatum($f['datum']) ?></td>
+                            <td><?= formatZeit($f['startzeit']) ?></td>
+                            <td><?= h($f['platz_name']) ?></td>
+                            <td><?= (int)$f['loch_anzahl'] ?></td>
+                            <td><?= h($f['rolle']) ?></td>
+                            <td><?= $status_badge ?></td>
+                        </tr>
+                    <?php endforeach; ?>
+                </tbody>
+            </table>
+        </div>
+    <?php endif; ?>
 
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+</body>
 </html>
