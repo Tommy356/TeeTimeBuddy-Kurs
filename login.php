@@ -100,7 +100,7 @@ if ($istPost) {
         <?php require_once 'partials/flash.php'; ?>
 
         <?php if ($fehler): ?>
-            <div class="alert alert-danger"><?= htmlspecialchars($fehler) ?></div>
+            <div class="alert alert-danger"><?= h($fehler) ?></div>
         <?php endif; ?>
 
         <form method="post">
@@ -108,7 +108,7 @@ if ($istPost) {
                 <label class="form-label">E-Mail</label>
                 <input type="email" name="email" class="form-control"
                     placeholder="z.B. anna@golfclub.de"
-                    value="<?= htmlspecialchars($email) ?>">
+                    value="<?= h($email) ?>">
             </div>
             <div class="mb-3">
                 <label class="form-label">Passwort</label>

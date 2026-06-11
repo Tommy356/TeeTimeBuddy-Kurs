@@ -130,12 +130,12 @@ if ($istPost) {
                     <?php foreach ($plaetze as $p): ?>
                         <option value="<?= $p['id'] ?>"
                             <?= ($post_platz_id ?? '') == $p['id'] ? 'selected' : '' ?>>
-                            <?= htmlspecialchars($p['club_name'] . ' – ' . $p['name']) ?>
+                            <?= h($p['club_name'] . ' – ' . $p['name']) ?>
                         </option>
                     <?php endforeach; ?>
                 </select>
                 <?php if (isset($fehler['platz_id'])): ?>
-                    <div class="invalid-feedback d-block"><?= htmlspecialchars($fehler['platz_id']) ?></div>
+                    <div class="invalid-feedback d-block"><?= h($fehler['platz_id']) ?></div>
                 <?php endif; ?>
             </div>
 
@@ -145,9 +145,9 @@ if ($istPost) {
                     <input type="date"
                            class="form-control <?= isset($fehler['datum']) ? 'is-invalid' : '' ?>"
                            id="datum" name="datum"
-                           value="<?= htmlspecialchars($post_datum ?? '') ?>">
+                           value="<?= h($post_datum ?? '') ?>">
                     <?php if (isset($fehler['datum'])): ?>
-                        <div class="invalid-feedback"><?= htmlspecialchars($fehler['datum']) ?></div>
+                        <div class="invalid-feedback"><?= h($fehler['datum']) ?></div>
                     <?php endif; ?>
                 </div>
                 <div class="col-sm-6">
@@ -155,9 +155,9 @@ if ($istPost) {
                     <input type="time"
                            class="form-control <?= isset($fehler['startzeit']) ? 'is-invalid' : '' ?>"
                            id="startzeit" name="startzeit"
-                           value="<?= htmlspecialchars($post_startzeit ?? '') ?>">
+                           value="<?= h($post_startzeit ?? '') ?>">
                     <?php if (isset($fehler['startzeit'])): ?>
-                        <div class="invalid-feedback"><?= htmlspecialchars($fehler['startzeit']) ?></div>
+                        <div class="invalid-feedback"><?= h($fehler['startzeit']) ?></div>
                     <?php endif; ?>
                 </div>
             </div>
@@ -172,7 +172,7 @@ if ($istPost) {
                         <option value="9"  <?= ($post_loch_anzahl ?? '') === '9'  ? 'selected' : '' ?>>9 Löcher</option>
                     </select>
                     <?php if (isset($fehler['loch_anzahl'])): ?>
-                        <div class="invalid-feedback d-block"><?= htmlspecialchars($fehler['loch_anzahl']) ?></div>
+                        <div class="invalid-feedback d-block"><?= h($fehler['loch_anzahl']) ?></div>
                     <?php endif; ?>
                 </div>
                 <div class="col-sm-6">
@@ -188,7 +188,7 @@ if ($istPost) {
                         <?php endfor; ?>
                     </select>
                     <?php if (isset($fehler['max_mitspieler'])): ?>
-                        <div class="invalid-feedback d-block"><?= htmlspecialchars($fehler['max_mitspieler']) ?></div>
+                        <div class="invalid-feedback d-block"><?= h($fehler['max_mitspieler']) ?></div>
                     <?php endif; ?>
                 </div>
             </div>
@@ -199,7 +199,7 @@ if ($istPost) {
                 </label>
                 <textarea class="form-control"
                           id="bemerkung" name="bemerkung"
-                          rows="3" maxlength="200"><?= htmlspecialchars($post_bemerkung ?? '') ?></textarea>
+                          rows="3" maxlength="200"><?= h($post_bemerkung ?? '') ?></textarea>
             </div>
 
             <button type="submit" class="btn btn-success">Speichern</button>

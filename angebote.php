@@ -123,7 +123,7 @@ $angebote = $stmt->fetchAll();
                     <?php foreach ($clubs as $club): ?>
                         <option value="<?= $club['id'] ?>"
                             <?= $filter_club_id == $club['id'] ? 'selected' : '' ?>>
-                            <?= htmlspecialchars($club['name']) ?>
+                            <?= h($club['name']) ?>
                         </option>
                     <?php endforeach; ?>
                 </select>
@@ -135,7 +135,7 @@ $angebote = $stmt->fetchAll();
                     class="form-control"
                     id="datum_von"
                     name="datum_von"
-                    value="<?= htmlspecialchars($_GET['datum_von'] ?? '') ?>">
+                    value="<?= h($_GET['datum_von'] ?? '') ?>">
             </div>
             <div class="col-sm-4">
                 <label for="datum_bis" class="form-label fw-bold">Datum bis</label>
@@ -143,7 +143,7 @@ $angebote = $stmt->fetchAll();
                     class="form-control"
                     id="datum_bis"
                     name="datum_bis"
-                    value="<?= htmlspecialchars($_GET['datum_bis'] ?? '') ?>">
+                    value="<?= h($_GET['datum_bis'] ?? '') ?>">
             </div>
             <div class="col-sm-3">
                 <label for="loch" class="form-label fw-bold">Lochanzahl</label>
@@ -185,10 +185,10 @@ $angebote = $stmt->fetchAll();
             <p class="text-muted small mb-0">
                 <?php
                 $aktiv = [];
-                // Sicherheit: Alle Filterwerte werden mit htmlspecialchars() ausgegeben, um XSS-Angriffe zu verhindern.
-                if ($filter_datum_von)  $aktiv[] = 'ab ' . htmlspecialchars($filter_datum_von);
-                if ($filter_datum_bis)  $aktiv[] = 'bis ' . htmlspecialchars($filter_datum_bis);
-                if ($filter_loch)       $aktiv[] = htmlspecialchars($filter_loch) . ' Loch';
+                // Sicherheit: Alle Filterwerte werden mit h() ausgegeben, um XSS-Angriffe zu verhindern.
+                if ($filter_datum_von)  $aktiv[] = 'ab ' . h($filter_datum_von);
+                if ($filter_datum_bis)  $aktiv[] = 'bis ' . h($filter_datum_bis);
+                if ($filter_loch)       $aktiv[] = h($filter_loch) . ' Loch';
                 if ($filter_club_id)    $aktiv[] = 'Club-ID ' . $filter_club_id;
                 if ($filter_hcp_max)    $aktiv[] = 'HCP ≤ ' . $filter_hcp_max;
                 if ($filter_spielmodus) $aktiv[] = 'Tempo: ' . $filter_spielmodus;

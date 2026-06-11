@@ -1,3 +1,96 @@
+# TeeTimeBuddy — Tag 9 Start — Datei-Upload & Profilbild
+
+## Änderungen und Ergänzungen zu Tag 8 (Nightly Build):
+
+**Admin-Bereich (`admin/`)**
+
+* **admin/partials/navbar.php** neu — Admin-Navigationsleiste mit `BASE_URL`-basierten Links (notwendig wegen Unterordner); Menüpunkte Dashboard / Mitglieder / Ankündigungen / Clubs; „← Zur App"- und Logout-Link rechts.
+* **admin/index.php** neu (VF) — Admin-Dashboard: drei Kennzahl-Cards (Mitglieder, offene Ankündigungen, aktive Teilnahmen); Tabelle der letzten 5 Registrierungen; Zeilenklick öffnet Detailansicht via `?id=X` → `partials/mitglied_detail.php`; Zugriff nur mit Berechtigung `admin`.
+* **admin/mitglieder.php** neu (VF) — Mitgliederverwaltung: Paginierung (Standard 25, wählbar 25/50/100); Sortierung nach Name / E-Mail / Datum / Club (auto-submit); Filter nach Name/E-Mail (LIKE), Club und Berechtigung; Berechtigung per Dropdown ändern (`UPDATE mitglieder SET berechtigungen`), POST-Redirect erhält Filter+Seite; Zeilenklick öffnet `partials/mitglied_detail.php`.
+* **admin/ankuendigungen.php** neu (VF) — Ankündigungsverwaltung: alle Ankündigungen aller Status; Status-Filter (offen/voll/archiviert) mit Auto-Submit; Admin-Stornierung per POST (`UPDATE ankuendigungen SET status = 'archiviert'`) mit `confirm()`; Zeilenklick öffnet `partials/angebote_detail.php` via `from_view=admin`.
+* **admin/clubs.php** neu (VF) — Club-Verwaltung: tabellarische Liste mit Logo-Thumbnail, Platz- und Mitgliederanzahl; Filter nach Name/Ort; Sortierung nach Name / Ort / Plätze / Mitglieder; Zeilenklick öffnet `partials/club_detail.php` zum Bearbeiten; „+ Neuer Club"-Button (`?new=1`); Club löschen mit `confirm()` + serverseitiger FK-Prüfung (Fehler wenn noch Mitglieder/Plätze zugeordnet); Logo-Upload (`uploads/club_logos/`, MIME-Prüfung per `finfo_file()`, max. 2 MB).
+* **db/alter_v1.5.sql** neu — `ALTER TABLE golfclubs ADD COLUMN logo_pfad VARCHAR(255) NULL AFTER telefon` — einmalig in phpMyAdmin ausführen.
+
+**Shared Partials**
+
+* **partials/mitglied_detail.php** neu — Wiederverwendbare Detailansicht für ein Mitglied: Profilbild, Name, E-Mail, Club, Handicap, Spieltempo, Berechtigung, Registrierungsdatum; erwartet `$md` (Mitglied-Array mit `club_name`) und `$back_url`; Link zu `admin/mitglieder.php` zum Berechtigungswechsel; genutzt in `admin/index.php` und `admin/mitglieder.php`.
+* **partials/club_detail.php** neu — Wiederverwendbare Bearbeitungsansicht für einen Club: Edit-Modus (`?id=X`) mit Stammdaten-Formular + Logo-Upload-Bereich; Neu-Modus (`?new=1`) ohne Logo/Löschen; Löschen-Button mit `confirm()` (nur im Edit-Modus); erwartet `$club`, `$back_url`, `$is_new`, `$redirect_qs`.
+* **partials/angebote_detail.php** — `from_view=admin` als neuer Fall in `$back_url`-Logik ergänzt: führt zurück zu `admin/ankuendigungen.php` (mit aktivem Statusfilter als `?status=...`).
+* **partials/navbar.php** — Admin-Link „⚙ Admin" (gelb) eingebaut — nur sichtbar wenn `in_array('admin', explode(',', $_SESSION['berechtigungen']))`.
+
+**Sicherheit — `register.php` und `login.php`**
+
+* **register.php** — `h()` bei allen Ausgaben (Sticky-Form-Werte, Fehlermeldungen, Club-Dropdown); E-Mail-Duplikat-Meldung neutralisiert (`'Diese E-Mail-Adresse kann nicht verwendet werden.'` — kein Hinweis auf Account-Existenz); `club_id` gegen geladene Club-IDs validiert (verhindert FK-Fehler bei manipuliertem POST); INSERT um fehlende Pflichtfelder ergänzt (`handicap = 0`, `spieltempo = 'normal'`, `berechtigungen = 'join,post'`); Flash-Meldung „Registrierung erfolgreich — bitte anmelden." vor Redirect zu `login.php`; Inline-Fehlermeldungen (`invalid-feedback`) direkt unter jedem Feld.
+* **login.php** — `htmlspecialchars()` durch `h()` ersetzt.
+
+## Ziel heute
+
+`profil.php` erhält einen vollständigen Profilbild-Upload — vom Formular über Validierung bis zum Speichern in der Datenbank. Die Werkbank zeigt `$_FILES`, Fehlerbehandlung, MIME-Prüfung und `move_uploaded_file()` in vier Stufen.
+
+## Was du brauchst
+
+- XAMPP gestartet (Apache **und** MySQL laufen)
+- Branch geladen: `git checkout tag-09-start`
+- VS Code geöffnet, Terminal bereit (`Strg+Ö`)
+- **macOS:** `uploads/profile_pics/` muss für Apache beschreibbar sein:
+  ```bash
+  chmod 777 /Applications/XAMPP/xamppfiles/htdocs/TeeTimeBuddy/uploads/profile_pics
+  chmod 777 /Applications/XAMPP/xamppfiles/htdocs/TeeTimeBuddy/uploads/club_logos
+  ```
+
+## Was im Unterricht gemeinsam an Tag 9 erarbeitet wird/wurde:
+
+- Admin-Bereich kurz vorgestellt (UE 1): `admin/index.php`, `admin/mitglieder.php`, `admin/ankuendigungen.php`, `admin/clubs.php` — VF, kein Selbstbauen
+- Werkbank `practice/01_upload_demo.php` bis `04_upload_demo.php` schrittweise durchgespielt (UE 3):
+  - Stufe 1: `enctype="multipart/form-data"`, `$_FILES` ausgeben und erklären
+  - Stufe 2: `UPLOAD_ERR_*`-Konstanten auswerten, Fehlerbehandlung
+  - Stufe 3: MIME-Typ per `finfo_file()` prüfen (nicht `$_FILES['type']`!), Größenlimit 2 MB
+  - Stufe 4: `move_uploaded_file()`, sicherer Dateiname mit `uniqid()`
+- `profil.php` Profilbild-Upload gemeinsam eingebaut (UE 4):
+  - Formular: `enctype="multipart/form-data"`, `<input type="file" name="bild">`
+  - Validierung: `UPLOAD_ERR_OK` → MIME → Größe
+  - Sicherer Dateiname: `$_SESSION['mitglied_id'] . '.jpg'` (überschreibt altes Bild automatisch)
+  - `move_uploaded_file()` nach `uploads/profile_pics/`
+  - `UPDATE mitglieder SET profilbild_pfad = :pfad WHERE id = :mid`
+  - Profilbild in `partials/navbar.php` (Avatar) und `partials/angebote_detail.php` (Mitspieler-Liste)
+
+## Auftrag (Nachmittag, 90 Minuten)
+
+### Prüfungsvorbereitung im Selbststudium
+
+Der Nachmittag gehört der Vorbereitung auf die Themenfeldprüfung morgen.
+
+**Empfohlene Ressourcen:**
+
+- `README.md` — Tagesübersichten Tag 1–9: Was wurde wann gebaut und warum?
+- `docs/TeeTimeBuddy_Spezifikation_v2.4.md` — vollständige Seitenbeschreibungen
+- `docs/Datenbankarchitektur_v1.5.docx` — Schema, Tabellenbeziehungen, Entwurfsentscheidungen
+- Werkbank-Dateien `practice/` — alle Demo-Dateien aus Tag 3–9 lauffähig im Browser
+
+**Themen die in der Prüfung relevant sind:**
+
+- PDO: `prepare()`, `execute()`, `fetch()`, `fetchAll()`, `rowCount()`, `lastInsertId()`
+- Prepared Statements: Named Parameters (`:name`), Schutz vor SQL-Injection
+- Sessions: `session_start()`, `$_SESSION`, `session_regenerate_id()`, `session_destroy()`
+- Formulare: GET vs. POST, Sticky Form, PRG-Pattern, `$_FILES`, `enctype`
+- Sicherheit: `h()` / `htmlspecialchars()`, `password_hash()`, `password_verify()`
+- Datei-Upload: `$_FILES`, `UPLOAD_ERR_*`, `finfo_file()`, `move_uploaded_file()`
+- Datenbankdesign: Primärschlüssel, Fremdschlüssel, JOIN, Soft Delete, Transaktionen
+
+## Hinweise
+
+- `uploads/profile_pics/` muss auf dem Server beschreibbar sein — macOS: `chmod 777` (siehe oben)
+- Der Dateiname `$_SESSION['mitglied_id'] . '.jpg'` ist bewusst gewählt: ein neues Upload überschreibt das alte automatisch — kein Aufräumen nötig
+- `finfo_file()` liest den echten MIME-Typ aus dem Dateiinhalt — `$_FILES['type']` kommt vom Browser und kann manipuliert sein
+- `uploads/.htaccess` mit `php_flag engine off` verhindert, dass hochgeladene PHP-Dateien ausgeführt werden können
+- `DEBUG_MODE` in `config.php` sollte auf `false` stehen — letzter Tag vor der Prüfung
+
+## Morgen früh
+
+Tag 10 ist die Themenfeldprüfung (WEBP2). Kein neuer Stoff — offene Fragen am Morgen klären.
+
+---
+
 # TeeTimeBuddy — Tag 8 Start — Sicherheit: XSS, SQL-Injection & Validierung
 
 ## Änderungen und Ergänzungen zu Tag 7:
@@ -52,7 +145,7 @@
 
 ## Auftrag (Nachmittag, 90 Minuten)
 
-### Teil 1 — `registrierung.php` absichern (Pflicht, ~40 Min.)
+### Teil 1 — `register.php` absichern (Pflicht, ~40 Min.)
 
 1. **`h()` bei allen Ausgaben einbauen:**
    ```php

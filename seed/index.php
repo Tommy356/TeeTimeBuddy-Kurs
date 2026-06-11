@@ -198,7 +198,7 @@ if ($istPost && isset($_POST['bestaetigt'])) {
                     <td class="<?= $eintrag['status'] === 'ok' ? 'log-ok' : 'log-fehler' ?>">
                         <?= $eintrag['status'] === 'ok' ? '✓ ok' : '✗ Fehler' ?>
                     </td>
-                    <td><?= htmlspecialchars($eintrag['meldung']) ?></td>
+                    <td><?= h($eintrag['meldung']) ?></td>
                 </tr>
                 <?php endforeach; ?>
             </tbody>
