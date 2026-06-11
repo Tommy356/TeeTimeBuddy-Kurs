@@ -38,11 +38,19 @@
                     </li>
                     <?php endif; ?>
 
-                    <!-- Eingeloggt: Vorname (Link zu Profil) + Logout-Button -->
+                    <!-- Eingeloggt: Profilbild oder Icon + Vorname (Link zu Profil) + Logout-Button -->
                     <li class="nav-item d-flex align-items-center">
-                        <a class="nav-link <?= $current_page === 'profil.php' ? 'active' : '' ?> text-white me-2"
+                        <a class="nav-link <?= $current_page === 'profil.php' ? 'active' : '' ?> text-white me-2 d-flex align-items-center gap-2"
                            href="profil.php">
-                            👤 <?= htmlspecialchars($_SESSION['vorname']) ?>
+                            <?php if (!empty($_SESSION['profilbild_pfad'])): ?>
+                                <img src="<?= BASE_URL . '/' . h($_SESSION['profilbild_pfad']) ?>?t=<?= time() ?>"
+                                     alt=""
+                                     class="rounded-circle"
+                                     style="width:28px;height:28px;object-fit:cover">
+                            <?php else: ?>
+                                👤
+                            <?php endif; ?>
+                            <?= h($_SESSION['vorname']) ?>
                         </a>
                     </li>
                     <li class="nav-item d-flex align-items-center">

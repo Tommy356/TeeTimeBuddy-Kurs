@@ -30,7 +30,7 @@ if ($istPost) {
     debug_table($_POST, '$_POST');
 
     $stmt = $pdo->prepare(
-        'SELECT id, vorname, nachname, passwort_hash, club_id, berechtigungen
+        'SELECT id, vorname, nachname, passwort_hash, club_id, berechtigungen, profilbild_pfad
            FROM mitglieder
           WHERE email = :email'
     );
@@ -59,11 +59,12 @@ if ($istPost) {
 
         session_regenerate_id(true); // Session-Fixation verhindern
 
-        $_SESSION['mitglied_id']    = $mitglied['id'];
-        $_SESSION['club_id']        = $mitglied['club_id'];
-        $_SESSION['vorname']        = $mitglied['vorname'];
-        $_SESSION['nachname']       = $mitglied['nachname'];
-        $_SESSION['berechtigungen'] = $mitglied['berechtigungen'];
+        $_SESSION['mitglied_id']      = $mitglied['id'];
+        $_SESSION['club_id']          = $mitglied['club_id'];
+        $_SESSION['vorname']          = $mitglied['vorname'];
+        $_SESSION['nachname']         = $mitglied['nachname'];
+        $_SESSION['berechtigungen']   = $mitglied['berechtigungen'];
+        $_SESSION['profilbild_pfad']  = $mitglied['profilbild_pfad'];
 
         header('Location: index.php');
         exit;
