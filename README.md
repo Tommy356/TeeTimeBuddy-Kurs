@@ -32,6 +32,10 @@
 - XAMPP gestartet (Apache **und** MySQL laufen)
 - Branch geladen: `git checkout tag-09-start`
 - VS Code geöffnet, Terminal bereit (`Strg+Ö`)
+- **Schema-Erweiterung:** Einmalig in phpMyAdmin ausführen (Datenbank `teetimebuddy` auswählen → Reiter „SQL"):
+  ```sql
+  ALTER TABLE golfclubs ADD COLUMN logo_pfad VARCHAR(255) NULL AFTER telefon;
+  ```
 - **macOS:** `uploads/profile_pics/` muss für Apache beschreibbar sein:
   ```bash
   chmod 777 /Applications/XAMPP/xamppfiles/htdocs/TeeTimeBuddy/uploads/profile_pics
