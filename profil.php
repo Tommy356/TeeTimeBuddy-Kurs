@@ -84,10 +84,49 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             exit;
         }
 
-    // ── Profilbild — Dummy (folgt Tag 8) ─────────────────────────────────────
+    // ── Profilbild hochladen ──────────────────────────────────────────────────
     } elseif ($aktion === 'bild') {
-        $_SESSION['meldung']     = 'Profilbild-Upload wird morgen (Tag 9) implementiert.';
-        $_SESSION['meldung_typ'] = 'info';
+        $upload = $_FILES['profilbild'] ?? null;
+
+        if (!$upload || $upload['error'] !== UPLOAD_ERR_OK) {
+            $_SESSION['meldung']     = 'Kein Bild ausgewählt oder Upload-Fehler.';
+            $_SESSION['meldung_typ'] = 'danger';
+            header('Location: profil.php');
+            exit;
+        }
+
+        if ($upload['size'] > 2097152) {
+            $_SESSION['meldung']     = 'Bild zu groß — maximal 2 MB erlaubt.';
+            $_SESSION['meldung_typ'] = 'danger';
+            header('Location: profil.php');
+            exit;
+        }
+
+        $mime    = (new finfo(FILEINFO_MIME_TYPE))->file($upload['tmp_name']);
+        if (!in_array($mime, ['image/jpeg', 'image/png'], true)) {
+            $_SESSION['meldung']     = 'Nur JPG und PNG sind erlaubt.';
+            $_SESSION['meldung_typ'] = 'danger';
+            header('Location: profil.php');
+            exit;
+        }
+
+        $zieldir = __DIR__ . '/uploads/profile_pics/';
+        $datei   = $mid . '.jpg';
+
+        if (!move_uploaded_file($upload['tmp_name'], $zieldir . $datei)) {
+            $_SESSION['meldung']     = 'Speichern fehlgeschlagen — bitte nochmals versuchen.';
+            $_SESSION['meldung_typ'] = 'danger';
+            header('Location: profil.php');
+            exit;
+        }
+
+        $pfad = 'uploads/profile_pics/' . $datei;
+        $pdo->prepare('UPDATE mitglieder SET profilbild_pfad = :pfad WHERE id = :id')
+            ->execute([':pfad' => $pfad, ':id' => $mid]);
+
+        $_SESSION['profilbild_pfad'] = $pfad;
+        $_SESSION['meldung']         = 'Profilbild gespeichert.';
+        $_SESSION['meldung_typ'] = 'success';
         header('Location: profil.php');
         exit;
     }
@@ -133,7 +172,7 @@ $tempos = [
 
     <!-- Profilkopf -->
     <div class="d-flex align-items-center gap-4 mb-4">
-        <img src="<?= h($bild) ?>"
+        <img src="<?= h($bild) ?>?t=<?= time() ?>"
              alt="Profilbild"
              class="rounded-circle border"
              style="width:80px;height:80px;object-fit:cover">
@@ -247,20 +286,25 @@ $tempos = [
         </div>
     </div>
 
-    <!-- Karte 3: Profilbild (Dummy) -->
-    <div class="card mb-4 border-secondary">
-        <div class="card-header fw-bold text-muted">Profilbild hochladen</div>
+    <!-- Karte 3: Profilbild -->
+    <div class="card mb-4">
+        <div class="card-header fw-bold">Profilbild hochladen</div>
         <div class="card-body">
-            <p class="text-muted small mb-3">Upload-Funktion wird morgen (Tag 9) implementiert.</p>
-            <form method="post" enctype="multipart/form-data">
-                <input type="hidden" name="aktion" value="bild">
-                <div class="mb-3">
-                    <input type="file" name="profilbild" class="form-control"
-                           accept="image/jpeg,image/png" disabled>
-                    <div class="form-text">JPG oder PNG, max. 2 MB.</div>
-                </div>
-                <button type="submit" class="btn btn-secondary" disabled>Hochladen</button>
-            </form>
+            <div class="d-flex align-items-center gap-4 mb-3">
+                <img src="<?= h($bild) ?>?t=<?= time() ?>"
+                     alt="Profilbild"
+                     class="rounded-circle border"
+                     style="width:80px;height:80px;object-fit:cover">
+                <form method="post" enctype="multipart/form-data" class="flex-grow-1">
+                    <input type="hidden" name="aktion" value="bild">
+                    <div class="mb-2">
+                        <input type="file" name="profilbild" class="form-control"
+                               accept="image/jpeg,image/png">
+                        <div class="form-text">JPG oder PNG, max. 2 MB.</div>
+                    </div>
+                    <button type="submit" class="btn btn-success">Hochladen</button>
+                </form>
+            </div>
         </div>
     </div>
 

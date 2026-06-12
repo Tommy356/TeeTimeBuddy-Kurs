@@ -13,7 +13,7 @@ $bild   = !empty($md['profilbild_pfad'])
     </div>
     <div class="card-body">
         <div class="d-flex align-items-center gap-4 mb-4">
-            <img src="<?= h($bild) ?>"
+            <img src="<?= h($bild) ?>?t=<?= time() ?>"
                  alt="Profilbild"
                  class="rounded-circle border"
                  style="width:72px;height:72px;object-fit:cover">
