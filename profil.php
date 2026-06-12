@@ -86,7 +86,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
     // ── Profilbild — Dummy (folgt Tag 8) ─────────────────────────────────────
     } elseif ($aktion === 'bild') {
-        $_SESSION['meldung']     = 'Profilbild-Upload wird morgen (Tag 8) implementiert.';
+        $_SESSION['meldung']     = 'Profilbild-Upload wird morgen (Tag 9) implementiert.';
         $_SESSION['meldung_typ'] = 'info';
         header('Location: profil.php');
         exit;
@@ -251,7 +251,7 @@ $tempos = [
     <div class="card mb-4 border-secondary">
         <div class="card-header fw-bold text-muted">Profilbild hochladen</div>
         <div class="card-body">
-            <p class="text-muted small mb-3">Upload-Funktion wird morgen (Tag 8) implementiert.</p>
+            <p class="text-muted small mb-3">Upload-Funktion wird morgen (Tag 9) implementiert.</p>
             <form method="post" enctype="multipart/form-data">
                 <input type="hidden" name="aktion" value="bild">
                 <div class="mb-3">

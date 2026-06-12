@@ -1,4 +1,5 @@
 .vscode/launch.json
+config_remote.php
 /docs/*.md
 /docs/~*
 /archive/
