@@ -1,3 +1,30 @@
+# TeeTimeBuddy — Tag 10 — WEBP2 Themenfeldprüfung
+
+## Projektstatus: MVP abgeschlossen ✓
+
+TeeTimeBuddy ist als **Minimum Viable Product** fertiggestellt. Alle Kernfunktionen — Benutzerverwaltung, Ankündigungen, Teilnahmen, Profil mit Profilbild-Upload und Admin-Bereich — sind implementiert und lauffähig.
+
+## Ziel heute
+
+Themenfeldprüfung **WEBP2** — kein neuer Stoff, keine neuen Inhalte.
+
+## Prüfungsrelevante Themen (Übersicht)
+
+| Bereich | Konkrete Inhalte |
+|---|---|
+| PHP-Grundlagen | Variablen, Arrays, Kontrollstrukturen, Funktionen, `require`/`include` |
+| Datenbankzugriff | PDO, `prepare()`, `execute()`, `fetch()`, `fetchAll()`, `rowCount()`, `lastInsertId()` |
+| Prepared Statements | Named Parameters (`:name`), Schutz vor SQL-Injection |
+| Formulare | GET vs. POST, Sticky Form, PRG-Pattern, Validierung |
+| Sessions | `session_start()`, `$_SESSION`, `session_regenerate_id()`, `session_destroy()` |
+| Sicherheit | `h()` / `htmlspecialchars()`, `password_hash()`, `password_verify()`, SQL-Injection, XSS |
+| Datei-Upload | `$_FILES`, `UPLOAD_ERR_*`, `finfo_file()`, `move_uploaded_file()` |
+| Datenbankdesign | Primärschlüssel, Fremdschlüssel, JOIN, Soft Delete, Transaktionen |
+
+
+
+---
+
 # TeeTimeBuddy — Tag 9 Start — Datei-Upload & Profilbild
 
 ## Änderungen und Ergänzungen zu Tag 8 (Nightly Build):
