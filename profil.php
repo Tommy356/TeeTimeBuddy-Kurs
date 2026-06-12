@@ -172,7 +172,7 @@ $tempos = [
 
     <!-- Profilkopf -->
     <div class="d-flex align-items-center gap-4 mb-4">
-        <img src="<?= h($bild) ?>"
+        <img src="<?= h($bild) ?>?t=<?= time() ?>"
              alt="Profilbild"
              class="rounded-circle border"
              style="width:80px;height:80px;object-fit:cover">

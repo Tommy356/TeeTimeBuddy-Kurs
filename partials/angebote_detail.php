@@ -34,7 +34,7 @@ $back_url = match($from_view) {
 <nav aria-label="breadcrumb" class="mb-3">
     <ol class="breadcrumb">
         <li class="breadcrumb-item">
-            <a href="<?= htmlspecialchars($back_url) ?>" class="text-success">
+            <a href="<?= h($back_url) ?>" class="text-success">
                 &larr; Zurück zur Übersicht
             </a>
         </li>
@@ -47,7 +47,7 @@ $back_url = match($from_view) {
 <!-- Navigations-Header -->
 <div class="d-flex justify-content-between align-items-center mb-4">
     <?php if ($prev_url): ?>
-        <a href="<?= htmlspecialchars($prev_url) ?>" class="btn btn-outline-success">
+        <a href="<?= h($prev_url) ?>" class="btn btn-outline-success">
             &lsaquo; Vorheriges
         </a>
     <?php else: ?>
@@ -59,7 +59,7 @@ $back_url = match($from_view) {
     </span>
 
     <?php if ($next_url): ?>
-        <a href="<?= htmlspecialchars($next_url) ?>" class="btn btn-outline-success">
+        <a href="<?= h($next_url) ?>" class="btn btn-outline-success">
             Nächstes &rsaquo;
         </a>
     <?php else: ?>
@@ -70,7 +70,7 @@ $back_url = match($from_view) {
 <!-- Detail-Karte -->
 <div class="card shadow-sm">
     <div class="card-header bg-success text-white d-flex justify-content-between align-items-center">
-        <h5 class="mb-0"><?= htmlspecialchars($a['platz']) ?></h5>
+        <h5 class="mb-0"><?= h($a['platz']) ?></h5>
         <?php if ($frei <= 0): ?>
             <span class="badge bg-danger fs-6">Voll</span>
         <?php elseif ($frei === 1): ?>
@@ -91,16 +91,16 @@ $back_url = match($from_view) {
                     <dd class="col-7"><?= formatDatum($a['datum']) ?></dd>
 
                     <dt class="col-5">Uhrzeit</dt>
-                    <dd class="col-7"><?= htmlspecialchars(substr($a['startzeit'], 0, 5)) ?> Uhr</dd>
+                    <dd class="col-7"><?= h(substr($a['startzeit'], 0, 5)) ?> Uhr</dd>
 
                     <dt class="col-5">Löcher</dt>
                     <dd class="col-7"><?= (int)$a['loch_anzahl'] ?></dd>
 
                     <dt class="col-5">Club</dt>
-                    <dd class="col-7"><?= htmlspecialchars($a['clubname']) ?></dd>
+                    <dd class="col-7"><?= h($a['clubname']) ?></dd>
 
                     <dt class="col-5">Platz</dt>
-                    <dd class="col-7"><?= htmlspecialchars($a['platzname']) ?></dd>
+                    <dd class="col-7"><?= h($a['platzname']) ?></dd>
 
                     <dt class="col-5">Status</dt>
                     <dd class="col-7">
@@ -112,7 +112,7 @@ $back_url = match($from_view) {
                         ];
                         [$badge, $label] = $status_map[$a['status']] ?? ['secondary', $a['status']];
                         ?>
-                        <span class="badge bg-<?= $badge ?>"><?= htmlspecialchars($label) ?></span>
+                        <span class="badge bg-<?= $badge ?>"><?= h($label) ?></span>
                     </dd>
                 </dl>
             </div>
@@ -122,13 +122,13 @@ $back_url = match($from_view) {
                 <h6 class="text-muted text-uppercase fw-bold mb-3">Ankündiger</h6>
                 <dl class="row mb-0">
                     <dt class="col-5">Name</dt>
-                    <dd class="col-7"><?= htmlspecialchars($a['vorname'] . ' ' . $a['nachname']) ?></dd>
+                    <dd class="col-7"><?= h($a['vorname'] . ' ' . $a['nachname']) ?></dd>
 
                     <dt class="col-5">Handicap</dt>
-                    <dd class="col-7"><?= htmlspecialchars($a['handicap']) ?></dd>
+                    <dd class="col-7"><?= h($a['handicap']) ?></dd>
 
                     <dt class="col-5">Spieltempo</dt>
-                    <dd class="col-7"><?= htmlspecialchars($a['spieltempo']) ?></dd>
+                    <dd class="col-7"><?= h($a['spieltempo']) ?></dd>
 
                     <dt class="col-5">Max. Mitspieler</dt>
                     <dd class="col-7"><?= (int)$a['max_mitspieler'] ?></dd>
@@ -155,7 +155,7 @@ $back_url = match($from_view) {
         <?php if (!empty($a['bemerkung'])): ?>
             <hr>
             <h6 class="text-muted text-uppercase fw-bold">Bemerkung</h6>
-            <p class="mb-0"><?= nl2br(htmlspecialchars($a['bemerkung'])) ?></p>
+            <p class="mb-0"><?= nl2br(h($a['bemerkung'])) ?></p>
         <?php endif; ?>
 
         <!-- Mitspieler-Liste -->
@@ -182,14 +182,14 @@ $back_url = match($from_view) {
                     $bild = $tn['profilbild_pfad'] ?? 'uploads/profile_pics/default.png';
                 ?>
                     <div class="d-flex align-items-center gap-2">
-                        <img src="<?= htmlspecialchars($bild) ?>"
+                        <img src="<?= h($bild) ?>?t=<?= time() ?>"
                              alt=""
                              class="rounded-circle"
                              style="width:36px;height:36px;object-fit:cover">
                         <div class="lh-sm">
-                            <div class="fw-semibold small"><?= htmlspecialchars($tn['vorname'] . ' ' . $tn['nachname']) ?></div>
+                            <div class="fw-semibold small"><?= h($tn['vorname'] . ' ' . $tn['nachname']) ?></div>
                             <div class="text-muted" style="font-size:.75rem">
-                                HCP <?= htmlspecialchars($tn['handicap']) ?> · <?= htmlspecialchars($tn['spieltempo']) ?>
+                                HCP <?= h($tn['handicap']) ?> · <?= h($tn['spieltempo']) ?>
                             </div>
                         </div>
                     </div>
@@ -200,7 +200,7 @@ $back_url = match($from_view) {
 
     <!-- Card Footer: Aktionen -->
     <div class="card-footer d-flex justify-content-between align-items-center">
-        <a href="<?= htmlspecialchars($back_url) ?>" class="btn btn-outline-secondary btn-sm">
+        <a href="<?= h($back_url) ?>" class="btn btn-outline-secondary btn-sm">
             &larr; Zur Übersicht
         </a>
         <div class="d-flex gap-2 align-items-center">
@@ -210,7 +210,7 @@ $back_url = match($from_view) {
                       onsubmit="return confirm('Ankündigung wirklich stornieren?')">
                     <input type="hidden" name="ankuendigung_id" value="<?= (int)$a['id'] ?>">
                     <input type="hidden" name="herkunft"
-                           value="<?= htmlspecialchars($back_url) ?>">
+                           value="<?= h($back_url) ?>">
                     <button type="submit" class="btn btn-danger btn-sm">Stornieren</button>
                 </form>
             <?php elseif ($a['ist_angemeldet'] > 0): ?>
@@ -219,7 +219,7 @@ $back_url = match($from_view) {
                 <form method="post" action="<?= BASE_URL ?>/zurueckziehen.php">
                     <input type="hidden" name="ankuendigung_id" value="<?= (int)$a['id'] ?>">
                     <input type="hidden" name="herkunft"
-                           value="<?= htmlspecialchars($_SERVER['REQUEST_URI']) ?>">
+                           value="<?= h($_SERVER['REQUEST_URI']) ?>">
                     <button type="submit" class="btn btn-warning btn-sm">Zurückziehen</button>
                 </form>
             <?php elseif ($a['status'] === 'offen' && $frei > 0): ?>
@@ -227,7 +227,7 @@ $back_url = match($from_view) {
                 <form method="post" action="<?= BASE_URL ?>/teilnahme.php">
                     <input type="hidden" name="ankuendigung_id" value="<?= (int)$a['id'] ?>">
                     <input type="hidden" name="herkunft"
-                           value="<?= htmlspecialchars($_SERVER['REQUEST_URI']) ?>">
+                           value="<?= h($_SERVER['REQUEST_URI']) ?>">
                     <button type="submit" class="btn btn-success btn-sm">
                         &#10003; Ich spiele mit
                     </button>
@@ -244,11 +244,11 @@ $back_url = match($from_view) {
 document.addEventListener('keydown', function(e) {
     if (e.target.tagName === 'INPUT' || e.target.tagName === 'SELECT') return;
     <?php if ($prev_url): ?>
-    if (e.key === 'ArrowLeft') location.href = '<?= addslashes(htmlspecialchars($prev_url)) ?>';
+    if (e.key === 'ArrowLeft') location.href = '<?= addslashes(h($prev_url)) ?>';
     <?php endif; ?>
     <?php if ($next_url): ?>
-    if (e.key === 'ArrowRight') location.href = '<?= addslashes(htmlspecialchars($next_url)) ?>';
+    if (e.key === 'ArrowRight') location.href = '<?= addslashes(h($next_url)) ?>';
     <?php endif; ?>
-    if (e.key === 'Escape') location.href = '<?= addslashes(htmlspecialchars($back_url)) ?>';
+    if (e.key === 'Escape') location.href = '<?= addslashes(h($back_url)) ?>';
 });
 </script>
