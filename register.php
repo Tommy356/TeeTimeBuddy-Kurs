@@ -188,6 +188,11 @@ if ($istPost) {
 
         <p class="small text-muted">* Pflichtfelder</p>
 
+        <p class="small text-muted">
+            Mit der Registrierung bestätigst du, unsere
+            <a href="<?= BASE_URL ?>/datenschutz.php">Datenschutzerklärung</a> gelesen zu haben.
+        </p>
+
         <button type="submit" class="btn btn-success w-100">Registrieren</button>
 
         <p class="text-center mt-3 small">
@@ -197,6 +202,7 @@ if ($istPost) {
     </form>
 </div>
 
+<?php require_once 'partials/footer.php'; ?>
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
 </body>
 </html>

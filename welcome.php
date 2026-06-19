@@ -45,6 +45,11 @@ $vorschau = $stmt->fetchAll();
 
     <?php require_once 'partials/navbar.php'; ?>
 
+    <!-- ── Demo-Hinweis ─────────────────────────────────────────────────────── -->
+    <div class="alert alert-warning rounded-0 mb-0 text-center py-2" role="alert">
+        <strong>Demo-Webseite</strong> — Diese Seite dient ausschließlich zu Demonstrationszwecken. Alle Daten sind fiktiv.
+    </div>
+
     <!-- ── Hero ──────────────────────────────────────────────────────────────── -->
     <div style="background-color:#1a4a35; color:#fff;">
         <div class="container py-5 text-center">
@@ -127,6 +132,7 @@ $vorschau = $stmt->fetchAll();
         </div>
     </div>
 
+    <?php require_once 'partials/footer.php'; ?>
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
 </body>
 </html>
