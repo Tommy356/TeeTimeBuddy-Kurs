@@ -5,3 +5,6 @@ config_remote.php
 /archive/
 /uploads/
 /images/WorkingOn
+
+# Deployment
+.env

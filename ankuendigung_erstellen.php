@@ -101,7 +101,7 @@ if ($istPost) {
     <title>TeeTimeBuddy — Ankündigung erstellen</title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
     <link rel="icon" type="image/svg+xml" href="assets/img/logo-icon-transparent.svg">
-    <link href="css/styles.css?v=2" rel="stylesheet">
+    <link href="css/styles.css?v=3" rel="stylesheet">
 </head>
 
 <body>

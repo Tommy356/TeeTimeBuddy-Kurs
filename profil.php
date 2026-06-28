@@ -89,7 +89,17 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $upload = $_FILES['profilbild'] ?? null;
 
         if (!$upload || $upload['error'] !== UPLOAD_ERR_OK) {
-            $_SESSION['meldung']     = 'Kein Bild ausgewählt oder Upload-Fehler.';
+            $upload_errors = [
+                UPLOAD_ERR_INI_SIZE   => 'Datei überschreitet upload_max_filesize in php.ini (Code 1)',
+                UPLOAD_ERR_FORM_SIZE  => 'Datei überschreitet MAX_FILE_SIZE im Formular (Code 2)',
+                UPLOAD_ERR_PARTIAL    => 'Datei wurde nur teilweise übertragen (Code 3)',
+                UPLOAD_ERR_NO_FILE    => 'Keine Datei ausgewählt (Code 4)',
+                UPLOAD_ERR_NO_TMP_DIR => 'Kein temporäres Verzeichnis verfügbar (Code 6)',
+                UPLOAD_ERR_CANT_WRITE => 'Schreibfehler – Verzeichnis nicht beschreibbar (Code 7)',
+                UPLOAD_ERR_EXTENSION  => 'Upload durch PHP-Extension abgebrochen (Code 8)',
+            ];
+            $code = $upload['error'] ?? -1;
+            $_SESSION['meldung']     = 'Upload-Fehler: ' . ($upload_errors[$code] ?? "Unbekannter Fehler (Code $code)");
             $_SESSION['meldung_typ'] = 'danger';
             header('Location: profil.php');
             exit;
@@ -161,7 +171,7 @@ $tempos = [
     <title>Mein Profil – TeeTimeBuddy</title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
     <link rel="icon" type="image/svg+xml" href="assets/img/logo-icon-transparent.svg">
-    <link href="css/styles.css?v=2" rel="stylesheet">
+    <link href="css/styles.css?v=3" rel="stylesheet">
 </head>
 <body>
 
