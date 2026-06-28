@@ -1,10 +1,15 @@
 <?php $current_page = basename($_SERVER['PHP_SELF']); ?>
 
-<nav class="navbar navbar-expand-lg navbar-dark" style="background-color:#1a4a35">
+<nav class="navbar navbar-expand-lg navbar-dark" style="background-color:var(--ttb-color-primary)">
     <div class="container">
 
         <a class="navbar-brand" href="index.php">
-            <span class="brand-teetime">TeeTime</span><span class="brand-buddy">Buddy</span>
+            <img src="<?= BASE_URL ?>/assets/img/logo-horizontal.svg"
+                 alt="TeeTimeBuddy"
+                 class="logo-horizontal">
+            <img src="<?= BASE_URL ?>/assets/img/logo-icon.svg"
+                 alt="TeeTimeBuddy"
+                 class="logo-icon">
         </a>
 
         <?php if ($current_page !== 'welcome.php'): ?>

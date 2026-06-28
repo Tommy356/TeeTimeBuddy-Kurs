@@ -138,6 +138,8 @@ $ber_optionen = [
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Mitglieder – TeeTimeBuddy Admin</title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="icon" type="image/svg+xml" href="<?= BASE_URL ?>/assets/img/logo-icon.svg">
+    <link href="<?= BASE_URL ?>/css/styles.css" rel="stylesheet">
 </head>
 <body>
 

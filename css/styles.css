@@ -1,23 +1,33 @@
+/* Brand-Farben */
+:root {
+    --ttb-color-primary:         #0760A4;
+    --ttb-color-primary-dark:    #054d82;
+    --ttb-color-primary-light:   #e8f1f9;
+    --ttb-color-accent:          #08A1DA;
+    --ttb-color-accent-dark:     #0681ae;
+    --ttb-color-accent-light:    #e5f6fd;
+    --ttb-color-text-on-primary: #ffffff;
+    --ttb-color-text-on-accent:  #003a5c;
+}
+
 /* Navbar Hintergrund */
 .navbar.bg-dark {
-    background-color: #1a4a35 !important;
+    background-color: var(--ttb-color-primary) !important;
 }
 
-/* Navbar Brand Logo */
-.brand-teetime {
-    font-weight: 700;
-    color: #ffffff;
-    font-size: 1.35rem;
-    letter-spacing: -0.01em;
-    vertical-align: middle;
+/* Navbar-Logo */
+.navbar-brand img.logo-horizontal {
+    height: 36px;
+    width: auto;
 }
-
-.brand-buddy {
-    font-family: 'Segoe Script', 'Brush Script MT', 'Comic Sans MS', cursive;
-    font-weight: 700;
-    color: #a8c87a;
-    font-size: 1.65rem;
-    vertical-align: middle;
+.navbar-brand img.logo-icon {
+    display: none;
+    height: 36px;
+    width: auto;
+}
+@media (max-width: 400px) {
+    .navbar-brand img.logo-horizontal { display: none; }
+    .navbar-brand img.logo-icon        { display: inline; }
 }
 
 /* Karten-Hover-Effekt */

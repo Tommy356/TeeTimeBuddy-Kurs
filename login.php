@@ -83,6 +83,7 @@ if ($istPost) {
     <link
         href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
         rel="stylesheet">
+    <link rel="icon" type="image/svg+xml" href="assets/img/logo-icon.svg">
     <link href="css/styles.css?v=2" rel="stylesheet">
 </head>
 
@@ -92,6 +93,12 @@ if ($istPost) {
     <?php require_once 'partials/navbar.php'; ?>
 
     <div class="container py-4" style="max-width:480px">
+
+        <div class="text-center mb-4">
+            <img src="assets/img/logo-stacked.svg"
+                 alt="TeeTimeBuddy"
+                 style="max-width:180px; width:100%; height:auto;">
+        </div>
 
         <h4 class="mb-1">Login — Bitte anmelden</h4>
         <p class="text-muted small mb-4">

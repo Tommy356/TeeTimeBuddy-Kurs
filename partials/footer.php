@@ -1,4 +1,4 @@
-<footer class="mt-auto py-3" style="background-color:#f0f4f1;border-top:1px solid #c8d8cc">
+<footer class="mt-auto py-3" style="background-color:var(--ttb-color-primary-light);border-top:1px solid #b8d0e8">
     <div class="container text-center">
         <small class="text-muted">
             &copy; <?= date('Y') ?> TeeTimeBuddy &nbsp;|&nbsp;

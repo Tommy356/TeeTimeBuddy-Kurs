@@ -1,10 +1,13 @@
 <?php $admin_page = basename($_SERVER['PHP_SELF']); ?>
 
-<nav class="navbar navbar-expand-lg navbar-dark" style="background-color:#1a2e3b">
+<nav class="navbar navbar-expand-lg navbar-dark" style="background-color:var(--ttb-color-primary-dark)">
     <div class="container-fluid">
 
-        <a class="navbar-brand fw-bold" href="<?= BASE_URL ?>/admin/index.php">
-            ⚙ Admin
+        <a class="navbar-brand d-flex align-items-center gap-2 fw-bold" href="<?= BASE_URL ?>/admin/index.php">
+            <img src="<?= BASE_URL ?>/assets/img/logo-icon.svg"
+                 alt="TeeTimeBuddy"
+                 style="height:28px;width:auto;">
+            Admin
         </a>
 
         <button class="navbar-toggler" type="button"

@@ -57,6 +57,7 @@ $hat_flash = !empty($_SESSION['meldung']);
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>TeeTimeBuddy — Kein Zugriff</title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="icon" type="image/svg+xml" href="assets/img/logo-icon.svg">
     <link href="css/styles.css?v=2" rel="stylesheet">
 </head>
 <body>

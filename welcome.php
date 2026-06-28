@@ -39,6 +39,7 @@ $vorschau = $stmt->fetchAll();
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>TeeTimeBuddy — Finde Mitspieler für deine nächste Golfrunde</title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="icon" type="image/svg+xml" href="assets/img/logo-icon.svg">
     <link href="css/styles.css?v=2" rel="stylesheet">
 </head>
 <body>
@@ -51,7 +52,7 @@ $vorschau = $stmt->fetchAll();
     </div>
 
     <!-- ── Hero ──────────────────────────────────────────────────────────────── -->
-    <div style="background-color:#1a4a35; color:#fff;">
+    <div style="background-color:var(--ttb-color-primary); color:var(--ttb-color-text-on-primary);">
         <div class="container py-5 text-center">
             <p class="lead mb-4" style="max-width:560px; margin:0 auto;">
                 Kündige spontane Golfrunden an und finde Mitspieler aus deinem Club —
@@ -68,21 +69,21 @@ $vorschau = $stmt->fetchAll();
     <div class="container py-5">
         <div class="row text-center g-4">
             <div class="col-md-4">
-                <div class="p-4 rounded" style="background-color:#eaf4ee;">
+                <div class="p-4 rounded" style="background-color:var(--ttb-color-accent-light);">
                     <div class="mb-2" style="font-size:3.5rem;">⛳</div>
                     <h5 class="fw-bold">Runde ankündigen</h5>
                     <p class="text-muted small">Teile Datum, Platz und gewünschte Mitspieleranzahl — in wenigen Sekunden.</p>
                 </div>
             </div>
             <div class="col-md-4">
-                <div class="p-4 rounded" style="background-color:#eaf4ee;">
+                <div class="p-4 rounded" style="background-color:var(--ttb-color-accent-light);">
                     <div class="mb-2" style="font-size:3.5rem;">🤝</div>
                     <h5 class="fw-bold">Mitspieler finden</h5>
                     <p class="text-muted small">Sieh offene Flights deines Clubs und melde dich direkt mit einem Klick an.</p>
                 </div>
             </div>
             <div class="col-md-4">
-                <div class="p-4 rounded" style="background-color:#eaf4ee;">
+                <div class="p-4 rounded" style="background-color:var(--ttb-color-accent-light);">
                     <div class="mb-2" style="font-size:3.5rem;">🏌️</div>
                     <h5 class="fw-bold">Nur für Clubmitglieder</h5>
                     <p class="text-muted small">Alle Angebote bleiben im Club — vertraut, sicher, unter Gleichgesinnten.</p>
