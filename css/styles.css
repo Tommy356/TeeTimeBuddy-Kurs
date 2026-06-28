@@ -23,17 +23,11 @@
 
 /* Navbar-Logo */
 .navbar-brand img.logo-horizontal {
-    height: 56px;
+    height: 42px;
     width: auto;
 }
 .navbar-brand img.logo-icon {
     display: none;
-    height: 56px;
-    width: auto;
-}
-@media (max-width: 400px) {
-    .navbar-brand img.logo-horizontal { display: none; }
-    .navbar-brand img.logo-icon        { display: inline; }
 }
 
 /* Bootstrap Primary → Brand Blue */
