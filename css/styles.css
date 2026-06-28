@@ -15,19 +15,46 @@
     background-color: var(--ttb-color-primary) !important;
 }
 
+/* Navbar-Höhe */
+.navbar {
+    padding-top: 0.6rem;
+    padding-bottom: 0.6rem;
+}
+
 /* Navbar-Logo */
 .navbar-brand img.logo-horizontal {
-    height: 36px;
+    height: 56px;
     width: auto;
 }
 .navbar-brand img.logo-icon {
     display: none;
-    height: 36px;
+    height: 56px;
     width: auto;
 }
 @media (max-width: 400px) {
     .navbar-brand img.logo-horizontal { display: none; }
     .navbar-brand img.logo-icon        { display: inline; }
+}
+
+/* Bootstrap Primary → Brand Blue */
+.btn-primary {
+    --bs-btn-bg:                  var(--ttb-color-primary);
+    --bs-btn-border-color:        var(--ttb-color-primary);
+    --bs-btn-hover-bg:            var(--ttb-color-primary-dark);
+    --bs-btn-hover-border-color:  var(--ttb-color-primary-dark);
+    --bs-btn-active-bg:           var(--ttb-color-primary-dark);
+    --bs-btn-active-border-color: var(--ttb-color-primary-dark);
+}
+.btn-outline-primary {
+    --bs-btn-color:               var(--ttb-color-primary);
+    --bs-btn-border-color:        var(--ttb-color-primary);
+    --bs-btn-hover-bg:            var(--ttb-color-primary);
+    --bs-btn-hover-border-color:  var(--ttb-color-primary);
+    --bs-btn-active-bg:           var(--ttb-color-primary);
+    --bs-btn-active-border-color: var(--ttb-color-primary);
+}
+.bg-primary {
+    background-color: var(--ttb-color-primary) !important;
 }
 
 /* Karten-Hover-Effekt */

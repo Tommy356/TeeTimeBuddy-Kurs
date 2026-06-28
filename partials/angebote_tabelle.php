@@ -34,7 +34,7 @@ $filter_qs ??= '';
                         <?php elseif ($frei === 1): ?>
                             <span class="badge bg-warning text-dark">1 Platz frei</span>
                         <?php else: ?>
-                            <span class="badge bg-success"><?= $frei ?> Plätze frei</span>
+                            <span class="badge bg-primary"><?= $frei ?> Plätze frei</span>
                         <?php endif; ?>
                     </td>
                     <td><?= htmlspecialchars($a['handicap']) ?></td>

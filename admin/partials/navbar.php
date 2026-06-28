@@ -4,7 +4,7 @@
     <div class="container-fluid">
 
         <a class="navbar-brand d-flex align-items-center gap-2 fw-bold" href="<?= BASE_URL ?>/admin/index.php">
-            <img src="<?= BASE_URL ?>/assets/img/logo-icon.svg"
+            <img src="<?= BASE_URL ?>/assets/img/logo-icon-transparent.svg"
                  alt="TeeTimeBuddy"
                  style="height:28px;width:auto;">
             Admin

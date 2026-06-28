@@ -86,7 +86,7 @@ if ($istPost) {
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>TeeTimeBuddy — Registrierung</title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
-    <link rel="icon" type="image/svg+xml" href="assets/img/logo-icon.svg">
+    <link rel="icon" type="image/svg+xml" href="assets/img/logo-icon-transparent.svg">
     <link href="css/styles.css?v=2" rel="stylesheet">
 </head>
 <body>
@@ -194,7 +194,7 @@ if ($istPost) {
             <a href="<?= BASE_URL ?>/datenschutz.php">Datenschutzerklärung</a> gelesen zu haben.
         </p>
 
-        <button type="submit" class="btn btn-success w-100">Registrieren</button>
+        <button type="submit" class="btn btn-primary w-100">Registrieren</button>
 
         <p class="text-center mt-3 small">
             Bereits Mitglied? <a href="login.php">Zum Login</a>

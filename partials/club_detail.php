@@ -100,7 +100,7 @@ $logo_src    = !empty($c['logo_pfad'])
                     </div>
 
                     <div class="mt-3">
-                        <button type="submit" class="btn btn-sm btn-success">
+                        <button type="submit" class="btn btn-sm btn-primary">
                             <?= $is_new ? 'Club anlegen' : 'Speichern' ?>
                         </button>
                     </div>

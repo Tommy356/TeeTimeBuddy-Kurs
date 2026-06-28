@@ -12,7 +12,7 @@ $filter_qs ??= '';
             <div class="col-md-4 mb-4">
                 <div class="card h-100 shadow-sm" style="cursor:pointer"
                      onclick="location.href='<?= htmlspecialchars($detail_url) ?>'">
-                    <div class="card-header bg-success text-white">
+                    <div class="card-header bg-primary text-white">
                         <strong><?= htmlspecialchars($a['platz']) ?></strong>
                     </div>
                     <div class="card-body">
@@ -30,7 +30,7 @@ $filter_qs ??= '';
                         <?php elseif ($frei <= 3): ?>
                             <span class="badge bg-warning text-dark"><?= $frei ?> Platz/Plätze frei</span>
                         <?php else: ?>
-                            <span class="badge bg-success"><?= $frei ?> Plätze frei</span>
+                            <span class="badge bg-primary"><?= $frei ?> Plätze frei</span>
                         <?php endif; ?>
                     </div>
                 </div>

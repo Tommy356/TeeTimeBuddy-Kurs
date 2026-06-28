@@ -21,7 +21,7 @@ function formatPlatz(string $platz): string {
 // zutreffenden Zweig aus – ähnlich wie if/elseif/else, aber als Ausdruck.
 function badgePlaetze(int $plaetze): string {
     $badge = match(true) {
-        $plaetze > 3 => '<span class="badge bg-success">' . $plaetze . ' Plätze frei</span>',  // grün: viel Platz
+        $plaetze > 3 => '<span class="badge bg-primary">' . $plaetze . ' Plätze frei</span>',  // grün: viel Platz
         $plaetze > 0 => '<span class="badge bg-warning text-dark">' . $plaetze . ' Plätze frei</span>',  // gelb: wenig Platz
         default      => '<span class="badge bg-danger">Flight voll</span>',  // rot: kein Platz mehr
     };

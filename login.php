@@ -83,7 +83,7 @@ if ($istPost) {
     <link
         href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
         rel="stylesheet">
-    <link rel="icon" type="image/svg+xml" href="assets/img/logo-icon.svg">
+    <link rel="icon" type="image/svg+xml" href="assets/img/logo-icon-transparent.svg">
     <link href="css/styles.css?v=2" rel="stylesheet">
 </head>
 
@@ -95,7 +95,7 @@ if ($istPost) {
     <div class="container py-4" style="max-width:480px">
 
         <div class="text-center mb-4">
-            <img src="assets/img/logo-stacked.svg"
+            <img src="assets/img/logo-stacked-transparent.svg"
                  alt="TeeTimeBuddy"
                  style="max-width:180px; width:100%; height:auto;">
         </div>
@@ -122,7 +122,7 @@ if ($istPost) {
                 <label class="form-label">Passwort</label>
                 <input type="password" name="passwort" class="form-control">
             </div>
-            <button type="submit" class="btn btn-success w-100">Einloggen</button>
+            <button type="submit" class="btn btn-primary w-100">Einloggen</button>
         </form>
 
     </div>

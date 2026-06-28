@@ -39,7 +39,7 @@ $vorschau = $stmt->fetchAll();
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>TeeTimeBuddy — Finde Mitspieler für deine nächste Golfrunde</title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
-    <link rel="icon" type="image/svg+xml" href="assets/img/logo-icon.svg">
+    <link rel="icon" type="image/svg+xml" href="assets/img/logo-icon-transparent.svg">
     <link href="css/styles.css?v=2" rel="stylesheet">
 </head>
 <body>
@@ -109,7 +109,7 @@ $vorschau = $stmt->fetchAll();
                     ?>
                         <div class="col-md-4 mb-4">
                             <div class="card h-100 shadow-sm">
-                                <div class="card-header bg-success text-white">
+                                <div class="card-header bg-primary text-white">
                                     <strong><?= formatPlatz($a['platz']) ?></strong>
                                 </div>
                                 <div class="card-body">
@@ -127,7 +127,7 @@ $vorschau = $stmt->fetchAll();
             <?php endif; ?>
 
             <div class="text-center mt-3">
-                <a href="register.php" class="btn btn-success me-2">Jetzt registrieren</a>
+                <a href="register.php" class="btn btn-primary me-2">Jetzt registrieren</a>
                 <a href="login.php"    class="btn btn-outline-secondary">Bereits Mitglied? Anmelden</a>
             </div>
         </div>

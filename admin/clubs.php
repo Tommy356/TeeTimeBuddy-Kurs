@@ -253,7 +253,7 @@ if (!$is_new && !empty($_GET['id'])) {
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Clubs – TeeTimeBuddy Admin</title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
-    <link rel="icon" type="image/svg+xml" href="<?= BASE_URL ?>/assets/img/logo-icon.svg">
+    <link rel="icon" type="image/svg+xml" href="<?= BASE_URL ?>/assets/img/logo-icon-transparent.svg">
     <link href="<?= BASE_URL ?>/css/styles.css" rel="stylesheet">
 </head>
 <body>
@@ -311,7 +311,7 @@ if (!$is_new && !empty($_GET['id'])) {
 
         <div class="d-flex gap-2 align-items-center">
             <a href="<?= BASE_URL ?>/admin/clubs.php?new=1<?= $back_qs ? '&' . $back_qs : '' ?>"
-               class="btn btn-sm btn-success">+ Neuer Club</a>
+               class="btn btn-sm btn-primary">+ Neuer Club</a>
 
             <form method="get" class="d-flex gap-2 align-items-center">
                 <?php foreach ($filter_qs_arr as $k => $v): ?>

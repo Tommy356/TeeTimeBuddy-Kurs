@@ -100,7 +100,7 @@ if ($istPost) {
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>TeeTimeBuddy — Ankündigung erstellen</title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
-    <link rel="icon" type="image/svg+xml" href="assets/img/logo-icon.svg">
+    <link rel="icon" type="image/svg+xml" href="assets/img/logo-icon-transparent.svg">
     <link href="css/styles.css?v=2" rel="stylesheet">
 </head>
 
@@ -203,7 +203,7 @@ if ($istPost) {
                           rows="3" maxlength="200"><?= h($post_bemerkung ?? '') ?></textarea>
             </div>
 
-            <button type="submit" class="btn btn-success">Speichern</button>
+            <button type="submit" class="btn btn-primary">Speichern</button>
 
         </form>
     </div>

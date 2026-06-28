@@ -47,7 +47,7 @@ $back_url = match($from_view) {
 <!-- Navigations-Header -->
 <div class="d-flex justify-content-between align-items-center mb-4">
     <?php if ($prev_url): ?>
-        <a href="<?= h($prev_url) ?>" class="btn btn-outline-success">
+        <a href="<?= h($prev_url) ?>" class="btn btn-outline-primary">
             &lsaquo; Vorheriges
         </a>
     <?php else: ?>
@@ -59,7 +59,7 @@ $back_url = match($from_view) {
     </span>
 
     <?php if ($next_url): ?>
-        <a href="<?= h($next_url) ?>" class="btn btn-outline-success">
+        <a href="<?= h($next_url) ?>" class="btn btn-outline-primary">
             Nächstes &rsaquo;
         </a>
     <?php else: ?>
@@ -69,7 +69,7 @@ $back_url = match($from_view) {
 
 <!-- Detail-Karte -->
 <div class="card shadow-sm">
-    <div class="card-header bg-success text-white d-flex justify-content-between align-items-center">
+    <div class="card-header bg-primary text-white d-flex justify-content-between align-items-center">
         <h5 class="mb-0"><?= h($a['platz']) ?></h5>
         <?php if ($frei <= 0): ?>
             <span class="badge bg-danger fs-6">Voll</span>
@@ -215,7 +215,7 @@ $back_url = match($from_view) {
                 </form>
             <?php elseif ($a['ist_angemeldet'] > 0): ?>
                 <!-- Bereits angemeldet: Badge + Zurückziehen -->
-                <span class="badge bg-success fs-6">&#10003; Du bist angemeldet</span>
+                <span class="badge bg-primary fs-6">&#10003; Du bist angemeldet</span>
                 <form method="post" action="<?= BASE_URL ?>/zurueckziehen.php">
                     <input type="hidden" name="ankuendigung_id" value="<?= (int)$a['id'] ?>">
                     <input type="hidden" name="herkunft"
@@ -228,7 +228,7 @@ $back_url = match($from_view) {
                     <input type="hidden" name="ankuendigung_id" value="<?= (int)$a['id'] ?>">
                     <input type="hidden" name="herkunft"
                            value="<?= h($_SERVER['REQUEST_URI']) ?>">
-                    <button type="submit" class="btn btn-success btn-sm">
+                    <button type="submit" class="btn btn-primary btn-sm">
                         &#10003; Ich spiele mit
                     </button>
                 </form>
