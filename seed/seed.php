@@ -19,7 +19,7 @@
 // -----------------------------------------------------------------------------
 require_once __DIR__ . '/../config.php';
 
-define('SEED_SCHEMA_DATEI', __DIR__ . '/../db/schema_v1.5.sql');
+define('SEED_SCHEMA_DATEI', __DIR__ . '/../db/schema_v1_5.sql');
 
 // -----------------------------------------------------------------------------
 // Hilfsfunktionen (intern)
