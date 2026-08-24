@@ -8,3 +8,4 @@ config_remote.php
 
 # Deployment
 .env
+.DS_Store
