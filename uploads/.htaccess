@@ -1,1 +1,27 @@
-php_flag engine off
+# PHP-Ausführung in uploads/ verhindern — Verteidigung gegen hochgeladene
+# Skript-Dateien. "php_flag" braucht mod_php (lokal per XAMPP vorhanden),
+# schlägt aber mit 500 fehl, wo PHP stattdessen per FastCGI/PHP-FPM läuft
+# (z. B. auf dem Produktionshosting) und mod_php nicht geladen ist —
+# daher in IfModule gekapselt. FilesMatch+Require greift unabhängig vom
+# PHP-Ausführungsmodell und ist der eigentliche Schutz.
+<IfModule mod_php.c>
+    php_flag engine off
+</IfModule>
+<IfModule mod_php7.c>
+    php_flag engine off
+</IfModule>
+<IfModule mod_php8.c>
+    php_flag engine off
+</IfModule>
+
+<IfModule mod_authz_core.c>
+    <FilesMatch "\.(php|phtml|pht|php[0-9])$">
+        Require all denied
+    </FilesMatch>
+</IfModule>
+<IfModule !mod_authz_core.c>
+    <FilesMatch "\.(php|phtml|pht|php[0-9])$">
+        Order allow,deny
+        Deny from all
+    </FilesMatch>
+</IfModule>

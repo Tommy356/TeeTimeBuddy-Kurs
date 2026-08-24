@@ -43,6 +43,11 @@ EXCLUDE = {
 # aber die Verzeichnisstruktur muss existieren
 UPLOAD_DIRS_ONLY = {'uploads'}
 
+# Punkt-Dateien werden sonst pauschal übersprungen (siehe collect_files) —
+# .htaccess ist aber eine Server-Konfigurationsdatei, kein Junk, und muss
+# auch innerhalb von UPLOAD_DIRS_ONLY-Verzeichnissen mit hochgeladen werden.
+DOTFILE_ALLOWLIST = {'.htaccess'}
+
 # ── .env laden ─────────────────────────────────────────────────────────────────
 
 def load_env():
@@ -114,12 +119,12 @@ def collect_files():
         ]
 
         for filename in filenames:
-            if filename.startswith('.'):
+            if filename.startswith('.') and filename not in DOTFILE_ALLOWLIST:
                 continue
             rel = rel_root / filename
             if is_excluded(rel):
                 continue
-            if is_dirs_only(rel):
+            if is_dirs_only(rel) and filename not in DOTFILE_ALLOWLIST:
                 dirs_to_create.add(rel_root.as_posix())
                 continue
             files.append((str(root_path / filename), rel.as_posix()))
